@@ -1,0 +1,50 @@
+"""Idle prompt, idle hangup, and max-call wrap-up on a fake clock."""
+
+from __future__ import annotations
+
+from cardagent.pipeline.lifecycle import CallLifecycle, LifecycleAction, ManualClock
+
+
+def _life(
+    *,
+    idle: float = 30,
+    limit: float = 600,
+) -> tuple[CallLifecycle, ManualClock]:
+    clock = ManualClock()
+    return CallLifecycle(idle_timeout_secs=idle, max_call_seconds=limit, clock=clock), clock
+
+
+def test_silence_prompts_once_then_ends() -> None:
+    life, _clock = _life()
+    assert life.advance(15) is LifecycleAction.prompt
+    assert life.advance(14) is None
+    assert life.advance(1) is LifecycleAction.end_idle
+    assert life.end_reason == "idle"
+
+
+def test_user_speech_resets_the_prompt() -> None:
+    life, _clock = _life()
+    assert life.advance(15) is LifecycleAction.prompt
+    life.note_user_activity()
+    assert life.advance(15) is LifecycleAction.prompt
+
+
+def test_bot_audio_does_not_count_as_silence() -> None:
+    life, _clock = _life()
+    assert life.advance(15) is LifecycleAction.prompt
+    life.note_bot_audio()
+    assert life.advance(20) is None
+    life.note_bot_stopped()
+    assert life.advance(14) is None
+    assert life.advance(1) is LifecycleAction.end_idle
+
+
+def test_max_length_wraps_up_then_ends_while_the_caller_is_active() -> None:
+    life, clock = _life()
+    clock.advance(570)
+    life.note_user_activity()
+    assert life.tick() is LifecycleAction.wrap_up
+    clock.advance(30)
+    life.note_user_activity()
+    assert life.tick() is LifecycleAction.end_max
+    assert life.end_reason == "timeout"
