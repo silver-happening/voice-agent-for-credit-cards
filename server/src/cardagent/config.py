@@ -1,7 +1,10 @@
-"""Typed configuration for the STT, LLM, and TTS provider factory.
+"""Typed configuration.
 
-Loads the section 4.2 variables the factory needs. The selected provider must
-have its key, and ``openai_compatible`` (and Azure OpenAI) must have a base URL.
+``CallSettings`` loads the session and pipeline variables and does not require
+provider keys, so the health check and ICE route can start without them.
+``Settings`` adds the STT, LLM, and TTS factory variables. The selected
+provider must have its key, and ``openai_compatible`` (and Azure OpenAI) must
+have a base URL.
 """
 
 from __future__ import annotations
@@ -42,7 +45,74 @@ def _clean(value: str | None) -> str | None:
     return stripped or None
 
 
-class Settings(BaseSettings):
+TransportName = Literal["smallwebrtc", "daily", "livekit"]
+TurnMode = Literal["smart_turn", "vad"]
+
+DEFAULT_ICE_SERVERS_JSON = '[{"urls":"stun:stun.l.google.com:19302"}]'
+DEFAULT_IP_HASH_SALT = "dhwani-dev"
+# Silence before the idle prompt is half of IDLE_TIMEOUT_SECS (15s when the timeout is 30s).
+IDLE_PROMPT_FRACTION = 0.5
+# Polite wrap-up starts this many seconds before MAX_CALL_SECONDS.
+WRAP_UP_BEFORE_LIMIT_SECS = 30
+
+
+class CallSettings(BaseSettings):
+    """Session, ICE, and call-lifecycle settings. Provider keys are not required."""
+
+    model_config = SettingsConfigDict(
+        env_file=None,
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    cors_origins: str = "http://localhost:3000"
+    transport: TransportName = "smallwebrtc"
+    ice_servers_json: str = DEFAULT_ICE_SERVERS_JSON
+    turn_url: str | None = None
+    turn_username: str | None = None
+    turn_credential: str | None = None
+    turn_mode: TurnMode = "smart_turn"
+    vad_stop_secs: float = Field(default=0.2, gt=0)
+    interrupt_min_words: int = Field(default=2, ge=1)
+    max_call_seconds: int = Field(default=600, ge=1)
+    idle_timeout_secs: int = Field(default=30, ge=1)
+    max_concurrent_calls: int = Field(default=20, ge=1)
+    rate_limit_per_ip_per_hour: int = Field(default=10, ge=1)
+    ip_hash_salt: str = DEFAULT_IP_HASH_SALT
+
+    @field_validator("turn_url", "turn_username", "turn_credential", mode="before")
+    @classmethod
+    def _blank_turn_is_missing(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("cors_origins", "ice_servers_json", "ip_hash_salt", mode="before")
+    @classmethod
+    def _strip_session_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("ip_hash_salt", mode="after")
+    @classmethod
+    def _default_salt(cls, value: str) -> str:
+        return value or DEFAULT_IP_HASH_SALT
+
+    @field_validator("cors_origins", mode="after")
+    @classmethod
+    def _default_cors(cls, value: str) -> str:
+        return value or "http://localhost:3000"
+
+    @field_validator("ice_servers_json", mode="after")
+    @classmethod
+    def _default_ice(cls, value: str) -> str:
+        return value or DEFAULT_ICE_SERVERS_JSON
+
+
+class Settings(CallSettings):
     """Environment-backed settings for ``build_stt``, ``build_llm``, and ``build_tts``.
 
     ``AZURE_SPEECH_KEY`` and ``AZURE_SPEECH_REGION`` are not in the section 4.2
@@ -50,12 +120,6 @@ class Settings(BaseSettings):
     when ``STT_PROVIDER=azure``. Azure OpenAI uses ``LLM_API_KEY`` plus
     ``LLM_BASE_URL`` as the endpoint.
     """
-
-    model_config = SettingsConfigDict(
-        env_file=None,
-        extra="ignore",
-        case_sensitive=False,
-    )
 
     stt_provider: STTProvider = "sarvam"
     stt_model: str = "saaras:v4"

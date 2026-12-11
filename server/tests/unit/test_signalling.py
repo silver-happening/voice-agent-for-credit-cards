@@ -1,0 +1,253 @@
+"""Session API with a mocked WebRTC connection. No Sarvam calls."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+import httpx
+from aiortc import RTCPeerConnection
+
+from cardagent.app import create_app
+from cardagent.config import CallSettings, Settings
+from cardagent.transport.admission import AdmissionController
+from cardagent.transport.ids import uuid7
+from cardagent.transport.signalling import SessionService
+
+_SDP: str | None = None
+
+
+async def audio_offer_sdp() -> str:
+    global _SDP
+    if _SDP is not None:
+        return _SDP
+    pc = RTCPeerConnection()
+    pc.addTransceiver("audio", direction="sendrecv")
+    offer = await pc.createOffer()
+    await pc.setLocalDescription(offer)
+    description = pc.localDescription
+    assert description is not None
+    _SDP = description.sdp
+    await pc.close()
+    return _SDP
+
+
+class FakeConnection:
+    def __init__(self) -> None:
+        self.pc_id = f"pc-{uuid7()}"
+        self.handlers: dict[str, list[Any]] = {}
+
+    def event_handler(self, name: str):
+        def decorate(fn: Any) -> Any:
+            self.handlers.setdefault(name, []).append(fn)
+            return fn
+
+        return decorate
+
+    async def close(self) -> None:
+        for fn in list(self.handlers.get("closed", [])):
+            await fn(self)
+
+
+class FakeHandler:
+    def __init__(self) -> None:
+        self.connections: dict[str, FakeConnection] = {}
+        self.patches: list[Any] = []
+
+    async def handle_web_request(self, request: Any, callback: Any) -> dict[str, str]:
+        if request.pc_id and request.pc_id in self.connections:
+            conn = self.connections[request.pc_id]
+            return {"sdp": "v=0\r\n", "type": "answer", "pc_id": conn.pc_id}
+        conn = FakeConnection()
+        self.connections[conn.pc_id] = conn
+        await callback(conn)
+        return {"sdp": "v=0\r\n", "type": "answer", "pc_id": conn.pc_id}
+
+    async def handle_patch_request(self, request: Any) -> None:
+        if request.pc_id not in self.connections:
+            raise RuntimeError("missing peer")
+        self.patches.append(request)
+
+
+def _settings() -> Settings:
+    return Settings(sarvam_api_key="test-sarvam-key")
+
+
+def _service(
+    *,
+    max_concurrent: int = 20,
+    rate: int = 10,
+) -> tuple[SessionService, FakeHandler, list[Any], list[str]]:
+    handler = FakeHandler()
+    started: list[Any] = []
+    cancelled: list[str] = []
+
+    async def run_bot(connection: Any, params: Any, settings: Settings, deps: Any) -> None:
+        started.append(params)
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            cancelled.append(params.call_id)
+            raise
+
+    service = SessionService(
+        call_settings=CallSettings(),
+        admission=AdmissionController(max_concurrent=max_concurrent, rate_per_hour=rate),
+        handler=handler,
+        run_bot=run_bot,
+        settings_factory=_settings,
+        deps_factory=lambda: None,
+    )
+    return service, handler, started, cancelled
+
+
+def _body(sdp: str, visitor: str, pc_id: str | None = None) -> dict[str, Any]:
+    body: dict[str, Any] = {
+        "sdp": sdp,
+        "type": "offer",
+        "visitor_id": visitor,
+        "client": {"ua": "pytest", "tz": "Asia/Kolkata"},
+    }
+    if pc_id:
+        body["pc_id"] = pc_id
+    return body
+
+
+async def _client(service: SessionService) -> httpx.AsyncClient:
+    app = create_app(session=service)
+    transport = httpx.ASGITransport(app=app)
+    return httpx.AsyncClient(transport=transport, base_url="http://test")
+
+
+async def test_offer_returns_answer_and_schedules_the_bot() -> None:
+    service, handler, started, _cancelled = _service()
+    sdp = await audio_offer_sdp()
+    visitor = uuid7()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, visitor))
+    assert response.status_code == 200
+    await asyncio.sleep(0)
+    body = response.json()
+    assert body["type"] == "answer"
+    assert body["pc_id"] in handler.connections
+    assert body["call_id"]
+    assert started[0].visitor_id == visitor
+    assert started[0].client_tz == "Asia/Kolkata"
+    assert started[0].remote_ip_hash != "127.0.0.1"
+    assert "127.0.0.1" not in response.text
+    assert len(started[0].remote_ip_hash) == 64
+    await service.shutdown()
+
+
+async def test_bad_sdp_is_400_and_does_not_start_a_bot() -> None:
+    service, _handler, started, _cancelled = _service()
+    async with await _client(service) as client:
+        response = await client.post(
+            "/api/offer",
+            json=_body("this is not sdp", uuid7()),
+        )
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_sdp"
+    assert started == []
+    assert service.admission.in_use == 0
+
+
+async def test_twenty_first_call_is_capacity() -> None:
+    service, handler, _started, _cancelled = _service(max_concurrent=20, rate=100)
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        for _ in range(20):
+            response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+            assert response.status_code == 200
+        refused = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert refused.status_code == 429
+    assert refused.json() == {"error": "capacity"}
+    connection = next(iter(handler.connections.values()))
+    await connection.close()
+    async with await _client(service) as client:
+        again = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert again.status_code == 200
+    await service.shutdown()
+
+
+async def test_rate_limit_is_429() -> None:
+    service, _handler, _started, _cancelled = _service(max_concurrent=10, rate=2)
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        assert (await client.post("/api/offer", json=_body(sdp, uuid7()))).status_code == 200
+        assert (await client.post("/api/offer", json=_body(sdp, uuid7()))).status_code == 200
+        refused = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert refused.status_code == 429
+    assert refused.json() == {"error": "rate_limited"}
+    await service.shutdown()
+
+
+async def test_renegotiation_reuses_call_id_without_another_slot() -> None:
+    service, _handler, started, _cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        first = await client.post("/api/offer", json=_body(sdp, uuid7()))
+        await asyncio.sleep(0)
+        pc_id = first.json()["pc_id"]
+        call_id = first.json()["call_id"]
+        in_use = service.admission.in_use
+        second = await client.post("/api/offer", json=_body(sdp, uuid7(), pc_id))
+    assert second.status_code == 200
+    assert second.json()["call_id"] == call_id
+    assert second.json()["pc_id"] == pc_id
+    assert service.admission.in_use == in_use
+    assert len(started) == 1
+    await service.shutdown()
+
+
+async def test_trickle_patch_and_unknown_peer() -> None:
+    service, handler, _started, _cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        created = await client.post("/api/offer", json=_body(sdp, uuid7()))
+        pc_id = created.json()["pc_id"]
+        patched = await client.patch(
+            "/api/offer",
+            json={
+                "pc_id": pc_id,
+                "candidates": [
+                    {
+                        "candidate": "candidate:1 1 UDP 1 127.0.0.1 9 typ host",
+                        "sdpMid": "0",
+                        "sdpMLineIndex": 0,
+                    }
+                ],
+            },
+        )
+        missing = await client.patch(
+            "/api/offer",
+            json={"pc_id": "missing", "candidates": []},
+        )
+    assert patched.status_code == 200
+    assert handler.patches[0].pc_id == pc_id
+    assert handler.patches[0].candidates[0].sdp_mid == "0"
+    assert missing.status_code == 404
+    await service.shutdown()
+
+
+async def test_disconnect_cancels_the_bot_task() -> None:
+    service, handler, started, cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    await asyncio.sleep(0)
+    assert started
+    connection = handler.connections[response.json()["pc_id"]]
+    await asyncio.wait_for(connection.close(), timeout=2)
+    assert cancelled == [response.json()["call_id"]]
+    assert service.admission.in_use == 0
+
+
+async def test_ice_and_healthz_stay_up() -> None:
+    service, _handler, _started, _cancelled = _service()
+    async with await _client(service) as client:
+        health = await client.get("/healthz")
+        ice = await client.get("/api/ice-servers")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert ice.json()["ice_servers"][0]["urls"] == "stun:stun.l.google.com:19302"

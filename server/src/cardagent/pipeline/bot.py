@@ -1,0 +1,205 @@
+"""Run one call: greeting, pipeline, idle timeout, and a pending eval."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from datetime import UTC, datetime
+from typing import Any
+
+import structlog
+from pipecat.frames.frames import EndFrame, TTSSpeakFrame
+from pipecat.pipeline.worker import PipelineWorker
+from pipecat.transports.base_transport import TransportParams
+from pipecat.transports.smallwebrtc.transport import SmallWebRTCTransport
+from pipecat.workers.runner import WorkerRunner
+
+from cardagent.config import Settings
+from cardagent.contracts.call_schema import (
+    Call,
+    EndReason,
+    EvalStatus,
+    RecordingConsent,
+    StageReached,
+)
+from cardagent.pipeline.builder import (
+    AUDIO_IN_RATE,
+    AUDIO_OUT_RATE,
+    build_pipeline,
+    greeting_text,
+)
+from cardagent.pipeline.deps import BotDeps
+from cardagent.pipeline.lifecycle import (
+    IDLE_GOODBYE,
+    IDLE_PROMPT,
+    MAX_GOODBYE,
+    WRAP_UP,
+    CallLifecycle,
+    LifecycleAction,
+)
+from cardagent.providers import build_llm, build_stt, build_tts
+from cardagent.transport.signalling import CallStartParams
+
+logger = structlog.get_logger("cardagent.pipeline")
+
+
+def _pipeline_llm(settings: Settings) -> Any:
+    """The Pipecat LLM processor.
+
+    ``build_llm(..., fallback=True)`` may return ``FallbackLLM``, which wraps
+    ``invoke`` and ``stream`` and is not a frame processor. The pipeline runs
+    the primary service. The fallback wrapper stays available to non-pipeline
+    callers.
+    """
+    return build_llm(settings, fallback=False)
+
+
+def _goodbye(action: LifecycleAction) -> str | None:
+    if action is LifecycleAction.prompt:
+        return IDLE_PROMPT
+    if action is LifecycleAction.wrap_up:
+        return WRAP_UP
+    if action is LifecycleAction.end_idle:
+        return IDLE_GOODBYE
+    if action is LifecycleAction.end_max:
+        return MAX_GOODBYE
+    return None
+
+
+def _end_reason(action: LifecycleAction | None, lifecycle: CallLifecycle) -> EndReason:
+    if lifecycle.end_reason == "idle" or action is LifecycleAction.end_idle:
+        return EndReason.idle
+    if lifecycle.end_reason == "timeout" or action is LifecycleAction.end_max:
+        return EndReason.timeout
+    return EndReason.user_hangup
+
+
+async def run_bot(
+    connection: Any,
+    params: CallStartParams,
+    settings: Settings,
+    deps: BotDeps,
+) -> None:
+    """Speak the greeting, then run STT, the LLM, and TTS until the call ends.
+
+    ``deps`` may be the P1 stubs. This does not retrieve, guard, call tools,
+    or write Postgres. On the way out it records a ``Call`` with
+    ``eval_status=pending``.
+    """
+    started = datetime.now(UTC)
+    lifecycle = CallLifecycle(
+        idle_timeout_secs=settings.idle_timeout_secs,
+        max_call_seconds=settings.max_call_seconds,
+    )
+    transport = SmallWebRTCTransport(
+        webrtc_connection=connection,
+        params=TransportParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+            audio_in_sample_rate=AUDIO_IN_RATE,
+            audio_out_sample_rate=AUDIO_OUT_RATE,
+        ),
+    )
+    bundle = build_pipeline(
+        transport=transport,
+        stt=build_stt(settings),
+        llm=_pipeline_llm(settings),
+        tts=build_tts(settings),
+        settings=settings,
+        deps=deps,
+        call_id=params.call_id,
+    )
+    bundle.tracker.on_user_activity = lifecycle.note_user_activity
+    bundle.tracker.on_bot_audio = lifecycle.note_bot_audio
+    bundle.tracker.on_bot_stopped = lifecycle.note_bot_stopped
+
+    worker = PipelineWorker(
+        bundle.pipeline,
+        params=bundle.params,
+        observers=bundle.observers,
+        idle_timeout_secs=None,
+        cancel_on_idle_timeout=False,
+        conversation_id=params.call_id,
+    )
+
+    async def speak(action: LifecycleAction) -> None:
+        text = _goodbye(action)
+        if text:
+            frame = TTSSpeakFrame(text=text, append_to_context=True)
+            if action in {LifecycleAction.end_idle, LifecycleAction.end_max}:
+                frame.interruptible = False
+            await worker.queue_frames([frame])
+        if action in {LifecycleAction.end_idle, LifecycleAction.end_max}:
+            await worker.queue_frames([EndFrame()])
+
+    @transport.event_handler("on_client_connected")  # type: ignore[untyped-decorator]
+    async def _on_connected(_transport: Any, _client: Any) -> None:
+        # Greeting is pre-written text. It is not an LLM turn.
+        logger.info("greeting", call_id=params.call_id)
+        await worker.queue_frames([TTSSpeakFrame(text=greeting_text(), append_to_context=True)])
+
+    flow_factory = getattr(deps, "flow_factory", None)
+    if flow_factory is not None and hasattr(flow_factory, "build"):
+        flow_factory.build(params)
+    memory = getattr(deps, "memory", None)
+    if memory is not None and hasattr(memory, "load_customer"):
+        await memory.load_customer(params)
+
+    runner = WorkerRunner()
+    await runner.add_workers(worker)
+    watch = asyncio.create_task(lifecycle.watch(speak))
+    try:
+        await runner.run()
+    finally:
+        watch.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await watch
+        end_action = _action_from_reason(lifecycle.end_reason)
+        await _finalise(params, settings, deps, started, _end_reason(end_action, lifecycle))
+
+
+def _action_from_reason(reason: str | None) -> LifecycleAction | None:
+    if reason == "idle":
+        return LifecycleAction.end_idle
+    if reason == "timeout":
+        return LifecycleAction.end_max
+    return None
+
+
+async def _finalise(
+    params: CallStartParams,
+    settings: Settings,
+    deps: BotDeps,
+    started: datetime,
+    end_reason: EndReason,
+) -> None:
+    ended = datetime.now(UTC)
+    call = Call(
+        call_id=params.call_id,
+        customer_id=None,
+        visitor_id=params.visitor_id,
+        started_at=started,
+        ended_at=ended,
+        end_reason=end_reason,
+        recommended_card_ids=[],
+        stage_reached=StageReached.greeting,
+        recording_consent=RecordingConsent.unknown,
+        recording_path=None,
+        llm_provider=settings.llm_provider,
+        llm_model=settings.llm_model,
+        stt_provider=settings.stt_provider,
+        tts_provider=settings.tts_provider,
+        eval_status=EvalStatus.pending,
+    )
+    logger.info(
+        "call finalised",
+        call_id=params.call_id,
+        end_reason=end_reason.value,
+        eval_status=call.eval_status.value,
+    )
+    memory = getattr(deps, "memory", None)
+    if memory is not None and hasattr(memory, "finalise_call"):
+        await memory.finalise_call(call)
+    telemetry = getattr(deps, "telemetry", None)
+    if telemetry is not None and hasattr(telemetry, "emit"):
+        telemetry.emit("call.finalised", call_id=params.call_id, eval_status="pending")
