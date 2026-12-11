@@ -1,0 +1,67 @@
+[project]
+name = "cardagent"
+version = "0.1.0"
+description = "Dhwani credit-card voice agent server"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "bm25s>=0.3.17",
+    "dateparser>=1.5.1",
+    "fastapi>=0.167.0",
+    "fastembed>=0.9.1",
+    "httpx>=0.29.0",
+    "indic-transliteration>=2.3.115",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    # pipecat-ai 1.18.0 publishes webrtc, deepgram, openai, anthropic, google,
+    # groq, and sarvam. silero, cartesia, and elevenlabs are not extras in this
+    # release; those services ship in the base package. The standalone
+    # pipecat-ai-flows package is frozen to pipecat-ai<1.5 and is not installed:
+    # 1.18 bundles pipecat.flows.
+    "pipecat-ai[anthropic,deepgram,google,groq,openai,sarvam,webrtc]==1.18.0",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+]
+# Reserved for optional on-device model packages. Empty in this skeleton:
+# Silero VAD and ONNX Runtime already arrive through the dependencies above.
+local-models = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cardagent"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+mypy_path = "src"
+explicit_package_bases = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
