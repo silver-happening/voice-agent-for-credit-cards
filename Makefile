@@ -1,0 +1,55 @@
+# Dhwani development commands.
+# `dev` starts Postgres, the API, and the web app.
+# contracts, index, migrate, seed, and eval are reserved for later phases.
+
+COMPOSE := docker compose -f infra/docker-compose.dev.yml
+
+.PHONY: dev test lint typecheck contracts index migrate seed eval up \
+	test-server test-web lint-server lint-web typecheck-server typecheck-web \
+	server-dev web-dev
+
+dev: up
+	@echo "API http://localhost:8000/healthz"
+	@echo "Web http://localhost:3000"
+	@set -eu; \
+	trap 'kill 0' INT TERM EXIT; \
+	$(MAKE) server-dev & \
+	$(MAKE) web-dev & \
+	wait
+
+server-dev:
+	cd server && uv run uvicorn cardagent.app:app --host 0.0.0.0 --port 8000 --reload
+
+web-dev:
+	cd web && pnpm dev
+
+up:
+	$(COMPOSE) up -d --wait
+
+test: test-server test-web
+
+test-server:
+	cd server && uv run pytest
+
+test-web:
+	cd web && pnpm test
+
+lint: lint-server lint-web
+
+lint-server:
+	cd server && uv run ruff check . && uv run ruff format --check .
+
+lint-web:
+	cd web && pnpm lint && pnpm format:check
+
+typecheck: typecheck-server typecheck-web
+
+typecheck-server:
+	cd server && uv run mypy
+
+typecheck-web:
+	cd web && pnpm typecheck
+
+contracts index migrate seed eval:
+	@echo "not implemented"
+	@exit 0

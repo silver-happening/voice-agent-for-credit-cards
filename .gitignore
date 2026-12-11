@@ -1,0 +1,24 @@
+# Secrets. .env.example is the committed name list.
+.env
+.env.*
+!.env.example
+
+# Python
+server/.venv/
+**/__pycache__/
+**/*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Retrieval index built by a later phase
+data/index/*
+!data/index/.gitkeep
+
+# Node (the web app also has its own ignore file)
+node_modules/
+
+# OS
+.DS_Store

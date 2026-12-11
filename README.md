@@ -1,2 +1,46 @@
-# voice-agent-for-credit-cards
-A browser based voice agent which sells credit cards
+# Dhwani
+
+Dhwani is a concept prototype of a browser voice agent that sells HDFC Bank credit cards. It is a pitch prototype for a conversation in Hinglish. It is not a live HDFC Bank service, and it is not connected to HDFC systems.
+
+This repository is the monorepo skeleton: a Python API, a Next.js web app, and a local Postgres database. The voice loop, card catalog, and shared contracts come in later phases.
+
+## Run locally
+
+Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22, pnpm 10, and Docker.
+
+```bash
+cp .env.example .env
+make dev
+```
+
+`make dev` starts Postgres 16, the API with reload on port 8000, and the Next.js dev server on port 3000.
+
+- Health check: http://localhost:8000/healthz
+- Call page placeholder: http://localhost:3000
+- Dashboard placeholder: http://localhost:3000/dashboard
+
+`make up` starts only the dev database. The production stack is not part of this phase.
+
+The API does not read `.env` yet. Keep a local `.env` anyway so secrets never land in the repo.
+
+## Secrets
+
+`SARVAM_API_KEY` is required later for speech-to-text, the language model, text-to-speech, and the eval judge. Leave it empty for this skeleton. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
+
+## Checks
+
+```bash
+make test
+make lint
+make typecheck
+```
+
+`make test` runs the API health-check test and the web page smoke test. `make lint` runs Ruff, ESLint, and Prettier. `make typecheck` runs mypy (strict) and `tsc`.
+
+These Make targets are reserved and print `not implemented`: `contracts`, `index`, `migrate`, `seed`, `eval`.
+
+## Voice dependencies
+
+`pipecat-ai` is pinned at 1.18.0 with the extras that release publishes: `webrtc`, `deepgram`, `openai`, `anthropic`, `google`, `groq`, and `sarvam`. `silero`, `cartesia`, and `elevenlabs` are not extras in 1.18.0; those services are in the base package. The separate `pipecat-ai-flows` package is not installed. It is frozen to `pipecat-ai` before 1.5, and 1.18 includes `pipecat.flows` instead.
+
+Nothing in this skeleton calls Sarvam or any other model API.
