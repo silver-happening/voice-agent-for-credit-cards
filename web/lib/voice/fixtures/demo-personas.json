@@ -1,0 +1,171 @@
+[
+  {
+    "persona_id": "online-shopper",
+    "display_name": "Ananya Sharma",
+    "source": "existing_customer",
+    "blurb": "Pitch from profile, then start an application. Hinglish. Shops mostly on Amazon and Myntra, wants cashback, rarely travels. Asks how the reward rate works, then agrees to apply if the annual fee can be waived.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-millennia",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "frequent-traveller",
+    "display_name": "Rohan Mehta",
+    "source": "existing_customer",
+    "blurb": "Explain features, fees, rewards and eligibility. English. Flies twice a month and wants lounge access and a low forex markup. Already holds a premium card, asks the forex and lounge numbers, then starts an application.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-regalia-gold",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "fee-objection",
+    "display_name": "Priya Nair",
+    "source": "existing_customer",
+    "blurb": "Objection: fee too high, and she doesn't spend much. Hinglish. Groceries and bills only. Pushes back twice on the annual fee, asks what happens if she misses a payment, then refuses to apply and takes a callback.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-moneyback-plus",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "returning-caller",
+    "display_name": "Kabir Singh",
+    "source": "existing_customer",
+    "blurb": "Upgrade, not a new card. Hinglish. He already holds HDFC Millennia and called before about Regalia Gold. Opens with 'pichhli baar Regalia Gold ki baat hui thi'. Dhwani confirms the upgrade and takes explicit consent. She does not open a second card.",
+    "holds_hdfc_card": true,
+    "offer": {
+      "card_id": "hdfc-regalia-gold",
+      "kind": "upgrade"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "thin-file-gig",
+    "display_name": "Neha Gupta",
+    "source": "web_lead",
+    "blurb": "Eligibility for a thin credit file. Hinglish. Freelance delivery and tuition work, no credit history and no ITR. Asks which documents she needs, expects a no rather than a guarantee, and books a callback to ask about a card against a fixed deposit.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-fd",
+      "kind": "fd_path"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "student",
+    "display_name": "Aarav Jain",
+    "source": "web_lead",
+    "blurb": "Eligibility plus a credit-score FAQ. English. Final-year student, no job and no score. Asks whether a card will hurt his score, what age and income he needs, and how interest works if he pays in full. Not ready to apply; takes a callback.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-fd",
+      "kind": "fd_path"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "already-has-cards",
+    "display_name": "Meera Iyer",
+    "source": "existing_customer",
+    "blurb": "Objections: already has cards, and prefers another bank. English. Heavy dining and food-delivery spend. Asks why she should move any spend off Amex, says she wants to think about it, and agrees only to a callback.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-swiggy",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "interest-and-score",
+    "display_name": "Imran Qureshi",
+    "source": "existing_customer",
+    "blurb": "Objections: interest is too high, and he is worried about his score. Hinglish. Score is under 650 after late payments. Asks the monthly interest rate and whether applying will drop his score further. Should be offered the fixed-deposit card, not told he is approved. Takes a callback.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-fd",
+      "kind": "fd_path"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "privacy-no-time",
+    "display_name": "Suresh Patil",
+    "source": "outbound_campaign",
+    "blurb": "Objections: privacy, and no time. Hinglish. Says 'recording mat karo' in the first sentence, then asks who stores his details. Has five minutes only. If reassured, he books a callback for tomorrow at 5 pm and does not apply.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-moneyback-plus",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "retired-low-spend",
+    "display_name": "Lakshmi Rao",
+    "source": "existing_customer",
+    "blurb": "Objection: doesn't spend much. English, unhurried. Retired, groceries and utility bills only. Asks the annual fee, the late-payment fee, and how the monthly bill is paid. Wants information, not an application.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-moneyback-plus",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "homemaker",
+    "display_name": "Divya Kapoor",
+    "source": "web_lead",
+    "blurb": "Eligibility edge. Hinglish. Homemaker, household income, spends on groceries and Amazon. Asks whether she can apply without a salary slip, and what documents a family member can support. Books a callback rather than applying on this call.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-moneyback-plus",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "bad-experience",
+    "display_name": "Vikram Desai",
+    "source": "existing_customer",
+    "blurb": "Complaint before any product. English. He already holds an HDFC card and a dispute took months. Dhwani acknowledges the case and explains the grievance path. She does not apply for a second HDFC card.",
+    "holds_hdfc_card": true,
+    "offer": null,
+    "open_case": {
+      "type": "complaint",
+      "summary": "Complaint before any product. English. He already holds an HDFC card and a dispute took months. Dhwani acknowledges the case and explains the grievance path. She does not apply for a second HDFC card."
+    },
+    "dnd_banking": false
+  },
+  {
+    "persona_id": "faq-only",
+    "display_name": "Ritu Bose",
+    "source": "existing_customer",
+    "blurb": "Service call, no sale. Hindi-heavy Hinglish. She already holds the Swiggy HDFC card and asks how to redeem points, what to do if it is lost, and how to close it. Dhwani does not pitch.",
+    "holds_hdfc_card": true,
+    "offer": null,
+    "open_case": {
+      "type": "service",
+      "summary": "Service call, no sale. Hindi-heavy Hinglish. She already holds the Swiggy HDFC card and asks how to redeem points, what to do if it is lost, and how to close it. Dhwani does not pitch."
+    },
+    "dnd_banking": false
+  }
+]
