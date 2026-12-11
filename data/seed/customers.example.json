@@ -1,0 +1,49 @@
+[
+  {
+    "persona_id": "example-new-card",
+    "display_name": "Example Lead",
+    "blurb": "Sample row for the seed format. A salaried customer with a precomputed new-card offer.",
+    "source": "existing_customer",
+    "holds_hdfc_card": false,
+    "offer": {"card_id": "hdfc-millennia", "kind": "new_card"},
+    "open_case": null,
+    "asked_live": "Confirm the offer and take consent before any application.",
+    "expected_outcome": "lead",
+    "expected_top_card_id": "hdfc-millennia",
+    "profile": {
+      "age_band": "25-34",
+      "employment_type": "salaried",
+      "income_band_annual": "12-25L",
+      "credit_score_band": "750+",
+      "spend_categories": ["online_shopping"],
+      "monthly_spend_band": "25-50k",
+      "existing_cards": [],
+      "goals": ["cashback on online shopping"],
+      "preferred_language": "en",
+      "phone_e164": "+919000000101",
+      "email": "example.lead@example.com",
+      "consent_data_storage": true,
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "example-empty",
+    "display_name": "Example Empty",
+    "blurb": "Sample row for an empty screen-pop. No file and no income, so the fixed-deposit path is the general rule.",
+    "source": "empty",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "asked_live": "There is no record yet. Do not promise approval.",
+    "expected_outcome": "callback",
+    "expected_top_card_id": "hdfc-fd",
+    "profile": {
+      "preferred_language": "hinglish",
+      "email": null,
+      "consent_data_storage": false,
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  }
+]

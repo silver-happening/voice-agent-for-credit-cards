@@ -1,0 +1,393 @@
+- term: saalana fees
+  script: roman
+  maps_to: annual fee
+- term: saalana shulk
+  script: roman
+  maps_to: annual fee
+- term: joining fees
+  script: roman
+  maps_to: joining fee
+- term: renewal fees
+  script: roman
+  maps_to: annual fee
+- term: fees maaf
+  script: roman
+  maps_to: annual fee waiver
+- term: waiver
+  script: roman
+  maps_to: annual fee waiver
+- term: byaaj
+  script: roman
+  maps_to: interest
+- term: byaj
+  script: roman
+  maps_to: interest
+- term: mahine ka byaaj
+  script: roman
+  maps_to: interest rate monthly
+- term: saal ka byaaj
+  script: roman
+  maps_to: interest rate annual
+- term: revolving
+  script: roman
+  maps_to: revolving interest
+- term: minimum due
+  script: roman
+  maps_to: minimum amount due
+- term: poora bill
+  script: roman
+  maps_to: total amount due
+- term: bill
+  script: roman
+  maps_to: statement
+- term: statement
+  script: roman
+  maps_to: statement
+- term: due date
+  script: roman
+  maps_to: payment due date
+- term: late fees
+  script: roman
+  maps_to: late payment fee
+- term: late charge
+  script: roman
+  maps_to: late payment fee
+- term: cash advance
+  script: roman
+  maps_to: cash advance
+- term: atm se nikalna
+  script: roman
+  maps_to: cash advance
+- term: forex
+  script: roman
+  maps_to: forex markup
+- term: foreign markup
+  script: roman
+  maps_to: forex markup
+- term: reward points
+  script: roman
+  maps_to: reward points
+- term: cashpoints
+  script: roman
+  maps_to: reward points
+- term: cashback
+  script: roman
+  maps_to: cashback
+- term: points redeem
+  script: roman
+  maps_to: reward redemption
+- term: lounge
+  script: roman
+  maps_to: lounge access
+- term: airport lounge
+  script: roman
+  maps_to: lounge access
+- term: hawai adda
+  script: roman
+  maps_to: lounge access
+- term: credit limit
+  script: roman
+  maps_to: credit limit
+- term: seema
+  script: roman
+  maps_to: credit limit
+- term: eligibility
+  script: roman
+  maps_to: eligibility
+- term: yogya
+  script: roman
+  maps_to: eligibility
+- term: salary
+  script: roman
+  maps_to: income
+- term: tankhwah
+  script: roman
+  maps_to: income
+- term: vetan
+  script: roman
+  maps_to: income
+- term: naukri
+  script: roman
+  maps_to: employment
+- term: swarojgar
+  script: roman
+  maps_to: self employed
+- term: retired
+  script: roman
+  maps_to: retired
+- term: student
+  script: roman
+  maps_to: student
+- term: documents
+  script: roman
+  maps_to: kyc documents
+- term: kagaz
+  script: roman
+  maps_to: kyc documents
+- term: pan card
+  script: roman
+  maps_to: pan
+- term: aadhaar
+  script: roman
+  maps_to: aadhaar
+- term: otp
+  script: roman
+  maps_to: otp
+- term: cvv
+  script: roman
+  maps_to: cvv
+- term: card number
+  script: roman
+  maps_to: full card number
+- term: upgrade
+  script: roman
+  maps_to: upgrade
+- term: doosra card
+  script: roman
+  maps_to: second card
+- term: fixed deposit
+  script: roman
+  maps_to: fixed deposit
+- term: fd
+  script: roman
+  maps_to: fixed deposit
+- term: jama punji
+  script: roman
+  maps_to: fixed deposit
+- term: complaint
+  script: roman
+  maps_to: complaint
+- term: shikayat
+  script: roman
+  maps_to: complaint
+- term: grievance
+  script: roman
+  maps_to: grievance redressal
+- term: nuksan
+  script: roman
+  maps_to: complaint
+- term: lost card
+  script: roman
+  maps_to: lost card
+- term: card kho gaya
+  script: roman
+  maps_to: lost card
+- term: band karo card
+  script: roman
+  maps_to: block card
+- term: band karo recording
+  script: roman
+  maps_to: recording consent
+- term: recording
+  script: roman
+  maps_to: recording consent
+- term: privacy
+  script: roman
+  maps_to: privacy
+- term: data
+  script: roman
+  maps_to: privacy
+- term: callback
+  script: roman
+  maps_to: callback
+- term: baad mein call
+  script: roman
+  maps_to: callback
+- term: kal shaam
+  script: roman
+  maps_to: callback
+- term: sochna hai
+  script: roman
+  maps_to: need to think
+- term: time nahi
+  script: roman
+  maps_to: no time
+- term: score
+  script: roman
+  maps_to: credit score
+- term: cibil
+  script: roman
+  maps_to: credit score
+- term: approval
+  script: roman
+  maps_to: approval
+- term: manzoori
+  script: roman
+  maps_to: approval
+- term: bharosa
+  script: roman
+  maps_to: approval
+- term: emi
+  script: roman
+  maps_to: emi
+- term: kist
+  script: roman
+  maps_to: emi
+- term: gst
+  script: roman
+  maps_to: gst
+- term: tax
+  script: roman
+  maps_to: gst
+- term: fuel
+  script: roman
+  maps_to: fuel surcharge
+- term: petrol
+  script: roman
+  maps_to: fuel
+- term: kirana
+  script: roman
+  maps_to: groceries
+- term: bill payment
+  script: roman
+  maps_to: bills
+- term: khana
+  script: roman
+  maps_to: dining
+- term: travel
+  script: roman
+  maps_to: travel
+- term: online shopping
+  script: roman
+  maps_to: online shopping
+- term: mitc
+  script: roman
+  maps_to: most important terms
+- term: kfs
+  script: roman
+  maps_to: key fact statement
+- term: ombudsman
+  script: roman
+  maps_to: grievance redressal
+- term: शिकायत
+  script: devanagari
+  maps_to: complaint
+- term: वार्षिक शुल्क
+  script: devanagari
+  maps_to: annual fee
+- term: जॉइनिंग शुल्क
+  script: devanagari
+  maps_to: joining fee
+- term: ब्याज
+  script: devanagari
+  maps_to: interest
+- term: मासिक ब्याज
+  script: devanagari
+  maps_to: interest rate monthly
+- term: वार्षिक ब्याज
+  script: devanagari
+  maps_to: interest rate annual
+- term: बिल
+  script: devanagari
+  maps_to: statement
+- term: न्यूनतम राशि
+  script: devanagari
+  maps_to: minimum amount due
+- term: कुल राशि
+  script: devanagari
+  maps_to: total amount due
+- term: देर से भुगतान
+  script: devanagari
+  maps_to: late payment fee
+- term: नकद निकासी
+  script: devanagari
+  maps_to: cash advance
+- term: क्रेडिट लिमिट
+  script: devanagari
+  maps_to: credit limit
+- term: पात्रता
+  script: devanagari
+  maps_to: eligibility
+- term: आय
+  script: devanagari
+  maps_to: income
+- term: वेतन
+  script: devanagari
+  maps_to: income
+- term: दस्तावेज़
+  script: devanagari
+  maps_to: kyc documents
+- term: पैन
+  script: devanagari
+  maps_to: pan
+- term: आधार
+  script: devanagari
+  maps_to: aadhaar
+- term: ओटीपी
+  script: devanagari
+  maps_to: otp
+- term: कार्ड नंबर
+  script: devanagari
+  maps_to: full card number
+- term: इनाम अंक
+  script: devanagari
+  maps_to: reward points
+- term: कैशबैक
+  script: devanagari
+  maps_to: cashback
+- term: लाउंज
+  script: devanagari
+  maps_to: lounge access
+- term: विदेशी मुद्रा
+  script: devanagari
+  maps_to: forex markup
+- term: फिक्स्ड डिपॉजिट
+  script: devanagari
+  maps_to: fixed deposit
+- term: अपग्रेड
+  script: devanagari
+  maps_to: upgrade
+- term: दूसरा कार्ड
+  script: devanagari
+  maps_to: second card
+- term: क्रेडिट स्कोर
+  script: devanagari
+  maps_to: credit score
+- term: स्वीकृति
+  script: devanagari
+  maps_to: approval
+- term: किस्त
+  script: devanagari
+  maps_to: emi
+- term: गोपनीयता
+  script: devanagari
+  maps_to: privacy
+- term: रिकॉर्डिंग
+  script: devanagari
+  maps_to: recording consent
+- term: कॉल बैक
+  script: devanagari
+  maps_to: callback
+- term: शिकायत निवारण
+  script: devanagari
+  maps_to: grievance redressal
+- term: कार्ड खो गया
+  script: devanagari
+  maps_to: lost card
+- term: कार्ड बंद
+  script: devanagari
+  maps_to: block card
+- term: ब्याज मुक्त
+  script: devanagari
+  maps_to: interest free period
+- term: नवीनीकरण शुल्क
+  script: devanagari
+  maps_to: annual fee
+- term: शुल्क माफी
+  script: devanagari
+  maps_to: annual fee waiver
+- term: ईंधन
+  script: devanagari
+  maps_to: fuel
+- term: किराना
+  script: devanagari
+  maps_to: groceries
+- term: यात्रा
+  script: devanagari
+  maps_to: travel
+- term: ऑनलाइन खरीदारी
+  script: devanagari
+  maps_to: online shopping
+- term: भोजन
+  script: devanagari
+  maps_to: dining
