@@ -1,1 +1,5 @@
-"""Agent tool handlers. Not implemented in the repo skeleton."""
+"""Deterministic tool helpers."""
+
+from cardagent.tools.recommend import Recommendation, recommend
+
+__all__ = ["Recommendation", "recommend"]

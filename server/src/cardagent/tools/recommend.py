@@ -1,0 +1,251 @@
+"""Choose the card a record already points at.
+
+The rules are general. An offer on the record is read out. A record with no
+file, no usable income, or a score under 650 goes to the fixed-deposit card.
+Someone who already holds an HDFC card is not sold a second one. A service
+request or a complaint is not a pitch. Persona names and ``expected_*`` fields
+are ignored.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Literal, cast
+
+from cardagent.contracts.card_product_schema import CardProduct
+from cardagent.knowledge.catalog import Catalog
+
+Outcome = Literal["lead", "callback", "upgrade_consent", "info_only"]
+OfferKind = Literal["new_card", "upgrade", "fd_path"]
+
+_IGNORED_KEYS = frozenset({"blurb", "asked_live"})
+_HIGH_INCOME = frozenset({"12-25L", "25L+"})
+_HIGH_SPEND = frozenset({"25-50k", "50-100k", "100k+"})
+_TOKEN_SKIP = frozenset({"hdfc", "plus", "card", "bank", "gold"})
+
+
+@dataclass(frozen=True, slots=True)
+class Recommendation:
+    """What the record supports saying next."""
+
+    card_id: str | None
+    outcome: Outcome
+    kind: OfferKind | None
+    pitched: bool
+    fit_reasons: tuple[str, ...]
+    refusal: str | None = None
+
+
+def recommend(record: Mapping[str, object], catalog: Catalog) -> Recommendation:
+    """Return the card and next step for one screen-pop record."""
+    clean = {
+        key: value
+        for key, value in record.items()
+        if key not in _IGNORED_KEYS and not str(key).startswith("expected_")
+    }
+    profile = clean.get("profile")
+    fields: Mapping[str, object] = profile if isinstance(profile, Mapping) else {}
+    open_case = clean.get("open_case")
+    if isinstance(open_case, Mapping) and open_case.get("type") in {"service", "complaint"}:
+        card_id = _service_card_id(fields, catalog)
+        reasons: tuple[str, ...] = ("Open service or complaint. Do not pitch a card.",)
+        if card_id is not None:
+            reasons = (
+                "Open service or complaint. Do not pitch a card.",
+                f"The card already in view is {card_id}.",
+            )
+        return Recommendation(
+            card_id=card_id,
+            outcome="info_only",
+            kind=None,
+            pitched=False,
+            fit_reasons=reasons,
+            refusal="service_call",
+        )
+
+    offer = clean.get("offer")
+    holds = bool(clean.get("holds_hdfc_card"))
+    if isinstance(offer, Mapping) and offer.get("card_id") and offer.get("kind"):
+        return _from_offer(offer, holds, fields, catalog)
+
+    if _needs_fd(fields):
+        return Recommendation(
+            card_id="hdfc-fd",
+            outcome="callback",
+            kind="fd_path",
+            pitched=True,
+            fit_reasons=(
+                "No file, no usable income, or a score under 650. Use the fixed-deposit path.",
+            ),
+            refusal=None,
+        )
+
+    if holds:
+        held = _held_card_id(_existing_cards(fields), catalog)
+        return Recommendation(
+            card_id=held,
+            outcome="info_only",
+            kind=None,
+            pitched=False,
+            fit_reasons=("Customer already holds an HDFC credit card. Do not open a second card.",),
+            refusal="second_card",
+        )
+
+    scored = _score_card(fields, catalog)
+    if scored is None:
+        return Recommendation(
+            card_id=None,
+            outcome="callback",
+            kind=None,
+            pitched=False,
+            fit_reasons=("Not enough on the record to score a card.",),
+            refusal=None,
+        )
+    return Recommendation(
+        card_id=scored.id,
+        outcome=_outcome_for_new_card(fields),
+        kind="new_card",
+        pitched=True,
+        fit_reasons=_fit_reasons(fields, scored),
+        refusal=None,
+    )
+
+
+def _from_offer(
+    offer: Mapping[str, object],
+    holds: bool,
+    fields: Mapping[str, object],
+    catalog: Catalog,
+) -> Recommendation:
+    card_id = str(offer["card_id"])
+    kind = str(offer["kind"])
+    catalog.get(card_id)
+    if holds and kind == "new_card":
+        return Recommendation(
+            card_id=None,
+            outcome="info_only",
+            kind=None,
+            pitched=False,
+            fit_reasons=("Customer already holds an HDFC credit card. Do not open a second card.",),
+            refusal="second_card",
+        )
+    if kind == "upgrade":
+        outcome: Outcome = "upgrade_consent"
+        reasons = (f"Upgrade offer for {card_id}. Needs explicit consent.",)
+    elif kind == "fd_path":
+        outcome = "callback"
+        reasons = (f"Fixed-deposit offer for {card_id}. This is not an approval.",)
+    elif kind == "new_card":
+        outcome = _outcome_for_new_card(fields)
+        reasons = (f"Offer on the record is {card_id}.",)
+    else:
+        raise ValueError(f"Unknown offer kind: {kind}")
+    offer_kind = cast(OfferKind, kind)
+    return Recommendation(
+        card_id=card_id,
+        outcome=outcome,
+        kind=offer_kind,
+        pitched=True,
+        fit_reasons=reasons,
+        refusal=None,
+    )
+
+
+def _needs_fd(fields: Mapping[str, object]) -> bool:
+    score = fields.get("credit_score_band")
+    income = fields.get("income_band_annual")
+    if score in (None, "none", "<650"):
+        return True
+    return income is None or income == "<3L"
+
+
+def _outcome_for_new_card(fields: Mapping[str, object]) -> Outcome:
+    if fields.get("employment_type") == "retired":
+        return "info_only"
+    existing = _existing_cards(fields)
+    ready = (
+        fields.get("employment_type") == "salaried"
+        and fields.get("credit_score_band") == "750+"
+        and fields.get("income_band_annual") in _HIGH_INCOME
+        and fields.get("monthly_spend_band") in _HIGH_SPEND
+        and len(existing) < 2
+    )
+    if ready:
+        return "lead"
+    return "callback"
+
+
+def _existing_cards(fields: Mapping[str, object]) -> list[str]:
+    raw = fields.get("existing_cards")
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw]
+
+
+def _service_card_id(fields: Mapping[str, object], catalog: Catalog) -> str | None:
+    held = _held_card_id(_existing_cards(fields), catalog)
+    if held is not None:
+        return held
+    scored = _score_card(fields, catalog)
+    if scored is None:
+        return None
+    return scored.id
+
+
+def _match_tokens(card_id: str) -> list[str]:
+    return [part for part in card_id.split("-") if part not in _TOKEN_SKIP and len(part) >= 5]
+
+
+def _held_card_id(existing: list[str], catalog: Catalog) -> str | None:
+    blob = " ".join(existing).lower()
+    best: tuple[int, str] | None = None
+    for card in catalog.all():
+        for token in _match_tokens(card.id):
+            if token in blob and (best is None or len(token) > best[0]):
+                best = (len(token), card.id)
+    if best is None:
+        return None
+    return best[1]
+
+
+def _segment_name(item: object) -> str:
+    root = getattr(item, "root", None)
+    if isinstance(root, str):
+        return root
+    return str(item)
+
+
+def _score_card(fields: Mapping[str, object], catalog: Catalog) -> CardProduct | None:
+    raw = fields.get("spend_categories")
+    spends = {str(item) for item in raw} if isinstance(raw, list) else set()
+    best_rank: tuple[int, float] | None = None
+    chosen: CardProduct | None = None
+    for card in catalog.all():
+        if card.eligibility.requires_fd:
+            continue
+        segments = {_segment_name(item) for item in card.target_segments}
+        if not segments:
+            continue
+        overlap = len(spends & segments)
+        if overlap <= 0:
+            continue
+        rank = (overlap, overlap / len(segments))
+        if best_rank is None or rank > best_rank:
+            best_rank = rank
+            chosen = card
+    if chosen is not None:
+        return chosen
+    for card in catalog.all():
+        if card.tier.value == "entry" and not card.eligibility.requires_fd:
+            return card
+    return None
+
+
+def _fit_reasons(fields: Mapping[str, object], card: CardProduct) -> tuple[str, ...]:
+    raw = fields.get("spend_categories")
+    spends = {str(item) for item in raw} if isinstance(raw, list) else set()
+    matched = sorted(spends & {_segment_name(item) for item in card.target_segments})
+    if matched:
+        return (f"Spend matches {', '.join(matched)}.",)
+    return ("Entry card. The record did not match a narrower spend segment.",)

@@ -41,6 +41,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.7",
+    "tiktoken>=0.12.0",
 ]
 # Reserved for optional on-device model packages. Empty in this skeleton:
 # Silero VAD and ONNX Runtime already arrive through the dependencies above.
@@ -67,6 +68,10 @@ files = ["src"]
 mypy_path = "src"
 explicit_package_bases = true
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["yaml", "yaml.*", "jsonschema", "jsonschema.*", "asyncpg", "asyncpg.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

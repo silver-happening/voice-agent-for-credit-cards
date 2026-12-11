@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SeedCustomers",
+  "description": "Screen-pop fixtures. blurb, asked_live, expected_outcome, and expected_top_card_id are tester notes. The seed loader drops them before it builds a session profile.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "persona_id",
+      "display_name",
+      "blurb",
+      "source",
+      "holds_hdfc_card",
+      "asked_live",
+      "expected_outcome",
+      "profile"
+    ],
+    "properties": {
+      "persona_id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "display_name": {"type": "string", "minLength": 1},
+      "blurb": {"type": "string", "minLength": 1},
+      "source": {
+        "type": "string",
+        "enum": ["existing_customer", "web_lead", "outbound_campaign", "empty"]
+      },
+      "holds_hdfc_card": {"type": "boolean"},
+      "offer": {
+        "anyOf": [
+          {"type": "null"},
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["card_id", "kind"],
+            "properties": {
+              "card_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "kind": {"type": "string", "enum": ["new_card", "upgrade", "fd_path"]}
+            }
+          }
+        ]
+      },
+      "open_case": {
+        "anyOf": [
+          {"type": "null"},
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "summary"],
+            "properties": {
+              "type": {"type": "string", "enum": ["service", "complaint"]},
+              "summary": {"type": "string", "minLength": 1}
+            }
+          }
+        ]
+      },
+      "asked_live": {"type": "string", "minLength": 1},
+      "expected_outcome": {
+        "type": "string",
+        "enum": ["lead", "callback", "upgrade_consent", "info_only"]
+      },
+      "expected_top_card_id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "profile": {"$ref": "#/$defs/profile"},
+      "prior_summaries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["date", "summary", "next_step"],
+          "properties": {
+            "date": {"type": "string", "format": "date"},
+            "summary": {"type": "string", "minLength": 1},
+            "next_step": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "age_band": {
+          "type": "string",
+          "enum": ["18-24", "25-34", "35-44", "45-59", "60+"]
+        },
+        "employment_type": {
+          "type": "string",
+          "enum": ["salaried", "self_employed", "student", "retired", "homemaker"]
+        },
+        "income_band_annual": {
+          "type": "string",
+          "enum": ["<3L", "3-6L", "6-12L", "12-25L", "25L+"]
+        },
+        "credit_score_band": {
+          "type": "string",
+          "enum": ["none", "<650", "650-749", "750+"]
+        },
+        "spend_categories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "online_shopping",
+              "travel",
+              "dining",
+              "fuel",
+              "groceries",
+              "bills",
+              "business"
+            ]
+          }
+        },
+        "monthly_spend_band": {
+          "type": "string",
+          "enum": ["<10k", "10-25k", "25-50k", "50-100k", "100k+"]
+        },
+        "existing_cards": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "goals": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "preferred_language": {"type": "string", "enum": ["en", "hinglish"]},
+        "phone_e164": {"type": "string", "pattern": "^\\+[1-9]\\d{6,14}$"},
+        "email": {"anyOf": [{"type": "string", "format": "email"}, {"type": "null"}]},
+        "consent_data_storage": {"type": "boolean"},
+        "consent_marketing": {"type": "boolean"},
+        "dnd_banking": {"type": "boolean"}
+      }
+    }
+  }
+}

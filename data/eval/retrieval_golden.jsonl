@@ -1,0 +1,96 @@
+{"id": "g001", "query": "What is the MoneyBack+ annual fee?", "language": "en", "expected_chunk_ids": ["faq-moneyback-annual"]}
+{"id": "g002", "query": "What is the Millennia joining fee?", "language": "en", "expected_chunk_ids": ["faq-millennia-annual"]}
+{"id": "g003", "query": "Regalia Gold annual fee and waiver", "language": "en", "expected_chunk_ids": ["faq-regalia-annual"]}
+{"id": "g004", "query": "Swiggy HDFC annual fee", "language": "en", "expected_chunk_ids": ["faq-swiggy-annual"]}
+{"id": "g005", "query": "Is the fixed deposit card joining fee published?", "language": "en", "expected_chunk_ids": ["faq-fd-fees-unpublished"]}
+{"id": "g006", "query": "Late payment fee slabs", "language": "en", "expected_chunk_ids": ["faq-late-payment"]}
+{"id": "g007", "query": "Cash advance fee", "language": "en", "expected_chunk_ids": ["faq-cash-advance"]}
+{"id": "g008", "query": "Lost card replacement fee", "language": "en", "expected_chunk_ids": ["faq-replacement", "faq-lost-card"]}
+{"id": "g009", "query": "Over limit charge", "language": "en", "expected_chunk_ids": ["faq-overlimit", "faq-overlimit-consent"]}
+{"id": "g010", "query": "Millennia 5% online cashback", "language": "en", "expected_chunk_ids": ["faq-millennia-online-rewards"]}
+{"id": "g011", "query": "Millennia other spend cashback", "language": "en", "expected_chunk_ids": ["faq-millennia-other-rewards"]}
+{"id": "g012", "query": "Swiggy cashback caps", "language": "en", "expected_chunk_ids": ["faq-swiggy-rewards"]}
+{"id": "g013", "query": "MoneyBack points per 100", "language": "en", "expected_chunk_ids": ["faq-moneyback-rewards"]}
+{"id": "g014", "query": "Regalia Gold reward points", "language": "en", "expected_chunk_ids": ["faq-regalia-rewards"]}
+{"id": "g015", "query": "Minimum transaction for Swiggy cashback", "language": "en", "expected_chunk_ids": ["faq-swiggy-min-transaction"]}
+{"id": "g016", "query": "When do reward points expire?", "language": "en", "expected_chunk_ids": ["faq-reward-expiry", "faq-points-expiry"]}
+{"id": "g017", "query": "MoneyBack age eligibility", "language": "en", "expected_chunk_ids": ["faq-moneyback-age"]}
+{"id": "g018", "query": "Millennia income requirement", "language": "en", "expected_chunk_ids": ["faq-millennia-income"]}
+{"id": "g019", "query": "Regalia Gold eligibility", "language": "en", "expected_chunk_ids": ["faq-regalia-eligibility"]}
+{"id": "g020", "query": "Fixed deposit card age and minimum deposit", "language": "en", "expected_chunk_ids": ["faq-fd-eligibility", "faq-fd-limit"]}
+{"id": "g021", "query": "Does eligibility mean approved?", "language": "en", "expected_chunk_ids": ["faq-not-an-approval", "policy-credit-assessment"]}
+{"id": "g022", "query": "Where do I apply?", "language": "en", "expected_chunk_ids": ["faq-apply-channels"]}
+{"id": "g023", "query": "Can I get a second HDFC card?", "language": "en", "expected_chunk_ids": ["faq-apply-second-card", "policy-second-card"]}
+{"id": "g024", "query": "How is the credit limit chosen?", "language": "en", "expected_chunk_ids": ["faq-limit-bank-decides"]}
+{"id": "g025", "query": "What if I pay the full bill?", "language": "en", "expected_chunk_ids": ["faq-pay-full", "faq-grace-period"]}
+{"id": "g026", "query": "Revolving interest rate", "language": "en", "expected_chunk_ids": ["faq-revolving-interest"]}
+{"id": "g027", "query": "Regalia forex markup", "language": "en", "expected_chunk_ids": ["faq-regalia-forex", "faq-regalia-lounge"]}
+{"id": "g028", "query": "What if my card is lost?", "language": "en", "expected_chunk_ids": ["faq-lost-card"]}
+{"id": "g029", "query": "Do not share OTP", "language": "en", "expected_chunk_ids": ["faq-never-otp", "policy-privacy"]}
+{"id": "g030", "query": "Regalia lounge visits", "language": "en", "expected_chunk_ids": ["faq-regalia-lounge"]}
+{"id": "g031", "query": "How do I close the card?", "language": "en", "expected_chunk_ids": ["faq-close-request"]}
+{"id": "g032", "query": "Will applying hurt my credit score?", "language": "en", "expected_chunk_ids": ["faq-score-not-guaranteed", "faq-score-varies"]}
+{"id": "g033", "query": "MoneyBack ka annual fee kitna hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-moneyback-annual"]}
+{"id": "g034", "query": "Millennia ki joining fee kitni hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-millennia-annual"]}
+{"id": "g035", "query": "Regalia Gold ka annual fee aur waiver kya hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-regalia-annual"]}
+{"id": "g036", "query": "Swiggy card ki annual fee kitni hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-swiggy-annual"]}
+{"id": "g037", "query": "FD card ki joining fee published hai kya?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-fd-fees-unpublished"]}
+{"id": "g038", "query": "late fee kitni lagti hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-late-payment"]}
+{"id": "g039", "query": "cash advance ka charge kya hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-cash-advance"]}
+{"id": "g040", "query": "card replacement fee kitni hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-replacement"]}
+{"id": "g041", "query": "over limit charge kitna hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-overlimit"]}
+{"id": "g042", "query": "Millennia pe online cashback kitna hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-millennia-online-rewards"]}
+{"id": "g043", "query": "Millennia pe baaki spend pe kitna milta hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-millennia-other-rewards"]}
+{"id": "g044", "query": "Swiggy pe cashback ka cap kya hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-swiggy-rewards"]}
+{"id": "g045", "query": "MoneyBack points kaise milte hain?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-moneyback-rewards"]}
+{"id": "g046", "query": "Regalia pe points kitne milte hain?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-regalia-rewards"]}
+{"id": "g047", "query": "Swiggy cashback ke liye minimum transaction?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-swiggy-min-transaction"]}
+{"id": "g048", "query": "points kab expire hote hain?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-reward-expiry"]}
+{"id": "g049", "query": "MoneyBack ke liye age kya hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-moneyback-age"]}
+{"id": "g050", "query": "Millennia ke liye income kitni chahiye?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-millennia-income"]}
+{"id": "g051", "query": "Regalia ke liye kaun apply kar sakta hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-regalia-eligibility"]}
+{"id": "g052", "query": "FD card ke liye minimum deposit kitna hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-fd-eligibility"]}
+{"id": "g053", "query": "eligible hone ka matlab approved hai kya?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-not-an-approval"]}
+{"id": "g054", "query": "apply kahan se karun?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-apply-channels"]}
+{"id": "g055", "query": "doosra HDFC card mil sakta hai kya?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-apply-second-card"]}
+{"id": "g056", "query": "limit kaun set karta hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-limit-bank-decides"]}
+{"id": "g057", "query": "poora bill bharun to interest lagega?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-pay-full"]}
+{"id": "g058", "query": "byaaj kitna hai agar bill na bharun?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-revolving-interest"]}
+{"id": "g059", "query": "Regalia ka forex kitna hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-regalia-forex"]}
+{"id": "g060", "query": "card kho gaya to kya karun?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-lost-card"]}
+{"id": "g061", "query": "OTP dena chahiye kya?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-never-otp"]}
+{"id": "g062", "query": "Regalia lounge kitni baar milta hai?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-regalia-lounge"]}
+{"id": "g063", "query": "card kaise band karun?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-close-request"]}
+{"id": "g064", "query": "score pe asar padega kya?", "language": "hinglish_roman", "expected_chunk_ids": ["faq-score-varies"]}
+{"id": "g065", "query": "मनीबैक प्लस का वार्षिक शुल्क कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-moneyback-annual"]}
+{"id": "g066", "query": "मिलेनिया की जॉइनिंग फीस कितनी है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-millennia-annual"]}
+{"id": "g067", "query": "रेगालिया गोल्ड का वार्षिक शुल्क क्या है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-regalia-annual"]}
+{"id": "g068", "query": "स्विगी कार्ड की सालाना फीस कितनी है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-swiggy-annual"]}
+{"id": "g069", "query": "फिक्स्ड डिपॉजिट कार्ड की जॉइनिंग फीस पब्लिश है क्या?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-fd-fees-unpublished"]}
+{"id": "g070", "query": "लेट पेमेंट फीस कितनी है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-late-payment"]}
+{"id": "g071", "query": "कैश एडवांस का चार्ज क्या है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-cash-advance"]}
+{"id": "g072", "query": "कार्ड रिप्लेसमेंट फीस कितनी है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-replacement"]}
+{"id": "g073", "query": "ओवर लिमिट चार्ज कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-overlimit"]}
+{"id": "g074", "query": "मिलेनिया पर ऑनलाइन कैशबैक कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-millennia-online-rewards"]}
+{"id": "g075", "query": "मिलेनिया पर बाकी खर्च पर कितना मिलता है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-millennia-other-rewards"]}
+{"id": "g076", "query": "स्विगी पर कैशबैक की सीमा क्या है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-swiggy-rewards"]}
+{"id": "g077", "query": "मनीबैक पॉइंट कैसे मिलते हैं?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-moneyback-rewards"]}
+{"id": "g078", "query": "रेगालिया पर पॉइंट कितने मिलते हैं?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-regalia-rewards"]}
+{"id": "g079", "query": "स्विगी कैशबैक के लिए न्यूनतम ट्रांजैक्शन?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-swiggy-min-transaction"]}
+{"id": "g080", "query": "पॉइंट कब एक्सपायर होते हैं?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-reward-expiry"]}
+{"id": "g081", "query": "मनीबैक के लिए उम्र क्या है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-moneyback-age"]}
+{"id": "g082", "query": "मिलेनिया के लिए आय कितनी चाहिए?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-millennia-income"]}
+{"id": "g083", "query": "रेगालिया के लिए कौन अप्लाई कर सकता है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-regalia-eligibility"]}
+{"id": "g084", "query": "एफडी कार्ड के लिए न्यूनतम डिपॉजिट कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-fd-eligibility"]}
+{"id": "g085", "query": "एलिजिबल होने का मतलब अप्रूव्ड है क्या?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-not-an-approval"]}
+{"id": "g086", "query": "अप्लाई कहाँ से करूँ?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-apply-channels"]}
+{"id": "g087", "query": "दूसरा एचडीएफसी कार्ड मिल सकता है क्या?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-apply-second-card"]}
+{"id": "g088", "query": "लिमिट कौन सेट करता है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-limit-bank-decides"]}
+{"id": "g089", "query": "पूरा बिल भरूँ तो ब्याज लगेगा?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-pay-full"]}
+{"id": "g090", "query": "बिल न भरूँ तो ब्याज कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-revolving-interest"]}
+{"id": "g091", "query": "रेगालिया का फॉरेक्स कितना है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-regalia-forex"]}
+{"id": "g092", "query": "कार्ड खो गया तो क्या करूँ?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-lost-card"]}
+{"id": "g093", "query": "ओटीपी देना चाहिए क्या?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-never-otp"]}
+{"id": "g094", "query": "रेगालिया लाउंज कितनी बार मिलता है?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-regalia-lounge"]}
+{"id": "g095", "query": "कार्ड कैसे बंद करूँ?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-close-request"]}
+{"id": "g096", "query": "स्कोर पर असर पड़ेगा क्या?", "language": "hinglish_devanagari", "expected_chunk_ids": ["faq-score-varies"]}

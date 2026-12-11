@@ -2,7 +2,7 @@
 
 Dhwani is a concept prototype of a browser voice agent that sells HDFC Bank credit cards. It is a pitch prototype for a conversation in Hinglish. It is not a live HDFC Bank service, and it is not connected to HDFC systems.
 
-This repository is the monorepo skeleton: a Python API, a Next.js web app, and a local Postgres database. The voice loop and card catalog come in later phases. Shared contracts live in `contracts/`.
+This repository is the monorepo for that prototype: a Python API, a Next.js web app, and a local Postgres database. Shared contracts live in `contracts/`. The HDFC card catalog, knowledge base, and seed profiles live in `data/`.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ make typecheck
 
 `make test` runs the API tests, including contract example checks, and the web page smoke test. `make lint` runs Ruff, ESLint, and Prettier. `make typecheck` runs mypy (strict) and `tsc`. `make contracts` regenerates the Python and TypeScript types and fails if they drift.
 
-These Make targets are reserved and print `not implemented`: `index`, `migrate`, `seed`, `eval`.
+`make seed` validates `data/seed/customers.json` against the catalog and, when Postgres is reachable, upserts the session profiles. `index`, `migrate`, and `eval` still print `not implemented`.
 
 ## Contracts
 

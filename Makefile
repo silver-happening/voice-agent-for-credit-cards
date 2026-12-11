@@ -62,6 +62,9 @@ contracts:
 		exit 1; \
 	fi
 
-index migrate seed eval:
+index migrate eval:
 	@echo "not implemented"
 	@exit 0
+
+seed:
+	cd server && uv run python -m cardagent.knowledge.seed

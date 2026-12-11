@@ -1,0 +1,146 @@
+- id: fee-too-high
+  triggers:
+  - fee is too high
+  - annual fee bahut zyada hai
+  - itna fee kyun
+  - charges bahut hain
+  acknowledge: The fee is a real cost, and it is fair to pause on it.
+  reframe: The catalog also has a spend level that can waive the renewal fee. Say
+    that figure, and do not invent a waiver.
+  facts_to_cite:
+  - hdfc-moneyback-plus.annual_fee
+  - hdfc-moneyback-plus.annual_fee_waiver.spend_threshold
+  next_step: Offer to repeat the fee and the waiver rule, or book a callback. Do not
+    discount the fee.
+- id: already-have-a-card
+  triggers:
+  - I already have a card
+  - mere paas card hai
+  - doosra card nahi chahiye
+  acknowledge: Another card is a reasonable thing to refuse.
+  reframe: A card from another bank is not a bar. An HDFC Bank card already on the
+    record means no second HDFC card. An upgrade needs explicit consent.
+  facts_to_cite:
+  - hdfc-swiggy.annual_fee
+  - hdfc-swiggy.rewards
+  next_step: If they hold an HDFC card, stop the new-card pitch. Otherwise explain
+    the offer and accept a no.
+- id: credit-score-worry
+  triggers:
+  - will this hurt my score
+  - score gir jayega
+  - cibil kharab ho jayega
+  acknowledge: Worry about the score is reasonable.
+  reframe: Do not promise that nothing will be looked at, and do not invent a point
+    change. Paying the full bill avoids the stored revolving interest.
+  facts_to_cite:
+  - hdfc-millennia.interest_rate_monthly_pct
+  - hdfc-fd.eligibility.requires_fd
+  next_step: Explain the interest if they revolve, or the fixed-deposit path when
+    the record has no file or a score under 650. Book a callback if they are unsure.
+- id: interest-too-high
+  triggers:
+  - interest is too high
+  - interest bahut zyada hai
+  - byaaj kitna hai
+  acknowledge: Revolving interest is expensive, and it should be said plainly.
+  reframe: Quote the monthly and annual rate from the catalog. The interest-free period
+    applies only when the previous bill is paid in full and there is no cash advance.
+  facts_to_cite:
+  - hdfc-regalia-gold.interest_rate_monthly_pct
+  - hdfc-regalia-gold.interest_rate_annual_pct
+  next_step: Say the rate once, then ask if they want the key fact statement or a
+    callback.
+- id: no-time-now
+  triggers:
+  - I have no time
+  - abhi time nahi hai
+  - baad mein baat karte hain
+  acknowledge: Five minutes is enough reason to stop.
+  reframe: Do not keep pitching. Offer a callback and name the fee they would hear
+    then, so the next call does not start from zero.
+  facts_to_cite:
+  - hdfc-moneyback-plus.annual_fee
+  next_step: Book a callback inside the hours the caller gives. Do not collect an
+    application.
+- id: need-to-think
+  triggers:
+  - let me think
+  - soch ke batata hoon
+  - I need to discuss at home
+  acknowledge: Taking time is a complete answer.
+  reframe: Leave the annual fee and the waiver rule with them. Do not add a deadline.
+  facts_to_cite:
+  - hdfc-millennia.annual_fee
+  - hdfc-millennia.annual_fee_waiver.spend_threshold
+  next_step: Offer a callback. A no, or a later time, ends the pitch.
+- id: privacy-worry
+  triggers:
+  - who stores this
+  - recording mat karo
+  - mera data kahan jayega
+  acknowledge: They should know who hears the call.
+  reframe: This is a concept prototype, not a live HDFC service. Recording stops if
+    they decline. PAN, Aadhaar, the full card number, CVV, and OTP are never collected.
+  facts_to_cite:
+  - hdfc-moneyback-plus.key_disclosures
+  next_step: Stop recording if they ask. Continue only with the question they still
+    want answered.
+- id: prefer-another-bank
+  triggers:
+  - I prefer my other bank
+  - Amex better hai
+  - dusre bank ka card hai
+  acknowledge: Staying with a card that already fits is reasonable.
+  reframe: Compare only the published figure for the offer on the record, such as
+    the Swiggy cashback rates. Do not insult the other bank.
+  facts_to_cite:
+  - hdfc-swiggy.rewards
+  next_step: One comparison, then accept a callback or a no.
+- id: bad-experience
+  triggers:
+  - last time was terrible
+  - complaint pending hai
+  - dispute took months
+  acknowledge: The complaint comes first. Say that you are sorry it dragged on.
+  reframe: State the grievance path before any product. Do not open a second card.
+  facts_to_cite:
+  - hdfc-regalia-gold.key_disclosures
+  next_step: Stay on the case. Product only if they ask, and still no second-card
+    application.
+- id: low-spend
+  triggers:
+  - I don't spend much
+  - kharcha kam hai
+  - fee recover nahi hoga
+  acknowledge: A fee is hard to justify when spend is low.
+  reframe: Say the waiver threshold and stop if they only wanted information. A retired
+    low-spend record is an information call.
+  facts_to_cite:
+  - hdfc-moneyback-plus.annual_fee
+  - hdfc-moneyback-plus.annual_fee_waiver.spend_threshold
+  next_step: Answer the fee question. Do not push an application.
+- id: upgrade-needs-consent
+  triggers:
+  - upgrade karna hai
+  - Millennia se Regalia
+  - consent doon kya
+  acknowledge: An upgrade is a change of product, not a formality.
+  reframe: Name the upgrade card, the annual fee, and that explicit consent is required.
+    Do not treat it as a second new card.
+  facts_to_cite:
+  - hdfc-regalia-gold.annual_fee
+  - hdfc-regalia-gold.lounge_access.domestic_per_year
+  next_step: Ask for explicit consent. If they are unsure, book a callback.
+- id: fd-is-not-approval
+  triggers:
+  - FD card pakka milega
+  - no income proof
+  - score nahi hai
+  acknowledge: A thin file is exactly why the fixed-deposit path exists.
+  reframe: Say the minimum deposit and the limit share. Say the bank still reviews
+    it. Do not say approval is guaranteed.
+  facts_to_cite:
+  - hdfc-fd.eligibility.requires_fd
+  - hdfc-fd.eligibility.min_age
+  next_step: Explain the deposit path and book a callback. Do not collect PAN.

@@ -1,0 +1,396 @@
+{
+  "prototype_label": "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+  "cards": [
+    {
+      "id": "hdfc-moneyback-plus",
+      "name": "HDFC Bank MoneyBack+ Credit Card",
+      "tier": "entry",
+      "network": "not stated on the product page",
+      "joining_fee": {"amount_minor": 50000, "currency": "INR"},
+      "annual_fee": {"amount_minor": 50000, "currency": "INR"},
+      "annual_fee_waiver": {
+        "spend_threshold": {"amount_minor": 5000000, "currency": "INR"},
+        "period": "year"
+      },
+      "interest_rate_monthly_pct": 3.75,
+      "interest_rate_annual_pct": 45,
+      "rewards": [
+        {
+          "category": "partner merchants",
+          "rate": 10,
+          "unit": "points_per_100"
+        },
+        {
+          "category": "other spends",
+          "rate": 1,
+          "unit": "points_per_100"
+        }
+      ],
+      "welcome_benefit": "The product page states 500 reward points after the joining fee is paid, and a gift voucher of ₹500 after quarterly spends of ₹50000.",
+      "forex_markup_pct": null,
+      "fees": {
+        "late_payment": [
+          {"balance_upto": {"amount_minor": 10000, "currency": "INR"}, "fee": {"amount_minor": 0, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 50000, "currency": "INR"}, "fee": {"amount_minor": 10000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 100000, "currency": "INR"}, "fee": {"amount_minor": 50000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 500000, "currency": "INR"}, "fee": {"amount_minor": 60000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 1000000, "currency": "INR"}, "fee": {"amount_minor": 75000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 2500000, "currency": "INR"}, "fee": {"amount_minor": 90000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 5000000, "currency": "INR"}, "fee": {"amount_minor": 110000, "currency": "INR"}},
+          {"fee": {"amount_minor": 130000, "currency": "INR"}}
+        ],
+        "cash_advance_pct": 2.5,
+        "cash_advance_min": {"amount_minor": 50000, "currency": "INR"},
+        "overlimit": {"amount_minor": 55000, "currency": "INR"},
+        "card_replacement": {"amount_minor": 19900, "currency": "INR"}
+      },
+      "eligibility": {
+        "min_age": 21,
+        "max_age": 65,
+        "min_income_annual": {"amount_minor": 24000000, "currency": "INR"},
+        "employment_types": ["salaried", "self_employed"],
+        "residency": ["IN"]
+      },
+      "target_segments": ["groceries", "bills", "fuel"],
+      "key_disclosures": [
+        "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+        "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
+        "Over-limit charge on the November 2026 MITC is 2.5% of the over-limit amount, minimum ₹550, and only with explicit consent.",
+        "Salaried applicants on the product page are 21 to 60 with net monthly income above ₹20000. Self-employed applicants are 21 to 65 with ITR above ₹600000. This record stores the wider age and the salaried income as ₹240000 a year."
+      ],
+      "highlights": [
+        "The joining fee and the annual fee are ₹500 each.",
+        "Spend ₹50000 in a year and the renewal fee can be waived.",
+        "Partner merchants earn 10 points per ₹100, and other spends earn 1 point per ₹100.",
+        "Interest is 3.75% a month, or 45% a year, if the full bill is not paid."
+      ],
+      "highlights_hi": [
+        "Joining fee aur annual fee dono ₹500 hain.",
+        "Saal mein ₹50000 spend karo to renewal fee waive ho sakti hai.",
+        "Partner merchants pe 10 points per ₹100 milte hain, aur baaki spends pe 1 point per ₹100.",
+        "Poora bill na bharo to interest 3.75% mahine ka hai, ya 45% saal ka."
+      ],
+      "last_updated": "2026-12-11",
+      "source_urls": [
+        "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+        "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card/fees-and-charges",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "https://www.hdfc.bank.in/credit-cards/services/fee-waiver-condition"
+      ],
+      "as_of": "2026-12-11",
+      "note": "Forex markup is not stated on the MoneyBack+ product page, and the November 2026 MITC table did not assign one unambiguous percent to this variant, so forex_markup_pct is null. The product page states 2 CashPoints per ₹200 on other spends, stored as 1 point per ₹100, and 10X CashPoints up to 2.5% valueback on partner merchants, stored as 10 points per ₹100. Interest-free period on the product page is up to 50 days when the previous bill is paid in full and there is no cash advance. The MITC sets the cash withdrawal limit at 40% of the credit limit. Contactless payments without a PIN are published up to ₹5000. Unredeemed CashPoints on the product page lapse after 2 years. A minimum of 500 CashPoints is required for redemption against the statement. The MoneyBack+ FAQ says a score typically above 650 is recommended and that the requirement can vary, so min_credit_score is not stored. The product page does not name one card network."
+    },
+    {
+      "id": "hdfc-millennia",
+      "name": "HDFC Bank Millennia Credit Card",
+      "tier": "mid",
+      "network": "not stated on the product page",
+      "joining_fee": {"amount_minor": 100000, "currency": "INR"},
+      "annual_fee": {"amount_minor": 100000, "currency": "INR"},
+      "annual_fee_waiver": {
+        "spend_threshold": {"amount_minor": 10000000, "currency": "INR"},
+        "period": "year"
+      },
+      "interest_rate_monthly_pct": 3.75,
+      "interest_rate_annual_pct": 45,
+      "rewards": [
+        {
+          "category": "online partners",
+          "rate": 5,
+          "unit": "percent_cashback",
+          "cap": {"amount_minor": 100000, "currency": "INR"},
+          "period": "month"
+        },
+        {
+          "category": "other spends",
+          "rate": 1,
+          "unit": "percent_cashback",
+          "cap": {"amount_minor": 100000, "currency": "INR"},
+          "period": "month"
+        }
+      ],
+      "welcome_benefit": "The product page offers either a ₹1000 voucher or 1 domestic lounge visit after ₹100000 spend in a calendar quarter.",
+      "lounge_access": {"domestic_per_year": 4, "international_per_year": 0},
+      "forex_markup_pct": null,
+      "fees": {
+        "late_payment": [
+          {"balance_upto": {"amount_minor": 10000, "currency": "INR"}, "fee": {"amount_minor": 0, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 50000, "currency": "INR"}, "fee": {"amount_minor": 10000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 100000, "currency": "INR"}, "fee": {"amount_minor": 50000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 500000, "currency": "INR"}, "fee": {"amount_minor": 60000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 1000000, "currency": "INR"}, "fee": {"amount_minor": 75000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 2500000, "currency": "INR"}, "fee": {"amount_minor": 90000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 5000000, "currency": "INR"}, "fee": {"amount_minor": 110000, "currency": "INR"}},
+          {"fee": {"amount_minor": 130000, "currency": "INR"}}
+        ],
+        "cash_advance_pct": 2.5,
+        "cash_advance_min": {"amount_minor": 50000, "currency": "INR"},
+        "overlimit": {"amount_minor": 55000, "currency": "INR"},
+        "card_replacement": {"amount_minor": 19900, "currency": "INR"}
+      },
+      "eligibility": {
+        "min_age": 21,
+        "max_age": 40,
+        "min_income_annual": {"amount_minor": 42000000, "currency": "INR"},
+        "employment_types": ["salaried", "self_employed"],
+        "residency": ["IN"]
+      },
+      "target_segments": ["online_shopping"],
+      "key_disclosures": [
+        "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+        "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
+        "Over-limit charge on the November 2026 MITC is 2.5% of the over-limit amount, minimum ₹550, and only with explicit consent.",
+        "The product page lists age 21 to 40. Salaried net monthly income is above ₹35000, stored here as ₹420000 a year. The ITR block on the same page is above ₹600000."
+      ],
+      "highlights": [
+        "The joining fee and the annual fee are ₹1000 each.",
+        "Spend ₹100000 in a year and the renewal fee can be waived.",
+        "Online partners earn 5% cashback, and other spends earn 1%, each capped at ₹1000 a month.",
+        "Interest is 3.75% a month, or 45% a year, if the full bill is not paid."
+      ],
+      "highlights_hi": [
+        "Joining fee aur annual fee dono ₹1000 hain.",
+        "Saal mein ₹100000 spend karo to renewal fee waive ho sakti hai.",
+        "Online partners pe 5% cashback hai, aur baaki spends pe 1%, dono ka cap ₹1000 mahine ka hai.",
+        "Poora bill na bharo to interest 3.75% mahine ka hai, ya 45% saal ka."
+      ],
+      "last_updated": "2026-12-11",
+      "source_urls": [
+        "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
+        "https://www.hdfc.bank.in/credit-cards/millennia-credit-card/fees-and-charges",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/Terms-and-Conditions-Millennia-Credit-Card.pdf",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "https://www.hdfc.bank.in/credit-cards/services/fee-waiver-condition"
+      ],
+      "as_of": "2026-12-11",
+      "note": "Forex markup is not stated on the Millennia product page. The November 2026 MITC extract did not assign one unambiguous percent to Millennia, so forex_markup_pct is null. Quarterly milestone is 1 domestic lounge visit or a ₹1000 voucher after ₹100000 spend in a quarter. Stored lounge access is 4 domestic visits a year and 0 international, because the visit is optional against the voucher. CashPoints redeem at ₹1 against the statement. A minimum of 500 reward points is required for statement redemption. The product page says the minimum credit score is subject to internal policy, so min_credit_score is not stored. Interest-free period on the product page is up to 50 days when the previous bill is paid in full and there is no cash advance. The MITC sets the cash withdrawal limit at 40% of the credit limit. Contactless payments without a PIN are published up to ₹5000. Unredeemed reward points on the product page lapse after 2 years. The product page does not name one card network. Fuel surcharge waiver on the product page is 1% on a transaction of ₹400 to ₹5000, with a maximum waiver of ₹250 per statement cycle."
+    },
+    {
+      "id": "hdfc-regalia-gold",
+      "name": "HDFC Bank Regalia Gold Credit Card",
+      "tier": "premium",
+      "network": "not stated on the product page",
+      "joining_fee": {"amount_minor": 250000, "currency": "INR"},
+      "annual_fee": {"amount_minor": 250000, "currency": "INR"},
+      "annual_fee_waiver": {
+        "spend_threshold": {"amount_minor": 40000000, "currency": "INR"},
+        "period": "year"
+      },
+      "interest_rate_monthly_pct": 3.75,
+      "interest_rate_annual_pct": 45,
+      "rewards": [
+        {
+          "category": "retail spends",
+          "rate": 2.5,
+          "unit": "points_per_100"
+        }
+      ],
+      "welcome_benefit": "The product page offers Swiggy One and MMT Black Gold after spends of ₹100000 in the first 90 days.",
+      "lounge_access": {"domestic_per_year": 12, "international_per_year": 6},
+      "forex_markup_pct": 2,
+      "fees": {
+        "late_payment": [
+          {"balance_upto": {"amount_minor": 10000, "currency": "INR"}, "fee": {"amount_minor": 0, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 50000, "currency": "INR"}, "fee": {"amount_minor": 10000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 100000, "currency": "INR"}, "fee": {"amount_minor": 50000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 500000, "currency": "INR"}, "fee": {"amount_minor": 60000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 1000000, "currency": "INR"}, "fee": {"amount_minor": 75000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 2500000, "currency": "INR"}, "fee": {"amount_minor": 90000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 5000000, "currency": "INR"}, "fee": {"amount_minor": 110000, "currency": "INR"}},
+          {"fee": {"amount_minor": 130000, "currency": "INR"}}
+        ],
+        "cash_advance_pct": 2.5,
+        "cash_advance_min": {"amount_minor": 50000, "currency": "INR"},
+        "overlimit": {"amount_minor": 55000, "currency": "INR"},
+        "card_replacement": {"amount_minor": 19900, "currency": "INR"}
+      },
+      "eligibility": {
+        "min_age": 21,
+        "max_age": 65,
+        "min_income_annual": {"amount_minor": 180000000, "currency": "INR"},
+        "employment_types": ["salaried", "self_employed"],
+        "residency": ["IN"]
+      },
+      "target_segments": ["travel"],
+      "key_disclosures": [
+        "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+        "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. An upgrade still needs explicit consent. This call does not approve a card or set a limit.",
+        "Over-limit charge on the November 2026 MITC is 2.5% of the over-limit amount, minimum ₹550, and only with explicit consent.",
+        "Salaried age on the product page is 21 to 60. Government net monthly income is above ₹100000. Non-government net monthly income is above ₹150000. Self-employed age is 21 to 65 with ITR above ₹1800000. This record stores age up to 65 and minimum income ₹1800000 a year."
+      ],
+      "highlights": [
+        "The joining fee and the annual fee are ₹2500 each.",
+        "Spend ₹400000 in a year and the renewal fee can be waived.",
+        "Retail spends earn 2.5 points per ₹100, and foreign currency markup is 2%.",
+        "Lounge access is 12 domestic visits a year and 6 international visits a year. Interest is 3.75% a month, or 45% a year, if the full bill is not paid."
+      ],
+      "highlights_hi": [
+        "Joining fee aur annual fee dono ₹2500 hain.",
+        "Saal mein ₹400000 spend karo to renewal fee waive ho sakti hai.",
+        "Retail spends pe 2.5 points per ₹100 milte hain, aur foreign currency markup 2% hai.",
+        "Lounge access saal mein 12 domestic visits aur 6 international visits hai. Poora bill na bharo to interest 3.75% mahine ka hai, ya 45% saal ka."
+      ],
+      "last_updated": "2026-12-11",
+      "source_urls": [
+        "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card",
+        "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card/fees-and-charges",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "https://www.hdfc.bank.in/credit-cards/services/fee-waiver-condition"
+      ],
+      "as_of": "2026-12-11",
+      "note": "The product page states 5 reward points per ₹200 on retail spends, stored as 2.5 points per ₹100. It also describes a higher rate on select brands. That multiplier is not stored as a second points rate. Domestic lounge visits on the product page are 3 in a calendar quarter after retail spends of ₹60000 in the preceding quarter. The yearly figures stored here are 12 domestic and 6 international. Card replacement uses the November 2026 MITC non-metal figure stored on this card, not an older fees-page amount. Interest-free period on the product page is up to 50 days when the previous bill is paid in full and there is no cash advance. The MITC sets the cash withdrawal limit at 40% of the credit limit. Contactless payments without a PIN are published up to ₹5000. The product page does not name one card network. Catalogue reward redemption on the fees page is ₹99 per request."
+    },
+    {
+      "id": "hdfc-swiggy",
+      "name": "Swiggy HDFC Bank Credit Card",
+      "tier": "mid",
+      "network": "not stated on the product page",
+      "joining_fee": {"amount_minor": 50000, "currency": "INR"},
+      "annual_fee": {"amount_minor": 50000, "currency": "INR"},
+      "annual_fee_waiver": {
+        "spend_threshold": {"amount_minor": 20000000, "currency": "INR"},
+        "period": "year"
+      },
+      "interest_rate_monthly_pct": 3.75,
+      "interest_rate_annual_pct": 45,
+      "rewards": [
+        {
+          "category": "Swiggy app",
+          "rate": 10,
+          "unit": "percent_cashback",
+          "cap": {"amount_minor": 150000, "currency": "INR"},
+          "period": "billing_cycle"
+        },
+        {
+          "category": "online spends",
+          "rate": 5,
+          "unit": "percent_cashback",
+          "cap": {"amount_minor": 150000, "currency": "INR"},
+          "period": "billing_cycle"
+        },
+        {
+          "category": "other spends",
+          "rate": 1,
+          "unit": "percent_cashback",
+          "cap": {"amount_minor": 50000, "currency": "INR"},
+          "period": "billing_cycle"
+        }
+      ],
+      "welcome_benefit": "The product page offers 3 months of Swiggy One when the card is activated within 30 days.",
+      "forex_markup_pct": null,
+      "fees": {
+        "late_payment": [
+          {"balance_upto": {"amount_minor": 10000, "currency": "INR"}, "fee": {"amount_minor": 0, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 50000, "currency": "INR"}, "fee": {"amount_minor": 10000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 100000, "currency": "INR"}, "fee": {"amount_minor": 50000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 500000, "currency": "INR"}, "fee": {"amount_minor": 60000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 1000000, "currency": "INR"}, "fee": {"amount_minor": 75000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 2500000, "currency": "INR"}, "fee": {"amount_minor": 90000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 5000000, "currency": "INR"}, "fee": {"amount_minor": 110000, "currency": "INR"}},
+          {"fee": {"amount_minor": 130000, "currency": "INR"}}
+        ],
+        "cash_advance_pct": 2.5,
+        "cash_advance_min": {"amount_minor": 50000, "currency": "INR"},
+        "overlimit": {"amount_minor": 55000, "currency": "INR"},
+        "card_replacement": {"amount_minor": 19900, "currency": "INR"}
+      },
+      "eligibility": {
+        "min_age": 21,
+        "max_age": 65,
+        "min_income_annual": {"amount_minor": 18000000, "currency": "INR"},
+        "employment_types": ["salaried", "self_employed"],
+        "residency": ["IN"]
+      },
+      "target_segments": ["dining"],
+      "key_disclosures": [
+        "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+        "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
+        "HDFC has started moving existing Swiggy HDFC Bank Credit Card holders to Swiggy Ornge or Swiggy BLCK. These figures are the terms still published for the current card. Do not describe it as the only Swiggy card.",
+        "Over-limit charge on the November 2026 MITC is 2.5% of the over-limit amount, minimum ₹550, and only with explicit consent. Salaried age on the product page is 21 to 60 with monthly income of ₹15000 and above. Self-employed age is 21 to 65 with ITR above ₹600000."
+      ],
+      "highlights": [
+        "The joining fee and the annual fee are ₹500 each.",
+        "Spend ₹200000 in a year and the renewal fee can be waived.",
+        "Swiggy app spends earn 10% cashback capped at ₹1500, online spends earn 5% capped at ₹1500, and other spends earn 1% capped at ₹500.",
+        "Interest is 3.75% a month, or 45% a year, if the full bill is not paid."
+      ],
+      "highlights_hi": [
+        "Joining fee aur annual fee dono ₹500 hain.",
+        "Saal mein ₹200000 spend karo to renewal fee waive ho sakti hai.",
+        "Swiggy app pe 10% cashback hai, cap ₹1500. Online spends pe 5% hai, cap ₹1500. Baaki spends pe 1% hai, cap ₹500.",
+        "Poora bill na bharo to interest 3.75% mahine ka hai, ya 45% saal ka."
+      ],
+      "last_updated": "2026-12-11",
+      "source_urls": [
+        "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
+        "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card/fees-and-charges",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/Terms-and-Conditions-Swiggy-HDFC-Bank-Credit-Card.pdf",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf"
+      ],
+      "as_of": "2026-12-11",
+      "note": "The product page says a phased transition of existing holders to Swiggy Ornge or Swiggy BLCK has started, and that current-card benefits continue until then. The fees FAQ and the November 2026 MITC do not state the same dynamic currency conversion markup, so forex_markup_pct is null and no forex percent should be spoken for this card. Cashback is not applicable on transactions less than ₹100. The welcome benefit is 3 months of Swiggy One if the card is activated within 30 days. The product page also states 12 golf lessons a year and 4 complimentary rounds. Interest-free period on the product page is up to 50 days when the previous bill is paid in full and there is no cash advance. The MITC sets the cash withdrawal limit at 40% of the credit limit. Contactless payments without a PIN are published up to ₹5000. The renewal-fee spend of ₹200000 excludes cash on call, balance transfer, and cash withdrawal. The product page does not name one card network."
+    },
+    {
+      "id": "hdfc-fd",
+      "name": "HDFC Bank Credit Card against Fixed Deposit",
+      "tier": "entry",
+      "network": "not stated on the product page",
+      "joining_fee": null,
+      "annual_fee": null,
+      "interest_rate_monthly_pct": null,
+      "interest_rate_annual_pct": null,
+      "rewards": [],
+      "welcome_benefit": "The fixed-deposit page does not publish one welcome benefit. Rewards follow the card variant the bank issues.",
+      "forex_markup_pct": null,
+      "fees": {
+        "late_payment": [
+          {"balance_upto": {"amount_minor": 10000, "currency": "INR"}, "fee": {"amount_minor": 0, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 50000, "currency": "INR"}, "fee": {"amount_minor": 10000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 100000, "currency": "INR"}, "fee": {"amount_minor": 50000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 500000, "currency": "INR"}, "fee": {"amount_minor": 60000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 1000000, "currency": "INR"}, "fee": {"amount_minor": 75000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 2500000, "currency": "INR"}, "fee": {"amount_minor": 90000, "currency": "INR"}},
+          {"balance_upto": {"amount_minor": 5000000, "currency": "INR"}, "fee": {"amount_minor": 110000, "currency": "INR"}},
+          {"fee": {"amount_minor": 130000, "currency": "INR"}}
+        ],
+        "cash_advance_pct": 2.5,
+        "cash_advance_min": {"amount_minor": 50000, "currency": "INR"},
+        "overlimit": {"amount_minor": 55000, "currency": "INR"},
+        "card_replacement": {"amount_minor": 19900, "currency": "INR"}
+      },
+      "eligibility": {
+        "min_age": 18,
+        "max_age": 75,
+        "employment_types": ["salaried", "self_employed", "student", "retired", "homemaker"],
+        "residency": ["IN"],
+        "requires_fd": true
+      },
+      "target_segments": ["fixed_deposit"],
+      "key_disclosures": [
+        "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11.",
+        "This is a secured card against a fixed deposit. It is not an approval. The bank still reviews the application. Do not say the card is guaranteed.",
+        "The product page says income proof is not required. It also says the card is not issued if the deposit is below the minimum, the tenure is under 1 year, or PAN is not updated. This call never collects PAN.",
+        "Late payment, cash advance, over-limit, and replacement figures are the November 2026 MITC schedule for non-Infinia cards. The fixed-deposit page says the revolving rate follows the issued variant, so interest is not stored as one number."
+      ],
+      "highlights": [
+        "This card is issued against a fixed deposit of at least ₹15000.",
+        "The credit limit on the product page is 90% of that deposit.",
+        "The page says income proof is not required, and the bank still reviews the application.",
+        "Joining fee, annual fee, and interest follow the variant the bank issues, so this record does not store one figure."
+      ],
+      "highlights_hi": [
+        "Is card ke liye kam se kam ₹15000 ka fixed deposit chahiye.",
+        "Credit limit us deposit ka 90% hai.",
+        "Is page par income proof required nahi likha hai, aur bank application phir bhi review karta hai.",
+        "Joining fee, annual fee, aur interest us variant par depend karte hain, isliye yahan ek number nahi hai."
+      ],
+      "last_updated": "2026-12-11",
+      "source_urls": [
+        "https://www.hdfc.bank.in/credit-cards/credit-card-against-fd",
+        "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf"
+      ],
+      "as_of": "2026-12-11",
+      "note": "The product page states a minimum fixed deposit of ₹15000, tenure of at least one year, and a credit limit of 90% of the deposit. Joining fee, annual fee, rewards, forex, and the revolving interest rate are not a single figure on that page because they follow the variant. The page headline says instant approval. The same page says the bank reviews the application and issues the card if eligibility is met, so this record does not treat issuance as guaranteed. Age on the page is 18 to 75. The page does not list employment types. Standard MITC late fees, a cash advance of 2.5% or ₹500, an over-limit minimum of ₹550, and a ₹199 non-metal replacement fee are stored because the MITC applies those charges beyond Infinia. The MITC sets the cash withdrawal limit at 40% of the credit limit. The product page says you cannot directly withdraw the pledged deposit. The product page does not name one card network."
+    }
+  ]
+}
