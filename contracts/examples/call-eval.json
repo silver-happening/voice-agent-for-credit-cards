@@ -1,0 +1,49 @@
+{
+  "call_id": "01936b8e-8a10-7e21-9c4d-5e6f708192a3",
+  "evaluator_version": "1.0.0",
+  "scores": {
+    "needs_discovery": null,
+    "recommendation_fit": 5,
+    "objection_handling": null,
+    "clarity_brevity": 4,
+    "tone_empathy": 5,
+    "goal_progress": 4,
+    "language_match": 5
+  },
+  "fact_accuracy": {
+    "claims_total": 4,
+    "claims_correct": 3,
+    "mismatches": [
+      {
+        "turn_index": 1,
+        "claim": "annual fee is five hundred",
+        "expected": "499",
+        "source": "deterministic"
+      }
+    ]
+  },
+  "compliance": {
+    "passed": false,
+    "violations": [
+      {
+        "rule_id": "example.missing_disclosure",
+        "turn_index": 1,
+        "detail": "Interest rate was not stated before the lead."
+      }
+    ]
+  },
+  "latency": {
+    "v2v_p50": 760,
+    "v2v_p95": 1100,
+    "llm_ttft_p50": 190,
+    "stt_p50": 220,
+    "tts_ttfb_p50": 160
+  },
+  "interruptions": {
+    "count": 1,
+    "false_barge_ins": 0
+  },
+  "outcome": "lead_captured",
+  "judge_rationale": "Schema example. Discovery was not scored because the record was already loaded.",
+  "created_at": "2026-12-11T08:36:00Z"
+}

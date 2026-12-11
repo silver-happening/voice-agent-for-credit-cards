@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KBChunk",
+  "description": "One FAQ, policy, or objection chunk in the knowledge index.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "text",
+    "type",
+    "topic",
+    "card_ids",
+    "source_path",
+    "title"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "faq",
+        "policy",
+        "objection"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "card_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Card this chunk applies to. Empty when it applies to every card."
+      }
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repo path of the source document."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

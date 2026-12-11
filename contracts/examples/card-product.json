@@ -1,0 +1,111 @@
+{
+  "id": "example-cashback",
+  "name": "Example Cashback Card",
+  "tier": "entry",
+  "network": "Visa",
+  "joining_fee": {
+    "amount_minor": 0,
+    "currency": "INR"
+  },
+  "annual_fee": {
+    "amount_minor": 49900,
+    "currency": "INR"
+  },
+  "annual_fee_waiver": {
+    "spend_threshold": {
+      "amount_minor": 10000000,
+      "currency": "INR"
+    },
+    "period": "year"
+  },
+  "interest_rate_monthly_pct": 3.5,
+  "interest_rate_annual_pct": 42,
+  "rewards": [
+    {
+      "category": "online_shopping",
+      "rate": 5,
+      "unit": "percent_cashback",
+      "cap": {
+        "amount_minor": 100000,
+        "currency": "INR"
+      },
+      "period": "month"
+    }
+  ],
+  "welcome_benefit": "Illustrative welcome note for the schema example.",
+  "lounge_access": {
+    "domestic_per_year": 4,
+    "international_per_year": 0
+  },
+  "forex_markup_pct": 3.5,
+  "fees": {
+    "late_payment": [
+      {
+        "balance_upto": {
+          "amount_minor": 100000,
+          "currency": "INR"
+        },
+        "fee": {
+          "amount_minor": 10000,
+          "currency": "INR"
+        }
+      },
+      {
+        "fee": {
+          "amount_minor": 50000,
+          "currency": "INR"
+        }
+      }
+    ],
+    "cash_advance_pct": 2.5,
+    "cash_advance_min": {
+      "amount_minor": 50000,
+      "currency": "INR"
+    },
+    "overlimit": {
+      "amount_minor": 50000,
+      "currency": "INR"
+    },
+    "card_replacement": {
+      "amount_minor": 10000,
+      "currency": "INR"
+    }
+  },
+  "eligibility": {
+    "min_age": 21,
+    "max_age": 60,
+    "min_income_annual": {
+      "amount_minor": 30000000,
+      "currency": "INR"
+    },
+    "employment_types": [
+      "salaried",
+      "self_employed"
+    ],
+    "min_credit_score": 750,
+    "residency": [
+      "IN"
+    ],
+    "requires_fd": false
+  },
+  "target_segments": [
+    "online_shopping"
+  ],
+  "key_disclosures": [
+    "These fees are schema examples, not a bank offer."
+  ],
+  "highlights": [
+    "This is a schema example, not a live card.",
+    "Online shopping example rate is 5 percent cashback."
+  ],
+  "highlights_hi": [
+    "Yeh schema example hai, live card nahi.",
+    "Online shopping pe 5% cashback milta hai."
+  ],
+  "last_updated": "2026-12-11",
+  "source_urls": [
+    "https://example.com/cards/example-cashback"
+  ],
+  "as_of": "2026-12-11",
+  "note": "Illustrative contract fixture. Not a catalog row and not a published fee."
+}

@@ -1,6 +1,8 @@
 # Dhwani development commands.
 # `dev` starts Postgres, the API, and the web app.
-# contracts, index, migrate, seed, and eval are reserved for later phases.
+# `contracts` regenerates Python and TypeScript from contracts/schemas and
+# fails if those generated files drift.
+# index, migrate, seed, and eval are reserved for later phases.
 
 COMPOSE := docker compose -f infra/docker-compose.dev.yml
 
@@ -50,6 +52,16 @@ typecheck-server:
 typecheck-web:
 	cd web && pnpm typecheck
 
-contracts index migrate seed eval:
+contracts:
+	bash scripts/gen_contracts.sh
+	git diff --exit-code -- server/src/cardagent/contracts web/lib/contracts
+	@untracked="$$(git ls-files --others --exclude-standard -- server/src/cardagent/contracts web/lib/contracts)"; \
+	if [ -n "$$untracked" ]; then \
+		echo "Untracked generated contract files:"; \
+		echo "$$untracked"; \
+		exit 1; \
+	fi
+
+index migrate seed eval:
 	@echo "not implemented"
 	@exit 0

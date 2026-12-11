@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TurnMetrics",
+  "description": "Per-turn latency and usage. Every field is optional because a turn may not exercise every stage. Durations are milliseconds.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "eou_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "User stopped speaking to end-of-turn decision."
+    },
+    "stt_final_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "VAD stop to final transcript."
+    },
+    "retrieval_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "llm_ttft_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "LLM time to first token."
+    },
+    "tts_ttfb_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "TTS time to first byte."
+    },
+    "guard_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "voice_to_voice_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "User stopped speaking to the bot starting to speak, server side."
+    },
+    "llm_input_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "llm_output_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tts_chars": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

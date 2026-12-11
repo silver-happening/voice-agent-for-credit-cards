@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lead",
+  "description": "A stored lead. consent_contact and consent_terms_disclosed are true. intent is new_card or upgrade, written when the lead is captured.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lead_id",
+    "customer_id",
+    "call_id",
+    "card_id",
+    "full_name",
+    "phone_e164",
+    "consent_contact",
+    "consent_terms_disclosed",
+    "intent",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "customer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "call_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "card_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Card id slug."
+    },
+    "full_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phone_e164": {
+      "type": "string",
+      "pattern": "^\\+91[6-9]\\d{9}$",
+      "description": "Indian mobile in E.164 (+91 followed by a 10-digit mobile)."
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email address."
+    },
+    "city": {
+      "type": "string",
+      "minLength": 1
+    },
+    "consent_contact": {
+      "const": true,
+      "description": "Stored leads always have contact consent."
+    },
+    "consent_terms_disclosed": {
+      "const": true,
+      "description": "Annual fee, interest rate, and the key fact statement were stated."
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "new_card",
+        "upgrade"
+      ],
+      "description": "new_card or upgrade. An upgrade still needs explicit consent."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "submitted",
+        "rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    }
+  }
+}

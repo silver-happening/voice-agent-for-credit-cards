@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GuardrailFlag",
+  "description": "One guardrail result attached to a turn or emitted as guardrail.triggered.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "kind",
+    "severity",
+    "action",
+    "detail"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "off_topic",
+        "injection",
+        "pii",
+        "fact_mismatch",
+        "prohibited_claim",
+        "missing_disclosure",
+        "eligibility_claim"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "warn",
+        "block"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "rewrite",
+        "block",
+        "steer"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    }
+  }
+}

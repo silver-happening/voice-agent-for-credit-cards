@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Callback",
+  "description": "A callback booked on a call. scheduled_for is UTC.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "callback_id",
+    "customer_id",
+    "call_id",
+    "phone_e164",
+    "scheduled_for",
+    "timezone",
+    "topic",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "callback_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "customer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "call_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "phone_e164": {
+      "type": "string",
+      "pattern": "^\\+91[6-9]\\d{9}$",
+      "description": "Indian mobile in E.164 (+91 followed by a 10-digit mobile)."
+    },
+    "scheduled_for": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "Callback instant in UTC."
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "IANA time zone the caller used, for example Asia/Kolkata."
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "done",
+        "missed"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    }
+  }
+}

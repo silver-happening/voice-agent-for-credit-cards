@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Turn",
+  "description": "One user, assistant, or tool turn. retrieval stores chunk ids only, not the chunk text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "turn_id",
+    "call_id",
+    "index",
+    "role",
+    "text",
+    "interrupted",
+    "started_at",
+    "ended_at",
+    "guardrail_flags"
+  ],
+  "properties": {
+    "turn_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "call_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "assistant",
+        "tool"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "description": "Transcript, generated text, or tool payload."
+    },
+    "spoken_text": {
+      "type": "string",
+      "description": "Assistant text that was actually played. Omitted for user and tool turns."
+    },
+    "interrupted": {
+      "type": "boolean"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    },
+    "metrics": {
+      "$ref": "turn-metrics.schema.json"
+    },
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "chunk_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0
+              },
+              "dense_rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "lexical_rank": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "chunk_id",
+              "score"
+            ],
+            "title": "TurnRetrievalHit",
+            "description": "One retrieved chunk id."
+          }
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speculative_hit": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "chunks",
+        "latency_ms",
+        "speculative_hit"
+      ],
+      "title": "TurnRetrieval",
+      "description": "Retrieval for this turn, ids only."
+    },
+    "guardrail_flags": {
+      "type": "array",
+      "items": {
+        "$ref": "guardrail-flag.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "event_id": "01936b8e-8a10-7e25-8c4d-5e6f708192a7",
+  "call_id": "01936b8e-8a10-7e21-9c4d-5e6f708192a3",
+  "ts": "2026-12-11T08:30:00Z",
+  "type": "call.started",
+  "payload": {
+    "visitor_id": "01936b8e-7c1a-7d2f-9b3c-4d5e6f708193",
+    "customer_id": "01936b8e-7c1a-7d2e-8b3c-4d5e6f708192"
+  }
+}

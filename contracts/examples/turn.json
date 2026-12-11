@@ -1,0 +1,44 @@
+{
+  "turn_id": "01936b8e-8a10-7e24-9c4d-5e6f708192a6",
+  "call_id": "01936b8e-8a10-7e21-9c4d-5e6f708192a3",
+  "index": 1,
+  "role": "assistant",
+  "text": "The example card's annual fee is on the fact sheet.",
+  "spoken_text": "The example card's annual fee is on the fact sheet.",
+  "interrupted": false,
+  "started_at": "2026-12-11T08:31:00Z",
+  "ended_at": "2026-12-11T08:31:04Z",
+  "metrics": {
+    "eou_ms": 180,
+    "stt_final_ms": 220,
+    "retrieval_ms": 12,
+    "llm_ttft_ms": 190,
+    "tts_ttfb_ms": 160,
+    "guard_ms": 1,
+    "voice_to_voice_ms": 760,
+    "llm_input_tokens": 900,
+    "llm_output_tokens": 40,
+    "tts_chars": 52
+  },
+  "retrieval": {
+    "chunks": [
+      {
+        "chunk_id": "faq-example-annual-fee",
+        "score": 0.032,
+        "dense_rank": 1,
+        "lexical_rank": 2
+      }
+    ],
+    "latency_ms": 12,
+    "speculative_hit": true
+  },
+  "guardrail_flags": [
+    {
+      "rule_id": "example.missing_disclosure",
+      "kind": "missing_disclosure",
+      "severity": "warn",
+      "action": "steer",
+      "detail": "Annual fee figure was not spoken in this sentence."
+    }
+  ]
+}

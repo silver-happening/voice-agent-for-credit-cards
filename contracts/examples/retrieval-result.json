@@ -1,0 +1,22 @@
+{
+  "chunks": [
+    {
+      "chunk": {
+        "id": "faq-example-annual-fee",
+        "text": "Schema example. The annual fee is the figure on the card fact sheet.",
+        "type": "faq",
+        "topic": "fees",
+        "card_ids": [
+          "example-cashback"
+        ],
+        "source_path": "examples/faq-example-annual-fee.md",
+        "title": "Example annual fee"
+      },
+      "score": 0.032,
+      "dense_rank": 1,
+      "lexical_rank": 2
+    }
+  ],
+  "latency_ms": 12,
+  "speculative_hit": false
+}
