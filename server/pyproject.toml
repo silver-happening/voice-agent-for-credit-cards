@@ -16,11 +16,12 @@ dependencies = [
     "numpy>=2.5.5",
     "onnxruntime>=1.32.0",
     # pipecat-ai 1.18.0 publishes webrtc, deepgram, openai, anthropic, google,
-    # groq, and sarvam. silero, cartesia, and elevenlabs are not extras in this
-    # release; those services ship in the base package. The standalone
-    # pipecat-ai-flows package is frozen to pipecat-ai<1.5 and is not installed:
-    # 1.18 bundles pipecat.flows.
-    "pipecat-ai[anthropic,deepgram,google,groq,openai,sarvam,webrtc]==1.18.0",
+    # groq, sarvam, and azure. silero, cartesia, and elevenlabs are not extras
+    # in this release; those services ship in the base package. Azure STT needs
+    # the azure extra because the speech SDK is not in the base install. The
+    # standalone pipecat-ai-flows package is frozen to pipecat-ai<1.5 and is not
+    # installed: 1.18 bundles pipecat.flows.
+    "pipecat-ai[anthropic,azure,deepgram,google,groq,openai,sarvam,webrtc]==1.18.0",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "sqlalchemy[asyncio]>=2.1.10",
