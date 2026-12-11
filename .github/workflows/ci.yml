@@ -32,6 +32,22 @@ jobs:
       - name: Unit tests
         run: make test-server
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install JavaScript dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
       - name: Contracts drift check
         run: make contracts
 

@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardProduct",
+  "description": "One credit card the agent can explain. Money is integer paise. highlights has at most four short spoken sentences. source_urls, as_of, and highlights_hi are required so a catalog row can validate here. A null fee or rate means the public page did not state it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "tier",
+    "network",
+    "joining_fee",
+    "annual_fee",
+    "interest_rate_monthly_pct",
+    "interest_rate_annual_pct",
+    "rewards",
+    "forex_markup_pct",
+    "fees",
+    "eligibility",
+    "target_segments",
+    "key_disclosures",
+    "highlights",
+    "highlights_hi",
+    "last_updated",
+    "source_urls",
+    "as_of"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Stable card id, for example example-cashback."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "entry",
+        "mid",
+        "premium"
+      ]
+    },
+    "network": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Card network, such as Visa or RuPay."
+    },
+    "joining_fee": {
+      "anyOf": [
+        {
+          "$ref": "money.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Joining fee. Null when the public source does not publish this amount. Set note and do not invent a number."
+    },
+    "annual_fee": {
+      "anyOf": [
+        {
+          "$ref": "money.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Annual fee. Null when the public source does not publish this amount. Set note and do not invent a number."
+    },
+    "annual_fee_waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spend_threshold": {
+          "$ref": "money.schema.json"
+        },
+        "period": {
+          "const": "year"
+        }
+      },
+      "required": [
+        "spend_threshold",
+        "period"
+      ],
+      "title": "AnnualFeeWaiver",
+      "description": "Spend required to waive the annual fee."
+    },
+    "interest_rate_monthly_pct": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "description": "Percent."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Monthly interest percent. Null when the public source does not publish this rate. Set note and do not invent a number."
+    },
+    "interest_rate_annual_pct": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "description": "Percent."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Annual interest percent. Null when the public source does not publish this rate. Set note and do not invent a number."
+    },
+    "rewards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "percent_cashback",
+              "points_per_100"
+            ]
+          },
+          "cap": {
+            "$ref": "money.schema.json"
+          },
+          "period": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Period the cap applies to, such as month or year."
+          }
+        },
+        "required": [
+          "category",
+          "rate",
+          "unit"
+        ],
+        "title": "RewardRule",
+        "description": "One reward rate on a card."
+      }
+    },
+    "welcome_benefit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lounge_access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domestic_per_year": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "international_per_year": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "domestic_per_year",
+        "international_per_year"
+      ],
+      "title": "LoungeAccess",
+      "description": "Lounge visits included with the card."
+    },
+    "forex_markup_pct": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "description": "Percent."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Forex markup percent. Null when the public source does not publish this rate. Set note and do not invent a number."
+    },
+    "fees": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "late_payment": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "balance_upto": {
+                "$ref": "money.schema.json"
+              },
+              "fee": {
+                "anyOf": [
+                  {
+                    "$ref": "money.schema.json"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Late fee for this slab. Null when the public source does not publish this amount. Set note and do not invent a number."
+              }
+            },
+            "required": [
+              "fee"
+            ],
+            "title": "LatePaymentSlab",
+            "description": "One late-payment fee slab. Omit balance_upto on the open-ended top slab."
+          }
+        },
+        "cash_advance_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "description": "Percent."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cash advance fee percent. Null when the public source does not publish this rate. Set note and do not invent a number."
+        },
+        "cash_advance_min": {
+          "anyOf": [
+            {
+              "$ref": "money.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum cash advance fee. Null when the public source does not publish this amount. Set note and do not invent a number."
+        },
+        "overlimit": {
+          "$ref": "money.schema.json"
+        },
+        "card_replacement": {
+          "anyOf": [
+            {
+              "$ref": "money.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Card replacement fee. Null when the public source does not publish this amount. Set note and do not invent a number."
+        }
+      },
+      "required": [
+        "late_payment",
+        "cash_advance_pct",
+        "cash_advance_min",
+        "card_replacement"
+      ],
+      "title": "FeeSchedule",
+      "description": "Published fees other than joining and annual."
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "max_age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "min_income_annual": {
+          "$ref": "money.schema.json"
+        },
+        "employment_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "salaried",
+              "self_employed",
+              "student",
+              "retired",
+              "homemaker"
+            ]
+          }
+        },
+        "min_credit_score": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 900
+        },
+        "residency": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "const": "IN"
+          },
+          "description": "Countries this card is offered in. This product is India."
+        },
+        "requires_fd": {
+          "type": "boolean",
+          "description": "True when the card is issued against a fixed deposit."
+        }
+      },
+      "required": [
+        "min_age",
+        "max_age",
+        "employment_types",
+        "residency"
+      ],
+      "title": "Eligibility",
+      "description": "Published eligibility rules used for a soft check. A pass is not an approval."
+    },
+    "target_segments": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "key_disclosures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "description": "A disclosure the agent must be able to say."
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "description": "Short spoken sentence, English."
+      }
+    },
+    "highlights_hi": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "Short Hinglish spoken lines. Numbers stay digits.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "description": "Short spoken sentence, Hinglish."
+      }
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date this record was last edited."
+    },
+    "source_urls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "description": "Public page or PDF this row was taken from."
+      }
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date the public sources were read."
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why a fee or rate is null, or any other gap in the public sources."
+    }
+  }
+}

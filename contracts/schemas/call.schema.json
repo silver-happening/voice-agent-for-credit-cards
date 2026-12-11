@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Call",
+  "description": "One voice call.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "call_id",
+    "visitor_id",
+    "started_at",
+    "recommended_card_ids",
+    "stage_reached",
+    "recording_consent",
+    "llm_provider",
+    "llm_model",
+    "stt_provider",
+    "tts_provider",
+    "eval_status"
+  ],
+  "properties": {
+    "call_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "customer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Customer on the call, once a record is loaded."
+    },
+    "visitor_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "When the call ended."
+    },
+    "end_reason": {
+      "type": "string",
+      "enum": [
+        "user_hangup",
+        "agent_end",
+        "timeout",
+        "error",
+        "idle"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "lead_captured",
+        "callback_scheduled",
+        "info_only",
+        "not_interested",
+        "dropped"
+      ]
+    },
+    "recommended_card_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Card id slug."
+      }
+    },
+    "stage_reached": {
+      "type": "string",
+      "enum": [
+        "greeting",
+        "discovery",
+        "recommend",
+        "service",
+        "explain",
+        "objection",
+        "close",
+        "wrap_up"
+      ],
+      "description": "Furthest conversation stage reached."
+    },
+    "detected_language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "hi",
+        "hinglish"
+      ]
+    },
+    "recording_consent": {
+      "type": "string",
+      "enum": [
+        "granted",
+        "declined",
+        "unknown"
+      ]
+    },
+    "recording_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Storage path of the recording. Set only after consent is granted."
+    },
+    "llm_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "llm_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stt_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tts_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eval_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed"
+      ]
+    }
+  }
+}

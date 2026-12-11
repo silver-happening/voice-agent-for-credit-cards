@@ -1,0 +1,9 @@
+{
+  "type": "card_focus",
+  "card_id": "example-cashback",
+  "name": "Example Cashback Card",
+  "highlights": [
+    "This is a schema example, not a live card.",
+    "Online shopping example rate is 5 percent cashback."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "callback_id": "01936b8e-8a10-7e23-8c4d-5e6f708192a5",
+  "customer_id": "01936b8e-7c1a-7d2e-8b3c-4d5e6f708192",
+  "call_id": "01936b8e-8a10-7e21-9c4d-5e6f708192a3",
+  "phone_e164": "+919876543210",
+  "scheduled_for": "2026-12-12T11:30:00Z",
+  "timezone": "Asia/Kolkata",
+  "topic": "Questions about the annual fee",
+  "status": "scheduled",
+  "created_at": "2026-12-11T08:30:00Z"
+}

@@ -1,0 +1,21 @@
+{
+  "call_id": "01936b8e-8a10-7e21-9c4d-5e6f708192a3",
+  "customer_id": "01936b8e-7c1a-7d2e-8b3c-4d5e6f708192",
+  "visitor_id": "01936b8e-7c1a-7d2f-9b3c-4d5e6f708193",
+  "started_at": "2026-12-11T08:30:00Z",
+  "ended_at": "2026-12-11T08:36:00Z",
+  "end_reason": "agent_end",
+  "outcome": "lead_captured",
+  "recommended_card_ids": [
+    "example-cashback"
+  ],
+  "stage_reached": "wrap_up",
+  "detected_language": "hinglish",
+  "recording_consent": "granted",
+  "recording_path": "audio/2026/12/01936b8e-8a10-7e21-9c4d-5e6f708192a3.opus",
+  "llm_provider": "sarvam",
+  "llm_model": "sarvam-105b-conversations",
+  "stt_provider": "sarvam",
+  "tts_provider": "sarvam",
+  "eval_status": "pending"
+}

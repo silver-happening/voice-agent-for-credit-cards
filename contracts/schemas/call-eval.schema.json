@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CallEval",
+  "description": "Post-call scores. needs_discovery and objection_handling are null when they do not apply. Other scores are integers from 1 to 5.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "call_id",
+    "evaluator_version",
+    "scores",
+    "fact_accuracy",
+    "compliance",
+    "latency",
+    "interruptions",
+    "outcome",
+    "judge_rationale",
+    "created_at"
+  ],
+  "properties": {
+    "call_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 string."
+    },
+    "evaluator_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "description": "Semver of the rubric and evaluator logic."
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "needs_discovery": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "1-5, or null when the record was pre-loaded and discovery was not scored."
+        },
+        "recommendation_fit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "objection_handling": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "1-5, or null when the caller raised no objection."
+        },
+        "clarity_brevity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "tone_empathy": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "goal_progress": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "language_match": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "needs_discovery",
+        "recommendation_fit",
+        "objection_handling",
+        "clarity_brevity",
+        "tone_empathy",
+        "goal_progress",
+        "language_match"
+      ],
+      "title": "EvalScores",
+      "description": "Quality scores. Null means N/A, not a zero."
+    },
+    "fact_accuracy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claims_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claims_correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "turn_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "deterministic",
+                  "judge"
+                ],
+                "description": "Who found the mismatch. Omitted when unknown."
+              }
+            },
+            "required": [
+              "turn_index",
+              "claim",
+              "expected"
+            ],
+            "title": "FactMismatch",
+            "description": "One spoken claim that disagreed with the catalog or the judge."
+          }
+        }
+      },
+      "required": [
+        "claims_total",
+        "claims_correct",
+        "mismatches"
+      ],
+      "title": "FactAccuracy",
+      "description": "Deterministic claim check, plus mismatches a judge added."
+    },
+    "compliance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "turn_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "rule_id",
+              "turn_index",
+              "detail"
+            ],
+            "title": "ComplianceViolation",
+            "description": "One compliance violation."
+          }
+        }
+      },
+      "required": [
+        "passed",
+        "violations"
+      ],
+      "title": "EvalCompliance",
+      "description": "Compliance result. passed is true only when violations is empty."
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v2v_p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "v2v_p95": {
+          "type": "number",
+          "minimum": 0
+        },
+        "llm_ttft_p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stt_p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tts_ttfb_p50": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "v2v_p50",
+        "v2v_p95",
+        "llm_ttft_p50",
+        "stt_p50",
+        "tts_ttfb_p50"
+      ],
+      "title": "EvalLatency",
+      "description": "Call-level latency aggregates, milliseconds."
+    },
+    "interruptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_barge_ins": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Interruptions whose user text was a short backchannel."
+        }
+      },
+      "required": [
+        "count",
+        "false_barge_ins"
+      ],
+      "title": "EvalInterruptions",
+      "description": "Barge-in counts."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "lead_captured",
+        "callback_scheduled",
+        "info_only",
+        "not_interested",
+        "dropped"
+      ]
+    },
+    "judge_rationale": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC ISO-8601 timestamp."
+    }
+  }
+}

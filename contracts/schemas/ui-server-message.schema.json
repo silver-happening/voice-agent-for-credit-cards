@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UiServerMessage",
+  "description": "RTVI server-message payload sent to the browser.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "card_focus"
+        },
+        "card_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Card id slug."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "highlights": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "Highlight to show on the card tile."
+          }
+        }
+      },
+      "required": [
+        "type",
+        "card_id",
+        "name",
+        "highlights"
+      ],
+      "title": "CardFocusMessage",
+      "description": "Show this card on the call screen."
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "stage"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "greeting",
+            "discovery",
+            "recommend",
+            "service",
+            "explain",
+            "objection",
+            "close",
+            "wrap_up"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "stage"
+      ],
+      "title": "StageMessage",
+      "description": "Conversation stage, for the call UI."
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "lead_captured"
+        },
+        "lead_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "UUIDv7 string."
+        }
+      },
+      "required": [
+        "type",
+        "lead_id"
+      ],
+      "title": "LeadCapturedMessage",
+      "description": "A lead was stored."
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "callback_scheduled"
+        },
+        "scheduled_for": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+          "description": "Callback time in UTC."
+        }
+      },
+      "required": [
+        "type",
+        "scheduled_for"
+      ],
+      "title": "CallbackScheduledMessage",
+      "description": "A callback was stored."
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "call_ending"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "user_hangup",
+            "agent_end",
+            "timeout",
+            "error",
+            "idle"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "reason"
+      ],
+      "title": "CallEndingMessage",
+      "description": "The call is ending."
+    }
+  ]
+}

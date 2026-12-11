@@ -1,0 +1,7 @@
+{
+  "rule_id": "example.missing_disclosure",
+  "kind": "missing_disclosure",
+  "severity": "warn",
+  "action": "steer",
+  "detail": "Annual fee figure was not spoken in this sentence."
+}

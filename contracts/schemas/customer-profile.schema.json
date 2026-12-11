@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CustomerProfile",
+  "description": "Customer record loaded into a call. source, holds_hdfc_card, offer, open_case, and dnd_banking are real record fields. blurb, asked_live, expected_outcome, and expected_top_card_id are fixture metadata and are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "customer_id",
+    "source",
+    "holds_hdfc_card",
+    "updated_at"
+  ],
+  "properties": {
+    "customer_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7. Assigned when the record or the session is created."
+    },
+    "visitor_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Browser visitor id, when this record is tied to a web session."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name already on the bank record."
+    },
+    "phone_e164": {
+      "type": "string",
+      "pattern": "^\\+[1-9]\\d{6,14}$",
+      "description": "E.164 phone number, any country a bank record might carry."
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email address."
+    },
+    "age_band": {
+      "type": "string",
+      "enum": [
+        "18-24",
+        "25-34",
+        "35-44",
+        "45-59",
+        "60+"
+      ]
+    },
+    "employment_type": {
+      "type": "string",
+      "enum": [
+        "salaried",
+        "self_employed",
+        "student",
+        "retired",
+        "homemaker"
+      ]
+    },
+    "income_band_annual": {
+      "type": "string",
+      "enum": [
+        "<3L",
+        "3-6L",
+        "6-12L",
+        "12-25L",
+        "25L+"
+      ],
+      "description": "Annual income band in INR lakhs."
+    },
+    "credit_score_band": {
+      "type": "string",
+      "enum": [
+        "none",
+        "<650",
+        "650-749",
+        "750+"
+      ],
+      "description": "none means the bank has no score on file. It is not JSON null."
+    },
+    "spend_categories": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "online_shopping",
+          "travel",
+          "dining",
+          "fuel",
+          "groceries",
+          "bills",
+          "business"
+        ]
+      }
+    },
+    "monthly_spend_band": {
+      "type": "string",
+      "enum": [
+        "<10k",
+        "10-25k",
+        "25-50k",
+        "50-100k",
+        "100k+"
+      ],
+      "description": "Monthly card spend band, INR."
+    },
+    "existing_cards": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A card the customer already holds, named as the bank sent it."
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "hinglish"
+      ]
+    },
+    "consent_marketing": {
+      "type": "boolean"
+    },
+    "consent_data_storage": {
+      "type": "boolean"
+    },
+    "dnd_banking": {
+      "type": "boolean",
+      "description": "True when the customer has blocked banking promotional contact. Outbound does not start."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "existing_customer",
+        "web_lead",
+        "outbound_campaign",
+        "empty"
+      ],
+      "description": "Where the screen-pop came from. empty is a new visitor with no bank record."
+    },
+    "holds_hdfc_card": {
+      "type": "boolean",
+      "description": "True when the customer already holds an HDFC Bank credit card. A second card is not offered."
+    },
+    "offer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "card_id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Catalog card this offer is for."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "new_card",
+                "upgrade",
+                "fd_path"
+              ],
+              "description": "new_card, upgrade (needs explicit consent), or fd_path (fixed-deposit route, not an approval)."
+            }
+          },
+          "required": [
+            "card_id",
+            "kind"
+          ],
+          "title": "CardOffer",
+          "description": "Precomputed offer already on the record. The agent reads it and does not pick a different card."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Offer on the screen-pop. Null or omitted when the bank did not attach one."
+    },
+    "open_case": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "service",
+                "complaint"
+              ],
+              "description": "service is a request such as a lost card. complaint is a dispute."
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the case is about, in one short line."
+            }
+          },
+          "required": [
+            "type",
+            "summary"
+          ],
+          "title": "OpenCase",
+          "description": "Open service request or complaint. The call answers it and does not cross-sell."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Open service request or complaint. Null or omitted when there is none."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "When this record was last updated."
+    }
+  }
+}

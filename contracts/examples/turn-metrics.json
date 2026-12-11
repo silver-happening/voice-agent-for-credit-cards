@@ -1,0 +1,12 @@
+{
+  "eou_ms": 180,
+  "stt_final_ms": 220,
+  "retrieval_ms": 12,
+  "llm_ttft_ms": 190,
+  "tts_ttfb_ms": 160,
+  "guard_ms": 1,
+  "voice_to_voice_ms": 760,
+  "llm_input_tokens": 900,
+  "llm_output_tokens": 40,
+  "tts_chars": 52
+}

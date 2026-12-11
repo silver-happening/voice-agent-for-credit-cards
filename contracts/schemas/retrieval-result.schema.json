@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RetrievalResult",
+  "description": "Chunks retrieved for a query, with ranks and timing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunks",
+    "latency_ms",
+    "speculative_hit"
+  ],
+  "properties": {
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk": {
+            "$ref": "kb-chunk.schema.json"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "dense_rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based dense rank. Omitted when that leg did not return the chunk."
+          },
+          "lexical_rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based lexical rank. Omitted when that leg did not return the chunk."
+          }
+        },
+        "required": [
+          "chunk",
+          "score"
+        ],
+        "title": "ScoredChunk",
+        "description": "One retrieved chunk."
+      }
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "speculative_hit": {
+      "type": "boolean",
+      "description": "True when this result was reused from speculative retrieval."
+    }
+  }
+}

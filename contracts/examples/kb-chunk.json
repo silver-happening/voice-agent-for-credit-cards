@@ -1,0 +1,11 @@
+{
+  "id": "faq-example-annual-fee",
+  "text": "Schema example. The annual fee is the figure on the card fact sheet.",
+  "type": "faq",
+  "topic": "fees",
+  "card_ids": [
+    "example-cashback"
+  ],
+  "source_path": "examples/faq-example-annual-fee.md",
+  "title": "Example annual fee"
+}
