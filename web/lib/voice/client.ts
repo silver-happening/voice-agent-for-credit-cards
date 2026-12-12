@@ -6,6 +6,7 @@ import {
   failureFromUnknown,
   isMicDenied,
   isNoMicrophone,
+  readServiceError,
 } from "./messages";
 import {
   apiBase,
@@ -16,6 +17,11 @@ import {
   shapeOfferBody,
   type OfferLimit,
 } from "./offer";
+import {
+  clearBotAudioTrack,
+  notePlaybackTrack,
+  watchPeerAudio,
+} from "./bot-audio";
 import { captionEventFromBotOutput } from "./captions";
 import { readServerMessage, recordingDeclined } from "./server-message";
 
@@ -73,6 +79,7 @@ export async function startVoiceCall(input: {
     };
   }
 
+  clearBotAudioTrack();
   const { PipecatClient } = await import("@pipecat-ai/client-js");
   const { SmallWebRTCTransport } =
     await import("@pipecat-ai/small-webrtc-transport");
@@ -105,10 +112,12 @@ export async function startVoiceCall(input: {
       await client.disconnect().catch(() => undefined);
       throw new CallStartError({ kind: capture.limit });
     }
+    const stopAudioWatch = watchPeerAudio(transport);
     return {
       client,
       callId: capture.callId,
       stop: async () => {
+        stopAudioWatch();
         await client.disconnect();
       },
     };
@@ -254,9 +263,28 @@ function bindCallbacks(handlers: { current: VoiceHandlers }) {
   let sawBotOutput = false;
   return {
     onBotReady: () => handlers.current.onSignal({ type: "ready" }),
-    onDisconnected: () => handlers.current.onSignal({ type: "ended" }),
-    onBotDisconnected: () => handlers.current.onSignal({ type: "ended" }),
-    onError: () => handlers.current.onSignal({ type: "error" }),
+    onDisconnected: () => {
+      clearBotAudioTrack();
+      handlers.current.onSignal({ type: "ended" });
+    },
+    onBotDisconnected: () => {
+      clearBotAudioTrack();
+      handlers.current.onSignal({ type: "ended" });
+    },
+    onTrackStarted: (
+      track: MediaStreamTrack,
+      participant?: { local?: boolean },
+    ) => {
+      notePlaybackTrack(track, participant);
+    },
+    onError: (event: unknown) => {
+      const parsed = readServiceError(event);
+      if (!parsed.fatal) return;
+      handlers.current.onSignal({
+        type: "error",
+        detail: parsed.message || undefined,
+      });
+    },
     onUserStartedSpeaking: () =>
       handlers.current.onSignal({ type: "user-started-speaking" }),
     onUserStoppedSpeaking: () =>

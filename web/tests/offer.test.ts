@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { failureMessage } from "../lib/voice/messages";
+import { failureMessage, readServiceError } from "../lib/voice/messages";
 import {
   offerRequestData,
   readIceServers,
@@ -80,5 +80,14 @@ describe("offer body", () => {
     expect(failureMessage({ kind: "mic_denied" })).toMatch(
       /microphone is blocked/i,
     );
+    expect(
+      readServiceError({
+        data: { error: "TTS Error: timeout", fatal: false },
+      }),
+    ).toEqual({ message: "TTS Error: timeout", fatal: false });
+    expect(
+      readServiceError({ data: { message: "pipeline failed", fatal: true } }),
+    ).toEqual({ message: "pipeline failed", fatal: true });
+    expect(readServiceError(undefined)).toEqual({ message: "", fatal: true });
   });
 });
