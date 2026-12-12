@@ -21,10 +21,13 @@ from cardagent.bakeoff.score import (
 
 
 def test_corpus_matches_the_bakeoff_size() -> None:
+    from cardagent.bakeoff.corpus import TTS_VOICES
+
     validate_corpus()
     assert sum(1 for item in UTTERANCES if item.language == "hinglish") == 40
     assert sum(1 for item in UTTERANCES if item.language == "english") == 20
     assert len(LLM_TURNS) == 20
+    assert TTS_VOICES == ("simran_enhi_customer",)
 
 
 def test_one_token_substitution_counts_as_one_edit() -> None:

@@ -84,7 +84,7 @@ def pending_section() -> str:
             "| Hinglish word error, synthetic | 40 lines | not measured | 15% or lower |",
             "| English word error, synthetic | 20 lines | not measured | informational |",
             "| Number recall, synthetic | scripted digits | not measured | 95% or higher |",
-            "| TTS websocket time to first audio | 4 voices | not measured | lower is better |",
+            "| Simran first audio | 3 | not measured | lower is better |",
             "| Language-model time to first token | 20 turns | not measured | informational |",
             "| Language-model tool card, exact | 20 turns | not measured | informational |",
             "| Bulbul word timestamps in Pipecat | code | no | sentence timing stays |",
