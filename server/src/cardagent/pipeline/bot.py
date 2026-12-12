@@ -110,7 +110,7 @@ async def run_bot(
 ) -> None:
     """Speak the greeting, then run STT, the LLM, and TTS until the call ends.
 
-    Live dependencies load notes, search, card lookup, saves, and the stages.
+    Live dependencies load notes, search, card lookup, saves, stages, and timing.
     Stubs leave those out. The sentence checker stays off. On the way out the
     call is stored with ``eval_status=pending`` when a database is connected.
     """
@@ -124,6 +124,7 @@ async def run_bot(
         memory.bind_settings(settings)
     if memory is not None and hasattr(memory, "load_customer"):
         await memory.load_customer(params)
+    await _start_timing(deps, params)
     content, greeting, schemas = opening_context(
         deps.catalog,
         memory,
@@ -194,8 +195,32 @@ async def run_bot(
         watch.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await watch
+        await _stop_timing(deps)
         end_action = _action_from_reason(lifecycle.end_reason)
         await _finalise(params, settings, deps, started, _end_reason(end_action, lifecycle))
+
+
+async def _start_timing(deps: BotDeps, params: CallStartParams) -> None:
+    telemetry = getattr(deps, "telemetry", None)
+    bind = getattr(telemetry, "bind", None)
+    if not callable(bind):
+        return
+    factory = None
+    memory = getattr(deps, "memory", None)
+    live = getattr(memory, "live", None)
+    if live is not None:
+        factory = getattr(live, "_factory", None)
+    bind(params.call_id, factory)
+    starter = getattr(telemetry, "start", None)
+    if callable(starter):
+        await starter()
+
+
+async def _stop_timing(deps: BotDeps) -> None:
+    telemetry = getattr(deps, "telemetry", None)
+    stopper = getattr(telemetry, "stop", None)
+    if callable(stopper):
+        await stopper()
 
 
 def _action_from_reason(reason: str | None) -> LifecycleAction | None:
