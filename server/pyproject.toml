@@ -71,7 +71,16 @@ explicit_package_bases = true
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["yaml", "yaml.*", "jsonschema", "jsonschema.*", "asyncpg", "asyncpg.*"]
+module = [
+    "yaml",
+    "yaml.*",
+    "jsonschema",
+    "jsonschema.*",
+    "asyncpg",
+    "asyncpg.*",
+    "dateparser",
+    "dateparser.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
