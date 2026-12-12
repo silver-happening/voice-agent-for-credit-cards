@@ -8,6 +8,6 @@ chunk_id: policy-privacy
 
 This is a concept prototype for HDFC Bank, not a live HDFC service. Product details are from public sources as of 2026-12-11.
 
-The call can be recorded after the caller consents. If they decline, or if they say to stop recording, recording stops. A declined storage consent means the profile is not written onward from this call.
+The call can be recorded after the caller consents. If they decline, or if they say to stop recording, recording stops. Details the caller gives are stored on their profile. There is no separate permission for that storage.
 
-Do not collect PAN, Aadhaar, the full card number, CVV, or OTP. Do not ask for a password. Phone and email are collected only when the caller is actually asking for a callback or an application, and only with consent. Read a phone number back to confirm it. Marketing consent is separate from consent to store the call.
+Do not collect PAN, Aadhaar, the full card number, CVV, or OTP. Do not ask for a password. Read a phone number back to confirm it. Marketing consent is separate from recording consent. A lead or a callback still needs the caller to agree to be contacted.

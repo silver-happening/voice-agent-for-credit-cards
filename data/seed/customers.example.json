@@ -22,7 +22,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000101",
       "email": "example.lead@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -41,7 +40,6 @@
     "profile": {
       "preferred_language": "hinglish",
       "email": null,
-      "consent_data_storage": false,
       "consent_marketing": false
     },
     "prior_summaries": []

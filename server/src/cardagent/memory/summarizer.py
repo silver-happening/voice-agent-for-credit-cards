@@ -1,8 +1,8 @@
 """Store a call summary that a caller has already produced.
 
 The C14 worker is the component that asks an eval model for the summary.
-This module does not call a model and does not read an API key. Facts are
-written only when ``consent_data_storage`` is true.
+This module does not call a model and does not read an API key. Facts from
+the summary are written onto the customer.
 """
 
 from __future__ import annotations
@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import delete
@@ -19,7 +18,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cardagent.contracts.customer_fact_schema import CustomerFact, Source
 from cardagent.memory.models import CallRow, CallSummaryRow, CustomerFactRow, CustomerRow
-from cardagent.memory.pii import redact_pii
 from cardagent.transport.ids import is_uuid7
 
 _WORDS = re.compile(r"\S+")
@@ -102,15 +100,7 @@ async def store_call_summary(
     if call is None:
         raise LookupError(f"call {call_id} does not exist")
 
-    consent = customer.consent_data_storage
-    stored_facts: list[dict[str, Any]]
-    if consent:
-        stored_facts = [fact.model_dump(mode="json") for fact in facts]
-    else:
-        summary = redact_pii(summary)
-        if next_step is not None:
-            next_step = redact_pii(next_step)
-        stored_facts = []
+    stored_facts = [fact.model_dump(mode="json") for fact in facts]
 
     await session.execute(
         delete(CustomerFactRow).where(
@@ -119,7 +109,7 @@ async def store_call_summary(
             CustomerFactRow.source == Source.inferred.value,
         )
     )
-    if consent and facts:
+    if facts:
         from cardagent.memory.repos import CustomerRepo
 
         now = datetime.now(UTC)

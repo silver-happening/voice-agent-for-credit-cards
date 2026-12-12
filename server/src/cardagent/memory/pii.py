@@ -1,7 +1,7 @@
-"""Mask phone numbers, emails, and the PII shapes stored transcripts must not keep.
+"""Mask phone numbers, emails, and the PII shapes a log line must not keep.
 
-This is the storage redactor used when ``consent_data_storage`` is false. The
-C12 guardrail redactor is a separate component.
+Profile storage does not use this as a gate. The C12 guardrail redactor is a
+separate component.
 """
 
 from __future__ import annotations

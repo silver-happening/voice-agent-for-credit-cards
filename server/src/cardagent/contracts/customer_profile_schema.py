@@ -195,7 +195,6 @@ class CustomerProfile(BaseModel):
     goals: list[Goal] | None = None
     preferred_language: PreferredLanguage | None = None
     consent_marketing: bool | None = None
-    consent_data_storage: bool | None = None
     dnd_banking: bool | None = Field(
         None,
         description="True when the customer has blocked banking promotional contact. Outbound does not start.",

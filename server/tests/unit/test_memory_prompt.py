@@ -36,7 +36,6 @@ def _customer() -> Customer:
             "income_band_annual": IncomeBandAnnual.field_6_12L.value,
             "source": "empty",
             "holds_hdfc_card": False,
-            "consent_data_storage": True,
             "updated_at": now,
         }
     )
@@ -48,7 +47,6 @@ def _customer() -> Customer:
         phone_e164=None,
         email=None,
         profile=profile,
-        consent_data_storage=True,
         created_at=now,
         updated_at=now,
     )

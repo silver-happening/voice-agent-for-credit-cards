@@ -33,7 +33,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000001",
       "email": "ananya.sharma@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -73,7 +72,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000002",
       "email": "rohan.mehta@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -110,7 +108,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000003",
       "email": "priya.nair@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -148,7 +145,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000004",
       "email": "kabir.singh@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": [
@@ -191,7 +187,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000005",
       "email": null,
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -227,7 +222,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000006",
       "email": "aarav.jain@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -267,7 +261,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000007",
       "email": "meera.iyer@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -306,7 +299,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000008",
       "email": "imran.qureshi@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -342,7 +334,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000009",
       "email": null,
-      "consent_data_storage": true,
       "consent_marketing": false,
       "dnd_banking": false
     },
@@ -380,7 +371,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000010",
       "email": "lakshmi.rao@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -417,7 +407,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000011",
       "email": null,
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -456,7 +445,6 @@
       "preferred_language": "en",
       "phone_e164": "+919000000012",
       "email": "vikram.desai@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []
@@ -494,7 +482,6 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000013",
       "email": "ritu.bose@example.com",
-      "consent_data_storage": true,
       "consent_marketing": false
     },
     "prior_summaries": []

@@ -36,7 +36,6 @@ _CONTEXT_SQL = text(
         c.phone_e164,
         c.email,
         c.profile,
-        c.consent_data_storage,
         c.created_at,
         c.updated_at,
         facts.facts,
@@ -207,7 +206,6 @@ async def load_customer_context(
         phone_e164=row["phone_e164"],
         email=row["email"],
         profile=profile,
-        consent_data_storage=bool(row["consent_data_storage"]),
         created_at=_parse_dt(row["created_at"]),
         updated_at=_parse_dt(row["updated_at"]),
     )
