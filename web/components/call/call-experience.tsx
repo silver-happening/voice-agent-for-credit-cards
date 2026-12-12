@@ -1,7 +1,7 @@
 "use client";
 
 import type { PipecatClient } from "@pipecat-ai/client-js";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { CardFocusMessage } from "@/lib/contracts/ui-server-message";
 import {
@@ -31,12 +31,11 @@ import { CallToasts } from "./call-toasts";
 import { Captions } from "./captions";
 import { CardPanel } from "./card-panel";
 import { LevelMeter } from "./level-meter";
+import LiveAudio from "./live-audio";
 import { PersonaPicker } from "./persona-picker";
 import { PrototypeBanner } from "./prototype-banner";
 import { RecordingIndicator } from "./recording-indicator";
 import { RecordingNotice } from "./recording-notice";
-
-const LiveAudio = lazy(() => import("./live-audio"));
 
 const CHECKING_WINDOW =
   "Checking whether this outbound call is inside 10:00–19:00 India time.";
@@ -262,11 +261,7 @@ export function CallExperience({
           />
         </div>
       </div>
-      {client ? (
-        <Suspense fallback={null}>
-          <LiveAudio client={client} />
-        </Suspense>
-      ) : null}
+      <LiveAudio />
     </div>
   );
 }

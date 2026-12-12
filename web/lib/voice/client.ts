@@ -16,6 +16,7 @@ import {
   shapeOfferBody,
   type OfferLimit,
 } from "./offer";
+import { clearBotAudioTrack, notePlaybackTrack } from "./bot-audio";
 import { captionEventFromBotOutput } from "./captions";
 import { readServerMessage, recordingDeclined } from "./server-message";
 
@@ -73,6 +74,7 @@ export async function startVoiceCall(input: {
     };
   }
 
+  clearBotAudioTrack();
   const { PipecatClient } = await import("@pipecat-ai/client-js");
   const { SmallWebRTCTransport } =
     await import("@pipecat-ai/small-webrtc-transport");
@@ -254,8 +256,20 @@ function bindCallbacks(handlers: { current: VoiceHandlers }) {
   let sawBotOutput = false;
   return {
     onBotReady: () => handlers.current.onSignal({ type: "ready" }),
-    onDisconnected: () => handlers.current.onSignal({ type: "ended" }),
-    onBotDisconnected: () => handlers.current.onSignal({ type: "ended" }),
+    onDisconnected: () => {
+      clearBotAudioTrack();
+      handlers.current.onSignal({ type: "ended" });
+    },
+    onBotDisconnected: () => {
+      clearBotAudioTrack();
+      handlers.current.onSignal({ type: "ended" });
+    },
+    onTrackStarted: (
+      track: MediaStreamTrack,
+      participant?: { local?: boolean },
+    ) => {
+      notePlaybackTrack(track, participant);
+    },
     onError: () => handlers.current.onSignal({ type: "error" }),
     onUserStartedSpeaking: () =>
       handlers.current.onSignal({ type: "user-started-speaking" }),
