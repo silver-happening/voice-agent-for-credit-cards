@@ -1,0 +1,759 @@
+"""What a live call uses: notes, search, card lookup, saves, and the stages.
+
+Which card to pitch, eligibility wording, a sale versus a complaint, and when
+to stop stay with Dhwani. The sentence checker is still not on this path.
+If Postgres or the search index is missing, the call still starts.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+import structlog
+from pipecat.adapters.llm.schemas.function_schema import FunctionSchema
+from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema
+from pipecat.frames.frames import EndFrame
+from pipecat.processors.aggregators.llm_context import LLMContext, LLMContextMessage
+from pipecat.services.llm_service import FunctionCallParams
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from cardagent.config import Settings
+from cardagent.contracts.call_schema import (
+    Call,
+    EndReason,
+    EvalStatus,
+    Outcome,
+    RecordingConsent,
+    StageReached,
+)
+from cardagent.conversation.flow import (
+    ShapeError,
+    choose_card,
+    initial_state,
+    note_disclosure,
+    record_answer,
+    transition,
+)
+from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
+from cardagent.conversation.state import QUESTIONS, CallState
+from cardagent.knowledge.catalog import Catalog, load_catalog, repo_root
+from cardagent.memory.context import CustomerContext, load_customer_context, to_prompt
+from cardagent.memory.db import database_url, session_factory
+from cardagent.memory.models import CallRow
+from cardagent.memory.repos import CallRepo, CustomerRepo
+from cardagent.pipeline.deps import BotDeps, StubGuards, StubRetriever, StubTelemetry
+from cardagent.tools.cards import get_card_details, list_cards
+from cardagent.tools.saves import (
+    capture_lead,
+    contains_secret,
+    schedule_callback,
+    set_consent,
+    update_customer_profile,
+)
+from cardagent.transport.signalling import CallStartParams
+
+logger = structlog.get_logger("cardagent.live")
+
+MARKER = "\n\nCall so far:\n"
+_QUESTION_FIELDS = frozenset(name for name, _prompt in QUESTIONS)
+_STAGE_ORDER = list(StageReached)
+_ENGINE: AsyncEngine | None = None
+_RETRIEVERS: dict[str, Any] = {}
+_NOTES_WARNED = False
+_INDEX_WARNED = False
+
+Factory = async_sessionmaker[AsyncSession]
+
+
+def greeting_extra(
+    *,
+    open_case: str | None = None,
+    offer: bool = False,
+    last_summary: str | None = None,
+) -> str | None:
+    """One spoken sentence for a returning caller. Empty for a new caller."""
+    if open_case:
+        text = open_case.strip().rstrip(".")
+        return f"I can see an open request: {text}."
+    if offer:
+        return "There is an offer on your record."
+    if last_summary:
+        short = " ".join(last_summary.split())
+        if len(short) > 120:
+            short = short[:120].rsplit(" ", 1)[0]
+        short = short.rstrip(".")
+        return f"Last time, {short}."
+    return None
+
+
+def default_index_dir() -> Path:
+    raw = os.environ.get("INDEX_DIR", "").strip()
+    if raw:
+        return Path(raw)
+    return repo_root() / "data" / "index"
+
+
+class LiveCall:
+    """One call's notes, stage, and tool handlers."""
+
+    def __init__(
+        self,
+        catalog: Catalog,
+        *,
+        factory: Factory | None = None,
+        use_database: bool = True,
+    ) -> None:
+        self.catalog = catalog
+        self.state: CallState = initial_state()
+        self.furthest = StageReached.greeting
+        self.customer_id: str | None = None
+        self.call_stored = False
+        self.memory_text = "What we know about this customer: nothing yet."
+        self.greeting_line: str | None = None
+        self.recording = RecordingConsent.unknown
+        self.outcome: str | None = None
+        self.ending: str | None = None
+        self.client_tz = "Asia/Kolkata"
+        self.params: CallStartParams | None = None
+        self.injector: Any = None
+        self.llm_provider = "sarvam"
+        self.llm_model = "sarvam-105b-conversations"
+        self.stt_provider = "sarvam"
+        self.tts_provider = "sarvam"
+        self._factory = factory
+        self._use_database = use_database
+
+    def bind_settings(self, settings: Settings) -> None:
+        self.llm_provider = settings.llm_provider
+        self.llm_model = settings.llm_model
+        self.stt_provider = settings.stt_provider
+        self.tts_provider = settings.tts_provider
+
+    def prompt_suffix(self) -> str:
+        """Notes and the current stage, appended to the system prompt."""
+        name = self._card_name()
+        task = task_message(self.state, card_name=name)
+        return f"{MARKER}{self.memory_text}\n\nCurrent stage:\n{task}"
+
+    def refresh_prompt(self, context: LLMContext) -> None:
+        messages = list(context.messages)
+        if not messages or not isinstance(messages[0], dict):
+            return
+        content = str(messages[0].get("content", ""))
+        base = content.split(MARKER)[0]
+        updated = dict(messages[0])
+        updated["content"] = base + self.prompt_suffix()
+        messages[0] = cast(LLMContextMessage, updated)
+        context.set_messages(messages)
+
+    def tool_schemas(self) -> list[FunctionSchema]:
+        """Tools for this stage, plus moving to the next stage. No decision tools."""
+        specs = _contract_tools()
+        schemas: list[FunctionSchema] = []
+        names = sorted(allowed_tools(self.state.stage) - DECISION_TOOLS)
+        for name in names:
+            spec = specs.get(name)
+            if spec is None:
+                continue
+            parameters = spec["parameters"]
+            schemas.append(
+                FunctionSchema(
+                    name=name,
+                    description=spec["description"],
+                    properties=parameters.get("properties", {}),
+                    required=list(parameters.get("required", [])),
+                    handler=self.handle,
+                )
+            )
+        schemas.append(
+            FunctionSchema(
+                name="move_stage",
+                description=(
+                    "Move to the stage you choose. You choose the card, whether this is "
+                    "a sale or a complaint, and when to stop. Pass card_id when you pick "
+                    "one card. Pass said when you have spoken annual_fee, interest_rate, "
+                    "or kfs_mitc. Close is refused until all three have been said."
+                ),
+                properties={
+                    "stage": {
+                        "type": "string",
+                        "enum": [stage.value for stage in StageReached],
+                        "description": "The stage you choose.",
+                    },
+                    "card_id": {
+                        "type": "string",
+                        "description": "The one catalog card you choose to talk about.",
+                    },
+                    "said": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["annual_fee", "interest_rate", "kfs_mitc"],
+                        },
+                        "description": "Disclosure lines you have already spoken.",
+                    },
+                },
+                required=["stage"],
+                handler=self.handle,
+            )
+        )
+        return schemas
+
+    async def open(self, params: CallStartParams) -> None:
+        """Load notes for this phone and store the call when Postgres is up."""
+        self.params = params
+        if params.client_tz.strip():
+            self.client_tz = params.client_tz.strip()
+        factory = await self._connect()
+        if factory is None:
+            return
+        try:
+            async with factory() as session:
+                customer = await CustomerRepo(session).get_or_create_by_phone(
+                    params.phone_e164,
+                    params.visitor_id,
+                    params.persona_id,
+                )
+                ctx = await load_customer_context(session, params.phone_e164)
+                started = datetime.now(UTC)
+                call = Call.model_validate(
+                    {
+                        "call_id": params.call_id,
+                        "customer_id": customer.id,
+                        "visitor_id": params.visitor_id,
+                        "started_at": started,
+                        "recommended_card_ids": [],
+                        "stage_reached": StageReached.greeting.value,
+                        "recording_consent": RecordingConsent.unknown.value,
+                        "llm_provider": self.llm_provider,
+                        "llm_model": self.llm_model,
+                        "stt_provider": self.stt_provider,
+                        "tts_provider": self.tts_provider,
+                        "eval_status": EvalStatus.pending.value,
+                    }
+                )
+                await CallRepo(session).create(call)
+                await session.commit()
+            self.customer_id = customer.id
+            self.call_stored = True
+            self._apply_context(ctx)
+        except Exception:
+            _warn_notes()
+            self.call_stored = False
+
+    async def finish(self, end_reason: str) -> None:
+        """Store how the call ended. A missing database does not raise."""
+        if not self.call_stored or self.params is None or self._factory is None:
+            return
+        reason = self.ending or end_reason
+        try:
+            EndReason(reason)
+        except ValueError:
+            reason = EndReason.user_hangup.value
+        outcome = self.outcome
+        if outcome is not None:
+            try:
+                Outcome(outcome)
+            except ValueError:
+                outcome = None
+        try:
+            async with self._factory() as session:
+                await CallRepo(session).finish(
+                    self.params.call_id,
+                    reason,
+                    outcome,
+                    self.furthest.value,
+                )
+                row = await session.get(CallRow, self.params.call_id)
+                if row is not None:
+                    row.recording_consent = self.recording.value
+                    if self.recording is RecordingConsent.declined:
+                        row.recording_path = None
+                await session.commit()
+        except Exception:
+            _warn_notes()
+
+    async def handle(self, params: FunctionCallParams) -> None:
+        result = await self.dispatch(params.function_name, dict(params.arguments))
+        if result.get("ok") and params.function_name == "move_stage":
+            params.context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
+            self.refresh_prompt(params.context)
+        elif params.function_name == "update_customer_profile":
+            self.refresh_prompt(params.context)
+        await params.result_callback(result)
+        if result.get("ok") and params.function_name == "end_call":
+            queue = getattr(params.pipeline_worker, "queue_frames", None)
+            if queue is not None:
+                await queue([EndFrame()])
+
+    async def dispatch(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Run one tool. Stage rules are checked here."""
+        try:
+            if name == "move_stage":
+                return self._move(args)
+            if name not in allowed_tools(self.state.stage):
+                return _fail(
+                    "tool_not_in_stage",
+                    "That action is not available in this part of the call.",
+                )
+            if name == "list_cards":
+                return self._list(args)
+            if name == "get_card_details":
+                return self._details(args)
+            if name == "update_customer_profile":
+                return await self._update(args)
+            if name == "capture_lead":
+                return await self._lead(args)
+            if name == "schedule_callback":
+                return await self._callback(args)
+            if name == "set_consent":
+                return await self._consent(args)
+            if name == "end_call":
+                return self._end(args)
+        except Exception:
+            logger.exception("tool failed", tool=name)
+            return _fail("tool_failed", "That action did not complete. Continue the conversation.")
+        return _fail("unknown_tool", "That action is not available.")
+
+    def _move(self, args: dict[str, Any]) -> dict[str, Any]:
+        card_id = args.get("card_id")
+        if isinstance(card_id, str) and card_id.strip():
+            try:
+                self.state = choose_card(self.state, card_id.strip(), self.catalog)
+            except ShapeError as exc:
+                return _fail(exc.code, exc.message)
+            self._sync_card()
+        raw_said = args.get("said")
+        allowed_said = {"annual_fee", "interest_rate", "kfs_mitc"}
+        pending: list[str] = []
+        if isinstance(raw_said, list):
+            pending = [kind for kind in raw_said if isinstance(kind, str) and kind in allowed_said]
+        noted = self._note_said(pending)
+        if isinstance(noted, dict):
+            return noted
+        raw_stage = args.get("stage")
+        if not isinstance(raw_stage, str):
+            return _fail("unknown_stage", "That stage is not part of the call.")
+        try:
+            target = StageReached(raw_stage)
+        except ValueError:
+            return _fail("unknown_stage", "That stage is not part of the call.")
+        try:
+            self.state = transition(self.state, target)
+        except ShapeError as exc:
+            return _fail(exc.code, exc.message)
+        self._note_stage()
+        leftover = self._note_said(pending)
+        if isinstance(leftover, dict) and leftover["error"]["code"] != "disclosure_stage":
+            return leftover
+        return {"ok": True, "data": {"stage": self.state.stage.value}}
+
+    def _note_said(self, kinds: list[str]) -> dict[str, Any] | None:
+        for kind in kinds:
+            if (self.state.active_card_id, kind) in self.state.disclosures:
+                continue
+            try:
+                self.state = note_disclosure(self.state, kind)
+            except ShapeError as exc:
+                if exc.code == "disclosure_stage":
+                    return None
+                return _fail(exc.code, exc.message)
+        return None
+
+    def _list(self, args: dict[str, Any]) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {}
+        if args.get("query") is not None:
+            kwargs["query"] = args["query"]
+        if "limit" in args:
+            kwargs["limit"] = args["limit"]
+        return list_cards(self.catalog, **kwargs)
+
+    def _details(self, args: dict[str, Any]) -> dict[str, Any]:
+        card_id = args.get("card_id")
+        if not isinstance(card_id, str):
+            return _fail("unknown_card", "Name the card to look up.")
+        fields = args.get("fields")
+        if fields is not None and not isinstance(fields, list):
+            return _fail("invalid_fields", "fields must be a list of names.")
+        return get_card_details(self.catalog, card_id, fields)
+
+    async def _update(self, args: dict[str, Any]) -> dict[str, Any]:
+        fields = args.get("fields")
+        if not isinstance(fields, dict) or not fields:
+            return _fail("empty_profile", "Send at least one profile field to save.")
+        if contains_secret(fields):
+            return _fail(
+                "pii_refused",
+                "Do not store a PAN, Aadhaar number, card number, CVV, or OTP.",
+            )
+        self._remember(fields)
+        if not self.call_stored or self.customer_id is None or self.params is None:
+            return _fail(
+                "memory_unavailable",
+                "The profile was not stored. Continue the conversation.",
+            )
+        factory = self._factory
+        if factory is None:
+            return _fail(
+                "memory_unavailable",
+                "The profile was not stored. Continue the conversation.",
+            )
+        async with factory() as session:
+            result = await update_customer_profile(
+                session,
+                customer_id=self.customer_id,
+                call_id=self.params.call_id,
+                fields=fields,
+            )
+            if result.get("ok"):
+                await session.commit()
+            else:
+                await session.rollback()
+            return result
+
+    async def _lead(self, args: dict[str, Any]) -> dict[str, Any]:
+        if (
+            not self.call_stored
+            or self.customer_id is None
+            or self.params is None
+            or self._factory is None
+        ):
+            return _fail(
+                "memory_unavailable",
+                "The lead was not stored. Continue the conversation.",
+            )
+        card_id = args.get("card_id")
+        if not isinstance(card_id, str):
+            return _fail("unknown_card", "Name the card for the lead.")
+        said = {kind for saved, kind in self.state.disclosures if saved == card_id}
+        async with self._factory() as session:
+            result = await capture_lead(
+                session,
+                customer_id=self.customer_id,
+                call_id=self.params.call_id,
+                card_id=card_id,
+                full_name=str(args.get("full_name", "")),
+                phone=str(args.get("phone", "")),
+                consent_contact=args.get("consent_contact") is True,
+                disclosures_given=said,
+                email=args.get("email") if isinstance(args.get("email"), str) else None,
+                city=args.get("city") if isinstance(args.get("city"), str) else None,
+                catalog=self.catalog,
+            )
+            if result.get("ok"):
+                await session.commit()
+                self.outcome = Outcome.lead_captured.value
+            else:
+                await session.rollback()
+            return result
+
+    async def _callback(self, args: dict[str, Any]) -> dict[str, Any]:
+        if (
+            not self.call_stored
+            or self.customer_id is None
+            or self.params is None
+            or self._factory is None
+        ):
+            return _fail(
+                "memory_unavailable",
+                "The callback was not stored. Continue the conversation.",
+            )
+        zone = args.get("timezone")
+        if not isinstance(zone, str) or not zone.strip():
+            zone = self.client_tz
+        async with self._factory() as session:
+            result = await schedule_callback(
+                session,
+                customer_id=self.customer_id,
+                call_id=self.params.call_id,
+                phone=str(args.get("phone", "")),
+                preferred_time_text=str(args.get("preferred_time_text", "")),
+                timezone=zone,
+            )
+            if result.get("ok"):
+                await session.commit()
+                if self.outcome is None:
+                    self.outcome = Outcome.callback_scheduled.value
+            else:
+                await session.rollback()
+            return result
+
+    async def _consent(self, args: dict[str, Any]) -> dict[str, Any]:
+        recording = args.get("recording") if isinstance(args.get("recording"), bool) else None
+        marketing = args.get("marketing") if isinstance(args.get("marketing"), bool) else None
+        if recording is True:
+            self.recording = RecordingConsent.granted
+        elif recording is False:
+            self.recording = RecordingConsent.declined
+        if (
+            not self.call_stored
+            or self.customer_id is None
+            or self.params is None
+            or self._factory is None
+        ):
+            if recording is None and marketing is None:
+                return _fail("empty_consent", "Send recording or marketing consent.")
+            return {
+                "ok": True,
+                "data": {
+                    "recording": recording,
+                    "marketing": marketing,
+                    "delete_buffered_audio": recording is False,
+                    "stored": False,
+                },
+            }
+        async with self._factory() as session:
+            result = await set_consent(
+                session,
+                customer_id=self.customer_id,
+                call_id=self.params.call_id,
+                recording=recording,
+                marketing=marketing,
+            )
+            if result.get("ok"):
+                await session.commit()
+            else:
+                await session.rollback()
+            return result
+
+    def _end(self, args: dict[str, Any]) -> dict[str, Any]:
+        reason = args.get("reason")
+        if not isinstance(reason, str):
+            return _fail("invalid_reason", "reason must be a known end reason.")
+        try:
+            EndReason(reason)
+        except ValueError:
+            return _fail("invalid_reason", "reason must be a known end reason.")
+        self.ending = reason
+        return {"ok": True, "data": {"end_reason": reason}}
+
+    def _remember(self, fields: dict[str, Any]) -> None:
+        state = self.state
+        for name, value in fields.items():
+            if name not in _QUESTION_FIELDS or value in (None, "", []):
+                continue
+            if name in state.known_fields:
+                continue
+            state = record_answer(state, name)
+        self.state = state
+
+    def _apply_context(self, ctx: CustomerContext) -> None:
+        self.memory_text = to_prompt(ctx)
+        profile = ctx.profile
+        known: frozenset[str] = frozenset()
+        case_line: str | None = None
+        offer = False
+        if profile is not None:
+            known = _known_fields(profile)
+            if profile.open_case is not None:
+                case_line = profile.open_case.summary
+            offer = profile.offer is not None
+        summary = None
+        if ctx.last_summaries:
+            last = max(ctx.last_summaries, key=lambda item: item.started_at)
+            summary = last.summary
+        self.state = initial_state(known_fields=known, prior_summary=summary)
+        self.greeting_line = greeting_extra(
+            open_case=case_line,
+            offer=offer,
+            last_summary=summary,
+        )
+
+    def _note_stage(self) -> None:
+        if _STAGE_ORDER.index(self.state.stage) > _STAGE_ORDER.index(self.furthest):
+            self.furthest = self.state.stage
+
+    def _sync_card(self) -> None:
+        if self.injector is not None:
+            self.injector.set_card(self.state.active_card_id)
+
+    def _card_name(self) -> str | None:
+        if self.state.active_card_id is None:
+            return None
+        try:
+            return self.catalog.get(self.state.active_card_id).name
+        except KeyError:
+            return self.state.active_card_id
+
+    async def _connect(self) -> Factory | None:
+        if self._factory is not None:
+            return self._factory
+        if not self._use_database:
+            return None
+        engine = await _shared_engine()
+        if engine is None:
+            return None
+        self._factory = session_factory(engine)
+        return self._factory
+
+
+class LiveMemory:
+    """Loads notes before the greeting and stores the ending after the call."""
+
+    def __init__(self, live: LiveCall) -> None:
+        self.live = live
+
+    def bind_settings(self, settings: Settings) -> None:
+        self.live.bind_settings(settings)
+
+    async def load_customer(self, params: CallStartParams) -> None:
+        await self.live.open(params)
+
+    async def finalise_call(self, call: Call) -> None:
+        reason = self.live.ending
+        if reason is None and call.end_reason is not None:
+            reason = call.end_reason.value
+        await self.live.finish(reason or EndReason.user_hangup.value)
+
+    def prompt_suffix(self) -> str:
+        return self.live.prompt_suffix()
+
+    @property
+    def greeting_line(self) -> str | None:
+        return self.live.greeting_line
+
+
+class LiveTools:
+    def __init__(self, live: LiveCall) -> None:
+        self.live = live
+
+    def schemas(self) -> list[FunctionSchema]:
+        return self.live.tool_schemas()
+
+
+class LiveFlow:
+    """The stage list lives on the call. This does not start a second flow."""
+
+    def __init__(self, live: LiveCall) -> None:
+        self.live = live
+
+    def build(self, params: CallStartParams) -> None:
+        return None
+
+
+class CallSearch:
+    """This call's search injector. The index itself is shared."""
+
+    def __init__(self, injector: Any) -> None:
+        self.processor = injector
+        self.injector = injector
+
+
+def live_deps(
+    catalog: Catalog | None = None,
+    *,
+    index_dir: Path | None = None,
+    use_database: bool = True,
+    factory: Factory | None = None,
+) -> BotDeps:
+    """Real notes, search, tools, and stages. Guards and timing stay placeholders."""
+    cards = catalog or load_catalog()
+    live = LiveCall(cards, factory=factory, use_database=use_database)
+    search = _search(index_dir)
+    if search is not None:
+        live.injector = search.injector
+    return BotDeps(
+        catalog=cards,
+        retriever=search if search is not None else StubRetriever(),
+        guards=StubGuards(),
+        flow_factory=LiveFlow(live),
+        tools=LiveTools(live),
+        memory=LiveMemory(live),
+        telemetry=StubTelemetry(),
+    )
+
+
+def _known_fields(profile: Any) -> frozenset[str]:
+    found: list[str] = []
+    for name, _prompt in QUESTIONS:
+        value = getattr(profile, name, None)
+        if value is None or value == "" or value == []:
+            continue
+        found.append(name)
+    return frozenset(found)
+
+
+def _fail(code: str, message: str) -> dict[str, Any]:
+    return {"ok": False, "error": {"code": code, "message_for_agent": message}}
+
+
+def _contract_tools() -> dict[str, dict[str, Any]]:
+    path = repo_root() / "contracts" / "tools.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    tools = raw.get("tools", [])
+    found: dict[str, dict[str, Any]] = {}
+    for item in tools:
+        function = item.get("function", {})
+        name = function.get("name")
+        if isinstance(name, str):
+            found[name] = function
+    return found
+
+
+def _search(index_dir: Path | None) -> CallSearch | None:
+    path = index_dir if index_dir is not None else default_index_dir()
+    if not (path / "manifest.json").is_file():
+        return None
+    retriever = _cached_retriever(path)
+    if retriever is None:
+        return None
+    from cardagent.knowledge.injector import RetrievalInjector
+
+    return CallSearch(RetrievalInjector(retriever))
+
+
+def _cached_retriever(path: Path) -> Any:
+    global _INDEX_WARNED
+    key = str(path)
+    cached = _RETRIEVERS.get(key)
+    if cached is not None:
+        return cached
+    try:
+        from cardagent.knowledge.retriever import Retriever
+
+        loaded = Retriever.load(path)
+    except Exception:
+        if not _INDEX_WARNED:
+            logger.warning("search index could not be loaded", path=str(path))
+            _INDEX_WARNED = True
+        return None
+    _RETRIEVERS[key] = loaded
+    return loaded
+
+
+async def _shared_engine() -> AsyncEngine | None:
+    global _ENGINE
+    if _ENGINE is not None:
+        return _ENGINE
+    engine = create_async_engine(
+        database_url(),
+        pool_pre_ping=True,
+        connect_args={"timeout": 2},
+    )
+    try:
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
+    except Exception:
+        await engine.dispose()
+        _warn_notes()
+        return None
+    _ENGINE = engine
+    return engine
+
+
+def _warn_notes() -> None:
+    global _NOTES_WARNED
+    if _NOTES_WARNED:
+        return
+    _NOTES_WARNED = True
+    logger.warning("customer notes are not connected. The call will continue.")

@@ -10,6 +10,7 @@ from typing import Any
 import structlog
 from pipecat.frames.frames import EndFrame, TTSSpeakFrame
 from pipecat.pipeline.worker import PipelineWorker
+from pipecat.processors.aggregators.llm_context import NOT_GIVEN, LLMContext
 from pipecat.transports.base_transport import TransportParams
 from pipecat.transports.smallwebrtc.transport import SmallWebRTCTransport
 from pipecat.workers.runner import WorkerRunner
@@ -22,11 +23,13 @@ from cardagent.contracts.call_schema import (
     RecordingConsent,
     StageReached,
 )
+from cardagent.knowledge.catalog import Catalog
 from cardagent.pipeline.builder import (
     AUDIO_IN_RATE,
     AUDIO_OUT_RATE,
     build_pipeline,
     greeting_text,
+    system_prompt,
 )
 from cardagent.pipeline.deps import BotDeps
 from cardagent.pipeline.lifecycle import (
@@ -74,6 +77,31 @@ def _end_reason(action: LifecycleAction | None, lifecycle: CallLifecycle) -> End
     return EndReason.user_hangup
 
 
+def opening_context(
+    catalog: Catalog,
+    memory: Any,
+    tools: Any,
+) -> tuple[str, str, list[Any] | None]:
+    """System text, spoken greeting, and the tools advertised for this call."""
+    content = system_prompt(catalog)
+    suffix = getattr(memory, "prompt_suffix", None)
+    if callable(suffix):
+        extra = suffix()
+        if isinstance(extra, str) and extra:
+            content = f"{content}{extra}"
+    greeting = greeting_text()
+    line = getattr(memory, "greeting_line", None)
+    if isinstance(line, str) and line.strip():
+        greeting = f"{greeting} {line.strip()}"
+    schemas = None
+    getter = getattr(tools, "schemas", None)
+    if callable(getter):
+        found = getter()
+        if found:
+            schemas = list(found)
+    return content, greeting, schemas
+
+
 async def run_bot(
     connection: Any,
     params: CallStartParams,
@@ -82,14 +110,28 @@ async def run_bot(
 ) -> None:
     """Speak the greeting, then run STT, the LLM, and TTS until the call ends.
 
-    ``deps`` may be the P1 stubs. This does not retrieve, guard, call tools,
-    or write Postgres. On the way out it records a ``Call`` with
-    ``eval_status=pending``.
+    Live dependencies load notes, search, card lookup, saves, and the stages.
+    Stubs leave those out. The sentence checker stays off. On the way out the
+    call is stored with ``eval_status=pending`` when a database is connected.
     """
     started = datetime.now(UTC)
     lifecycle = CallLifecycle(
         idle_timeout_secs=settings.idle_timeout_secs,
         max_call_seconds=settings.max_call_seconds,
+    )
+    memory = getattr(deps, "memory", None)
+    if memory is not None and hasattr(memory, "bind_settings"):
+        memory.bind_settings(settings)
+    if memory is not None and hasattr(memory, "load_customer"):
+        await memory.load_customer(params)
+    content, greeting, schemas = opening_context(
+        deps.catalog,
+        memory,
+        getattr(deps, "tools", None),
+    )
+    context = LLMContext(
+        messages=[{"role": "system", "content": content}],
+        tools=schemas if schemas else NOT_GIVEN,
     )
     transport = SmallWebRTCTransport(
         webrtc_connection=connection,
@@ -108,6 +150,7 @@ async def run_bot(
         settings=settings,
         deps=deps,
         call_id=params.call_id,
+        context=context,
     )
     bundle.tracker.on_user_activity = lifecycle.note_user_activity
     bundle.tracker.on_bot_audio = lifecycle.note_bot_audio
@@ -136,14 +179,11 @@ async def run_bot(
     async def _on_connected(_transport: Any, _client: Any) -> None:
         # Greeting is pre-written text. It is not an LLM turn.
         logger.info("greeting", call_id=params.call_id)
-        await worker.queue_frames([TTSSpeakFrame(text=greeting_text(), append_to_context=True)])
+        await worker.queue_frames([TTSSpeakFrame(text=greeting, append_to_context=True)])
 
     flow_factory = getattr(deps, "flow_factory", None)
     if flow_factory is not None and hasattr(flow_factory, "build"):
         flow_factory.build(params)
-    memory = getattr(deps, "memory", None)
-    if memory is not None and hasattr(memory, "load_customer"):
-        await memory.load_customer(params)
 
     runner = WorkerRunner()
     await runner.add_workers(worker)

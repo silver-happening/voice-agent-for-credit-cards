@@ -1,0 +1,127 @@
+"""A live call loads notes and stages. It still does not choose the card."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from cardagent.contracts.call_schema import StageReached
+from cardagent.conversation.state import DISCLOSURES
+from cardagent.knowledge.catalog import load_catalog
+from cardagent.pipeline.bot import greeting_text, opening_context
+from cardagent.pipeline.deps import StubRetriever
+from cardagent.pipeline.live import LiveCall, LiveTools, greeting_extra, live_deps
+from cardagent.transport.ids import uuid7
+from cardagent.transport.signalling import CallStartParams
+
+CATALOG = load_catalog()
+CARD = "hdfc-millennia"
+
+
+def _call() -> LiveCall:
+    return LiveCall(CATALOG, use_database=False)
+
+
+def _names(call: LiveCall) -> set[str]:
+    return {schema.name for schema in call.tool_schemas()}
+
+
+def test_greeting_adds_one_line_only_for_a_known_caller() -> None:
+    assert greeting_extra() is None
+    assert greeting_extra(open_case="Fee charged twice") == (
+        "I can see an open request: Fee charged twice."
+    )
+    assert greeting_extra(offer=True, last_summary="Asked about lounge access.") == (
+        "There is an offer on your record."
+    )
+    assert greeting_extra(last_summary="Asked about lounge access.") == (
+        "Last time, Asked about lounge access."
+    )
+
+
+async def test_a_call_without_a_database_still_starts() -> None:
+    call = _call()
+    params = CallStartParams(
+        call_id=uuid7(),
+        visitor_id=uuid7(),
+        phone_e164="+919876543210",
+        persona_id=None,
+        client_tz="Asia/Kolkata",
+        remote_ip_hash="hash",
+    )
+    await call.open(params)
+    assert call.call_stored is False
+    assert "nothing yet" in call.prompt_suffix()
+    assert "The greeting has already been spoken" in call.prompt_suffix()
+    assert call.greeting_line is None
+    content, greeting, schemas = opening_context(CATALOG, call, LiveTools(call))
+    assert "Call so far:" in content
+    assert greeting == greeting_text()
+    assert schemas is not None
+    assert "move_stage" in {schema.name for schema in schemas}
+
+
+def test_greeting_tools_exclude_a_lead_and_the_decision_tools() -> None:
+    names = _names(_call())
+    assert "move_stage" in names
+    assert "update_customer_profile" in names
+    assert "capture_lead" not in names
+    assert "recommend_cards" not in names
+    assert "check_eligibility" not in names
+    assert "list_cards" not in names
+
+
+async def test_she_moves_to_close_only_after_the_three_lines() -> None:
+    call = _call()
+    early = await call.dispatch(
+        "move_stage",
+        {"stage": "explain", "card_id": CARD},
+    )
+    assert early["ok"] is True
+    refused = await call.dispatch("move_stage", {"stage": "close"})
+    assert refused["error"]["code"] == "disclosures_missing"
+    closed = await call.dispatch(
+        "move_stage",
+        {"stage": "close", "said": list(DISCLOSURES)},
+    )
+    assert closed["ok"] is True
+    assert call.state.stage is StageReached.close
+    assert "capture_lead" in _names(call)
+    cards = await call.dispatch("list_cards", {"query": "millennia", "limit": 5})
+    assert cards["ok"] is True
+    assert cards["data"]["cards"][0]["id"] == CARD
+
+
+async def test_a_service_call_cannot_pick_a_card() -> None:
+    call = _call()
+    moved = await call.dispatch("move_stage", {"stage": "service"})
+    assert moved["ok"] is True
+    pitched = await call.dispatch("move_stage", {"stage": "wrap_up", "card_id": CARD})
+    assert pitched["error"]["code"] == "sale_on_service"
+    assert "capture_lead" not in _names(call)
+
+
+async def test_a_profile_answer_is_not_asked_again_when_storage_is_down() -> None:
+    call = _call()
+    await call.dispatch("move_stage", {"stage": "discovery"})
+    saved = await call.dispatch(
+        "update_customer_profile",
+        {"fields": {"age_band": "25-34"}},
+    )
+    assert saved["error"]["code"] == "memory_unavailable"
+    assert "age_band" in call.state.known_fields
+    assert "Already known: age_band." in call.prompt_suffix()
+    assert "salaried" in call.prompt_suffix()
+    secret = await call.dispatch(
+        "update_customer_profile",
+        {"fields": {"display_name": "PAN ABCDE1234F"}},
+    )
+    assert secret["error"]["code"] == "pii_refused"
+
+
+def test_live_deps_skip_a_missing_index_and_leave_guards_off(tmp_path: Path) -> None:
+    deps = live_deps(CATALOG, index_dir=tmp_path, use_database=False)
+    assert isinstance(deps.retriever, StubRetriever)
+    assert deps.guards.input_processor is None
+    assert deps.guards.output_processor is None
+    assert deps.telemetry.observer is None
+    assert "move_stage" in {schema.name for schema in deps.tools.schemas()}
