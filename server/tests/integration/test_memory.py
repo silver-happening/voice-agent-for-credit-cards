@@ -23,7 +23,6 @@ from cardagent.memory.models import (
     CallEventRow,
     CallRow,
     CallSummaryRow,
-    CustomerFactRow,
 )
 from cardagent.memory.repos import (
     MERGED_EVENT_TYPE,
@@ -121,8 +120,7 @@ def _turn(call_id: str, text: str, *, index: int = 0) -> Turn:
 
 
 async def _grant(session: AsyncSession, customer_id: str, **fields: object) -> None:
-    payload = {"consent_data_storage": True, **fields}
-    await CustomerRepo(session).merge_profile(customer_id, payload, "stated", None)
+    await CustomerRepo(session).merge_profile(customer_id, fields, "stated", None)
 
 
 async def test_repositories_round_trip(db: MemoryDatabase) -> None:
@@ -137,7 +135,6 @@ async def test_repositories_round_trip(db: MemoryDatabase) -> None:
         await _grant(session, customer.id, display_name="Meera", employment_type="salaried")
         stored = await CustomerRepo(session).get(customer.id)
         assert stored is not None
-        assert stored.consent_data_storage is True
         assert stored.display_name == "Meera"
         assert stored.profile.employment_type is not None
         assert stored.profile.employment_type.value == "salaried"
@@ -298,27 +295,26 @@ async def test_merge_by_phone_keeps_the_older_customer(db: MemoryDatabase) -> No
         await session.commit()
 
 
-async def test_declined_storage_writes_no_facts(db: MemoryDatabase) -> None:
+async def test_profile_details_are_stored_without_a_consent_flag(db: MemoryDatabase) -> None:
     async with db.session() as session:
         customer = await CustomerRepo(session).get_or_create_by_visitor(uuid7())
         visitor = customer.visitor_id or ""
         call = await CallRepo(session).create(_call(customer.id, visitor))
-        assert call.customer_id is None
-        declined = await CustomerRepo(session).merge_profile(
+        assert call.customer_id == customer.id
+        stored = await CustomerRepo(session).merge_profile(
             customer.id,
             {
-                "consent_data_storage": False,
-                "display_name": "Secret Name",
+                "display_name": "Ada",
                 "phone_e164": "+919876543210",
                 "employment_type": "salaried",
             },
             "stated",
             call.call_id,
         )
-        assert declined.consent_data_storage is False
-        assert declined.display_name is None
-        assert declined.phone_e164 is None
-        assert declined.profile.employment_type is None
+        assert stored.display_name == "Ada"
+        assert stored.phone_e164 == "+919876543210"
+        assert stored.profile.employment_type is not None
+        assert stored.profile.employment_type.value == "salaried"
         added = await CustomerRepo(session).add_facts(
             customer.id,
             [
@@ -334,14 +330,10 @@ async def test_declined_storage_writes_no_facts(db: MemoryDatabase) -> None:
                 )
             ],
         )
-        assert added == []
-        turn = await CallRepo(session).add_turn(
-            _turn(call.call_id, "My number is +919876543210 and my email is ada@example.com")
-        )
-        assert "+919876543210" not in turn.text
-        assert "ada@example.com" not in turn.text
-        assert "******3210" in turn.text
-        assert "[redacted-email]" in turn.text
+        assert len(added) == 1
+        spoken = "My number is +919876543210 and my email is ada@example.com"
+        turn = await CallRepo(session).add_turn(_turn(call.call_id, spoken))
+        assert turn.text == spoken
         await store_call_summary(
             session,
             call.call_id,
@@ -352,17 +344,14 @@ async def test_declined_storage_writes_no_facts(db: MemoryDatabase) -> None:
                 "next_step": "Call +919876543210 tomorrow",
             },
         )
-        count = await session.scalar(select(func.count()).select_from(CustomerFactRow))
-        assert count == 0
         summary = await session.get(CallSummaryRow, call.call_id)
         assert summary is not None
-        assert summary.facts_extracted == []
-        assert "+919876543210" not in summary.summary
-        assert summary.next_step is not None
-        assert "+919876543210" not in summary.next_step
+        assert summary.facts_extracted
+        assert "+919876543210" in summary.summary
+        assert summary.next_step == "Call +919876543210 tomorrow"
         stored_call = await session.get(CallRow, call.call_id)
         assert stored_call is not None
-        assert stored_call.customer_id is None
+        assert stored_call.customer_id == customer.id
         await session.commit()
 
 

@@ -125,9 +125,6 @@
                 "consent_marketing": {
                   "type": "boolean"
                 },
-                "consent_data_storage": {
-                  "type": "boolean"
-                },
                 "dnd_banking": {
                   "type": "boolean",
                   "description": "True when the customer has blocked banking promotional contact. Outbound does not start."
@@ -344,9 +341,6 @@
                   ]
                 },
                 "consent_marketing": {
-                  "type": "boolean"
-                },
-                "consent_data_storage": {
                   "type": "boolean"
                 },
                 "dnd_banking": {
@@ -631,16 +625,13 @@
       "type": "function",
       "function": {
         "name": "set_consent",
-        "description": "Record recording, data-storage, or marketing consent. recording false stops recording and deletes audio buffered so far. Can be called at any point in the call.",
+        "description": "Record recording or marketing consent. recording false stops recording and deletes audio buffered so far. Can be called at any point in the call. Profile details are stored without a separate storage consent.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
           "description": "Send at least one consent flag.",
           "properties": {
             "recording": {
-              "type": "boolean"
-            },
-            "data_storage": {
               "type": "boolean"
             },
             "marketing": {

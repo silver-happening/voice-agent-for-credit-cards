@@ -227,7 +227,6 @@ export const customer_profileChecked = {
   goals: ["cashback"],
   preferred_language: "hinglish",
   consent_marketing: false,
-  consent_data_storage: true,
   dnd_banking: false,
   source: "existing_customer",
   holds_hdfc_card: false,

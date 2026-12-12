@@ -52,7 +52,6 @@ export interface CustomerProfile {
   goals?: string[];
   preferred_language?: "en" | "hinglish";
   consent_marketing?: boolean;
-  consent_data_storage?: boolean;
   /**
    * True when the customer has blocked banking promotional contact. Outbound does not start.
    */

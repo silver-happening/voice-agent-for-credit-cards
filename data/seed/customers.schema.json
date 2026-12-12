@@ -138,7 +138,6 @@
         "preferred_language": {"type": "string", "enum": ["en", "hinglish"]},
         "phone_e164": {"type": "string", "pattern": "^\\+[1-9]\\d{6,14}$"},
         "email": {"anyOf": [{"type": "string", "format": "email"}, {"type": "null"}]},
-        "consent_data_storage": {"type": "boolean"},
         "consent_marketing": {"type": "boolean"},
         "dnd_banking": {"type": "boolean"}
       }

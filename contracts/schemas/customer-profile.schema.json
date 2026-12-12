@@ -129,9 +129,6 @@
     "consent_marketing": {
       "type": "boolean"
     },
-    "consent_data_storage": {
-      "type": "boolean"
-    },
     "dnd_banking": {
       "type": "boolean",
       "description": "True when the customer has blocked banking promotional contact. Outbound does not start."

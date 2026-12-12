@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,12 +37,11 @@ from cardagent.memory.models import (
     TurnRow,
 )
 from cardagent.memory.phone import indian_mobile_e164
-from cardagent.memory.pii import redact_payload, redact_pii
 from cardagent.transport.ids import is_uuid7, uuid7
 
 _PHONE = re.compile(r"^\+[1-9]\d{6,14}$")
 _FACT_SOURCES = frozenset({"stated", "inferred", "seed"})
-_SKIPPED_FACT_KEYS = frozenset({"customer_id", "visitor_id", "updated_at", "consent_data_storage"})
+_SKIPPED_FACT_KEYS = frozenset({"customer_id", "visitor_id", "updated_at"})
 _WRITABLE_PROFILE_FIELDS = frozenset(CustomerProfile.model_fields) - {
     "customer_id",
     "visitor_id",
@@ -63,7 +62,6 @@ class Customer:
     phone_e164: str | None
     email: str | None
     profile: CustomerProfile
-    consent_data_storage: bool
     created_at: datetime
     updated_at: datetime
 
@@ -102,7 +100,6 @@ def _empty_profile(customer_id: str, visitor_id: str | None, now: datetime) -> d
             "visitor_id": visitor_id,
             "source": ProfileSource.empty.value,
             "holds_hdfc_card": False,
-            "consent_data_storage": False,
             "updated_at": now,
         }
     )
@@ -118,7 +115,6 @@ def _to_customer(row: CustomerRow) -> Customer:
         phone_e164=row.phone_e164,
         email=row.email,
         profile=CustomerProfile.model_validate(row.profile),
-        consent_data_storage=row.consent_data_storage,
         created_at=_aware(row.created_at),
         updated_at=_aware(row.updated_at),
     )
@@ -280,7 +276,6 @@ class CustomerRepo:
                 phone_e164=None,
                 email=None,
                 profile=_empty_profile(customer_id, visitor_id, now),
-                consent_data_storage=False,
                 created_at=now,
                 updated_at=now,
             )
@@ -332,7 +327,6 @@ class CustomerRepo:
                 phone_e164=normalized,
                 email=None,
                 profile=profile,
-                consent_data_storage=False,
                 created_at=now,
                 updated_at=now,
             )
@@ -361,13 +355,11 @@ class CustomerRepo:
         source: str,
         call_id: str | None,
     ) -> Customer:
-        """Merge profile fields when storage consent is on.
+        """Merge profile fields onto the customer.
 
         A phone that belongs to an older customer moves this visitor onto that
         customer. The older id is kept and a ``customer.merged`` event is
-        written on ``call_id``. While consent is false, the supplied fields are
-        not stored, profile fields and ``customer_facts`` are cleared, and the
-        call transcript is redacted.
+        written on ``call_id``.
         """
         if source not in _FACT_SOURCES:
             raise ValueError(f"unknown fact source: {source}")
@@ -377,16 +369,6 @@ class CustomerRepo:
         if call_id is not None:
             _require_uuid7(call_id, "call_id")
         row = await self._require_row(customer_id)
-        if "consent_data_storage" in fields:
-            flag = fields["consent_data_storage"]
-            if not isinstance(flag, bool):
-                raise ValueError("consent_data_storage must be a boolean")
-            row.consent_data_storage = flag
-        if not row.consent_data_storage:
-            await self._decline(row, call_id)
-            await self._session.flush()
-            return _to_customer(row)
-
         phone = _phone_from_fields(fields)
         if phone is not None:
             row = await self._merge_phone(row, phone, call_id)
@@ -397,33 +379,14 @@ class CustomerRepo:
     async def add_facts(
         self, customer_id: str, facts: Sequence[CustomerFact]
     ) -> list[CustomerFact]:
-        """Insert facts. Returns an empty list when storage consent is false."""
+        """Insert facts for this customer."""
         row = await self._require_row(customer_id)
-        if not row.consent_data_storage:
-            return []
         stored: list[CustomerFact] = []
         for fact in facts:
             created = await self._insert_fact(row.id, fact)
             stored.append(created)
         await self._session.flush()
         return stored
-
-    async def _decline(self, row: CustomerRow, call_id: str | None) -> None:
-        now = datetime.now(UTC)
-        row.consent_data_storage = False
-        row.display_name = None
-        row.phone_e164 = None
-        row.email = None
-        row.profile = _empty_profile(row.id, row.visitor_id, now)
-        row.updated_at = now
-        await self._session.execute(
-            delete(CustomerFactRow).where(CustomerFactRow.customer_id == row.id)
-        )
-        if call_id is not None:
-            await CallRepo(self._session).anonymise(call_id)
-            await self._session.execute(
-                delete(CustomerFactRow).where(CustomerFactRow.call_id == call_id)
-            )
 
     async def _apply_fields(
         self,
@@ -434,13 +397,12 @@ class CustomerRepo:
     ) -> None:
         profile = dict(row.profile)
         for key, value in fields.items():
-            if key == "consent_data_storage" or value is None:
+            if value is None:
                 continue
             profile[key] = value
         now = datetime.now(UTC)
         profile["customer_id"] = row.id
         profile["visitor_id"] = row.visitor_id
-        profile["consent_data_storage"] = True
         profile["updated_at"] = now
         try:
             validated = CustomerProfile.model_validate(profile)
@@ -452,7 +414,6 @@ class CustomerRepo:
         row.display_name = validated.display_name
         row.phone_e164 = validated.phone_e164
         row.email = str(validated.email) if validated.email is not None else None
-        row.consent_data_storage = True
         row.updated_at = now
         for key, value in dumped.items():
             if key in _SKIPPED_FACT_KEYS or previous.get(key) == value:
@@ -600,14 +561,12 @@ class CallRepo:
         self._session = session
 
     async def create(self, call: Call) -> Call:
-        """Insert a call. Without storage consent the row is not linked to the customer."""
+        """Insert a call and keep it linked to the customer."""
         customer_id = call.customer_id
         if customer_id is not None:
             customer = await self._session.get(CustomerRow, customer_id)
             if customer is None:
                 raise LookupError(f"customer {customer_id} does not exist")
-            if not customer.consent_data_storage:
-                customer_id = None
         body = call.model_dump(mode="json")
         row = CallRow(
             call_id=call.call_id,
@@ -657,13 +616,10 @@ class CallRepo:
         return _to_call(row)
 
     async def add_turn(self, turn: Turn) -> Turn:
-        """Insert a turn. The transcript is redacted when storage consent is false."""
-        call = await self._require_call(turn.call_id)
-        allowed = await self._storage_allowed(call)
-        text = turn.text if allowed else redact_pii(turn.text)
+        """Insert a turn, including the text that was said."""
+        await self._require_call(turn.call_id)
+        text = turn.text
         spoken = turn.spoken_text
-        if spoken is not None and not allowed:
-            spoken = redact_pii(spoken)
         body = turn.model_dump(mode="json")
         metrics = body.get("metrics")
         retrieval = body.get("retrieval")
@@ -686,18 +642,16 @@ class CallRepo:
         return _to_turn(row)
 
     async def add_events(self, batch: Sequence[CallEvent | StoredEvent]) -> int:
-        """Insert a batch of events. Payloads are redacted when consent is false."""
+        """Insert a batch of events."""
         if not batch:
             return 0
-        allowed_by_call: dict[str, bool] = {}
+        seen_calls: set[str] = set()
         rows: list[CallEventRow] = []
         for event in batch:
             event_id, call_id, ts, event_type, payload = _event_parts(event)
-            if call_id not in allowed_by_call:
-                call = await self._require_call(call_id)
-                allowed_by_call[call_id] = await self._storage_allowed(call)
-            if not allowed_by_call[call_id]:
-                payload = redact_payload(payload)
+            if call_id not in seen_calls:
+                await self._require_call(call_id)
+                seen_calls.add(call_id)
             rows.append(
                 CallEventRow(
                     id=event_id,
@@ -737,40 +691,6 @@ class CallRepo:
             row.eval_status = EvalStatus.running.value
         await self._session.flush()
         return [_to_call(row) for row in rows]
-
-    async def anonymise(self, call_id: str) -> None:
-        """Drop the customer link and redact transcript text for one call."""
-        call = await self._session.get(CallRow, call_id)
-        if call is None:
-            return
-        call.customer_id = None
-        turns = await self._session.scalars(select(TurnRow).where(TurnRow.call_id == call_id))
-        for turn in turns:
-            turn.text = redact_pii(turn.text)
-            if turn.spoken_text is not None:
-                turn.spoken_text = redact_pii(turn.spoken_text)
-        events = await self._session.scalars(
-            select(CallEventRow).where(CallEventRow.call_id == call_id)
-        )
-        for event in events:
-            event.payload = redact_payload(event.payload)
-        summary = await self._session.get(CallSummaryRow, call_id)
-        if summary is not None:
-            summary.summary = redact_pii(summary.summary)
-            summary.facts_extracted = []
-            if summary.next_step is not None:
-                summary.next_step = redact_pii(summary.next_step)
-
-    async def _storage_allowed(self, call: CallRow) -> bool:
-        if call.customer_id is not None:
-            customer = await self._session.get(CustomerRow, call.customer_id)
-            return bool(customer and customer.consent_data_storage)
-        customer = await self._session.scalar(
-            select(CustomerRow).where(CustomerRow.visitor_id == call.visitor_id)
-        )
-        if customer is None:
-            return False
-        return customer.consent_data_storage
 
     async def _require_call(self, call_id: str) -> CallRow:
         _require_uuid7(call_id, "call_id")

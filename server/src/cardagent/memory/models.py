@@ -51,7 +51,6 @@ class CustomerRow(Base):
     phone_e164: Mapped[str | None] = mapped_column(Text, nullable=True)
     email: Mapped[str | None] = mapped_column(Text, nullable=True)
     profile: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
-    consent_data_storage: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now
     )
