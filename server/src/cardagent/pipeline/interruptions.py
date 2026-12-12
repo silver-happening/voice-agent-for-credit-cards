@@ -45,7 +45,16 @@ ECHO_GUARD_SECS = 0.3
 STT_CONFIDENCE_FLOOR = 0.8
 
 # Tools whose work must stay in the context when the caller interrupts.
-SIDE_EFFECT_TOOLS = frozenset({"capture_lead", "schedule_callback"})
+SIDE_EFFECT_TOOLS = frozenset(
+    {
+        "capture_lead",
+        "schedule_callback",
+        "update_customer_profile",
+        "set_consent",
+        "end_call",
+        "move_stage",
+    }
+)
 
 
 def cancel_on_interruption(tool_name: str) -> bool:

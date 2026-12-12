@@ -360,9 +360,9 @@ def _default_run_bot(
 
 
 def _default_deps() -> Any:
-    from cardagent.pipeline.deps import stub_deps
+    from cardagent.pipeline.live import live_deps
 
-    return stub_deps()
+    return live_deps()
 
 
 def build_router(service: SessionService) -> APIRouter:

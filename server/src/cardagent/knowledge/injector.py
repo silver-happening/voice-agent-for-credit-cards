@@ -67,6 +67,10 @@ class RetrievalInjector(FrameProcessor):
         self._context: LLMContext | None = None
         retriever.processor = self
 
+    def set_card(self, card_id: str | None) -> None:
+        """Prefer notes for the card she has chosen."""
+        self._card_id = card_id
+
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
         if isinstance(frame, InterimTranscriptionFrame):
