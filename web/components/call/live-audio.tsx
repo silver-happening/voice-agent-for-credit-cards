@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { subscribeBotAudio } from "@/lib/voice/bot-audio";
+import { Button } from "@/components/ui/button";
+import { bindBotAudioUnlock, subscribeBotAudio } from "@/lib/voice/bot-audio";
 
 export default function LiveAudio() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [needsTap, setNeedsTap] = useState(false);
 
   useEffect(() => {
     const element = audioRef.current;
     if (!element) return;
+    element.volume = 1;
 
     const play = () => {
       const pending = element.play();
@@ -17,14 +20,17 @@ export default function LiveAudio() {
         void pending.catch(() => undefined);
         return;
       }
-      void pending.catch((error: unknown) => {
-        if (isAbortError(error)) return;
-        console.warn("Failed to play bot audio", error);
-      });
+      void pending
+        .then(() => setNeedsTap(false))
+        .catch((error: unknown) => {
+          if (isAbortError(error)) return;
+          if (isNotAllowed(error)) {
+            setNeedsTap(true);
+            return;
+          }
+          console.warn("Failed to play bot audio", error);
+        });
     };
-    for (const eventName of ["pointerdown", "keydown"] as const) {
-      document.addEventListener(eventName, play, true);
-    }
 
     const unsubscribe = subscribeBotAudio((track) => {
       const existing = element.srcObject;
@@ -37,23 +43,53 @@ export default function LiveAudio() {
       }
       play();
     });
+    const unbind = bindBotAudioUnlock(play);
 
     return () => {
       unsubscribe();
-      for (const eventName of ["pointerdown", "keydown"] as const) {
-        document.removeEventListener(eventName, play, true);
-      }
+      unbind();
     };
   }, []);
 
-  return <audio ref={audioRef} autoPlay />;
+  return (
+    <>
+      <audio ref={audioRef} autoPlay />
+      {needsTap ? (
+        <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4">
+          <Button
+            type="button"
+            size="lg"
+            className="min-h-11"
+            onClick={() => {
+              const element = audioRef.current;
+              if (!element) return;
+              void element
+                .play()
+                .then(() => setNeedsTap(false))
+                .catch(() => setNeedsTap(true));
+            }}
+          >
+            Turn on sound
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 function isAbortError(error: unknown): boolean {
+  return namedError(error, "AbortError");
+}
+
+function isNotAllowed(error: unknown): boolean {
+  return namedError(error, "NotAllowedError");
+}
+
+function namedError(error: unknown, name: string): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
     "name" in error &&
-    error.name === "AbortError"
+    error.name === name
   );
 }

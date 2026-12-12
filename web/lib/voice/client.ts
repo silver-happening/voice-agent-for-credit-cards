@@ -16,7 +16,11 @@ import {
   shapeOfferBody,
   type OfferLimit,
 } from "./offer";
-import { clearBotAudioTrack, notePlaybackTrack } from "./bot-audio";
+import {
+  clearBotAudioTrack,
+  notePlaybackTrack,
+  watchPeerAudio,
+} from "./bot-audio";
 import { captionEventFromBotOutput } from "./captions";
 import { readServerMessage, recordingDeclined } from "./server-message";
 
@@ -107,10 +111,12 @@ export async function startVoiceCall(input: {
       await client.disconnect().catch(() => undefined);
       throw new CallStartError({ kind: capture.limit });
     }
+    const stopAudioWatch = watchPeerAudio(transport);
     return {
       client,
       callId: capture.callId,
       stop: async () => {
+        stopAudioWatch();
         await client.disconnect();
       },
     };

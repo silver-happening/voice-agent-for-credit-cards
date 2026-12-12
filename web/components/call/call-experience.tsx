@@ -4,6 +4,7 @@ import type { PipecatClient } from "@pipecat-ai/client-js";
 import { useEffect, useRef, useState } from "react";
 
 import type { CardFocusMessage } from "@/lib/contracts/ui-server-message";
+import { unlockBotAudio } from "@/lib/voice/bot-audio";
 import {
   isLivePhase,
   PHASE_LABEL,
@@ -254,6 +255,7 @@ export function CallExperience({
             startDescribedBy={block.blocked ? "start-block-reason" : undefined}
             muted={muted}
             onStart={() => {
+              unlockBotAudio();
               void start();
             }}
             onEnd={() => handlers.current.onSignal({ type: "ended" })}

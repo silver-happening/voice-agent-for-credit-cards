@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  audioTracksFromReceivers,
   clearBotAudioTrack,
   notePlaybackTrack,
   subscribeBotAudio,
@@ -53,6 +54,18 @@ describe("bot audio playback", () => {
       heard.push(next.id);
     });
     expect(heard).toEqual([]);
+  });
+
+  it("reads remote audio receivers that are still muted", () => {
+    const bot = track("bot-muted");
+    Object.assign(bot, { muted: true });
+    const video = track("cam", "video");
+    const tracks = audioTracksFromReceivers([
+      { track: bot },
+      { track: video },
+      { track: null },
+    ]);
+    expect(tracks.map((item) => item.id)).toEqual(["bot-muted"]);
   });
 
   it("does not replay a track that has already ended", () => {
