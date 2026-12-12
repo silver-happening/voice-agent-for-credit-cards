@@ -467,8 +467,33 @@
     {
       "type": "function",
       "function": {
+        "name": "list_cards",
+        "description": "Return cards from the catalog as data, in catalog order. Does not choose a card, rank a fit, or decide eligibility. The caller decides what to say. Amounts are rupees. A null amount is not published.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional filter. Omit both to return the catalog, up to 10 cards.",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Words to match against the card name, id, tier, reward category, or spend segment. Every word must match. Omit to return the catalog."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "How many matching cards to return. Omit for 10."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
         "name": "get_card_details",
-        "description": "Return exact catalog fields for a card. Use for a detail that is not already in the fact sheet.",
+        "description": "Return exact catalog fields for one card. Amounts are rupees. A null amount is not published. Does not decide eligibility.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
