@@ -8,7 +8,7 @@ COMPOSE := docker compose -f infra/docker-compose.dev.yml
 
 .PHONY: dev test lint typecheck contracts index migrate seed eval bakeoff up \
 	test-server test-web lint-server lint-web typecheck-server typecheck-web \
-	server-dev web-dev
+	server-dev web-dev graphify
 
 dev: up
 	@echo "API http://localhost:8000/healthz"
@@ -71,3 +71,18 @@ seed:
 
 bakeoff:
 	cd server && uv run python -m cardagent.bakeoff
+
+# Local code-only graph. Installs the graphify CLI when it is missing.
+graphify:
+	@set -eu; \
+	if ! command -v graphify >/dev/null 2>&1; then \
+		uv tool install graphifyy; \
+		uv tool update-shell >/dev/null 2>&1 || true; \
+	fi; \
+	if command -v graphify >/dev/null 2>&1; then \
+		bin=graphify; \
+	else \
+		bin="$$(uv tool dir --bin)/graphify"; \
+	fi; \
+	"$$bin" extract . --code-only; \
+	"$$bin" cluster-only . --no-label
