@@ -18,6 +18,9 @@ data/index/*
 !data/index/.gitkeep
 data/bakeoff/samples/
 
+# Graphify code graph, generated locally
+graphify-out/
+
 # Node (the web app also has its own ignore file)
 node_modules/
 
