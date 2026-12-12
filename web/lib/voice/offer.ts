@@ -10,6 +10,7 @@ const OFFER_KEYS = new Set([
   "type",
   "pc_id",
   "visitor_id",
+  "phone_e164",
   "persona_id",
   "client",
 ]);
@@ -17,7 +18,7 @@ const OFFER_KEYS = new Set([
 /**
  * The Small WebRTC transport nests caller fields under `requestData` and adds
  * `restart_pc`. The session API expects those caller fields on the offer body
- * itself: `{sdp, type, pc_id?, visitor_id, persona_id?, client}`.
+ * itself: `{sdp, type, pc_id?, visitor_id, phone_e164, persona_id?, client}`.
  */
 export function shapeOfferBody(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== "object") return {};
@@ -32,6 +33,8 @@ export function shapeOfferBody(raw: unknown): Record<string, unknown> {
   if (typeof body.pc_id === "string" && body.pc_id) shaped.pc_id = body.pc_id;
   if (typeof extra.visitor_id === "string")
     shaped.visitor_id = extra.visitor_id;
+  if (typeof extra.phone_e164 === "string")
+    shaped.phone_e164 = extra.phone_e164;
   if (typeof extra.persona_id === "string" && extra.persona_id) {
     shaped.persona_id = extra.persona_id;
   }
@@ -45,11 +48,13 @@ export function shapeOfferBody(raw: unknown): Record<string, unknown> {
 
 export function offerRequestData(input: {
   visitorId: string;
+  phoneE164: string;
   personaId?: string;
   client: OfferClient;
 }): Record<string, unknown> {
   const data: Record<string, unknown> = {
     visitor_id: input.visitorId,
+    phone_e164: input.phoneE164,
     client: { ua: input.client.ua, tz: input.client.tz },
   };
   if (input.personaId) data.persona_id = input.personaId;

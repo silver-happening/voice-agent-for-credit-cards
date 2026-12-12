@@ -18,6 +18,7 @@ describe("offer body", () => {
         restart_pc: false,
         requestData: {
           visitor_id: "visitor-1",
+          phone_e164: "+919876543210",
           persona_id: "online-shopper",
           client: { ua: "TestBrowser", tz: "Asia/Kolkata" },
           blurb: "do not send",
@@ -30,6 +31,7 @@ describe("offer body", () => {
       sdp: "v=0",
       type: "offer",
       visitor_id: "visitor-1",
+      phone_e164: "+919876543210",
       persona_id: "online-shopper",
       client: { ua: "TestBrowser", tz: "Asia/Kolkata" },
     });
@@ -43,6 +45,7 @@ describe("offer body", () => {
         pc_id: "pc-1",
         requestData: {
           visitor_id: "visitor-1",
+          phone_e164: "+919876543210",
           client: { ua: "ua", tz: "Asia/Kolkata" },
         },
       }),
@@ -51,6 +54,7 @@ describe("offer body", () => {
       type: "offer",
       pc_id: "pc-1",
       visitor_id: "visitor-1",
+      phone_e164: "+919876543210",
       client: { ua: "ua", tz: "Asia/Kolkata" },
     });
   });
@@ -59,10 +63,12 @@ describe("offer body", () => {
     expect(
       offerRequestData({
         visitorId: "visitor-1",
+        phoneE164: "+919876543210",
         client: { ua: "ua", tz: "Asia/Kolkata" },
       }),
     ).toEqual({
       visitor_id: "visitor-1",
+      phone_e164: "+919876543210",
       client: { ua: "ua", tz: "Asia/Kolkata" },
     });
   });

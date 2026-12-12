@@ -25,6 +25,7 @@ import {
 import { clientV2vMs } from "@/lib/voice/metrics";
 import { outboundBlock } from "@/lib/voice/outbound-gate";
 import { findPersona, type DemoPersona } from "@/lib/voice/personas";
+import { indianMobileE164 } from "@/lib/voice/phone";
 import { readOrCreateVisitorId } from "@/lib/voice/visitor";
 
 import { CallControls } from "./call-controls";
@@ -60,6 +61,7 @@ export function CallExperience({
   const [recordingOff, setRecordingOff] = useState(false);
   const [clock, setClock] = useState<Date | null>(fixedNow ?? null);
   const [client, setClient] = useState<PipecatClient | null>(null);
+  const [phone, setPhone] = useState("");
 
   const captionId = useRef(0);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
@@ -159,8 +161,11 @@ export function CallExperience({
     onRecordingDeclined: () => setRecordingOff(true),
   };
 
+  const phoneE164 = indianMobileE164(phone);
+
   async function start() {
     if (starting.current || block.blocked || isLivePhase(phase)) return;
+    if (!phoneE164) return;
     starting.current = true;
     setFailure(null);
     setRecordingOff(false);
@@ -179,6 +184,7 @@ export function CallExperience({
       const session = await startVoiceCall({
         handlers,
         visitorId: readOrCreateVisitorId(window.localStorage),
+        phoneE164,
         personaId: persona?.persona_id,
       });
       stopRef.current = session.stop;
@@ -252,11 +258,44 @@ export function CallExperience({
       </main>
       <div className="sticky bottom-0 border-t bg-background px-4 py-3">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
+          <label
+            className="flex flex-col gap-1.5 text-sm font-medium"
+            htmlFor="caller-phone"
+          >
+            Mobile number
+            <input
+              id="caller-phone"
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              required
+              placeholder="98765 43210"
+              value={phone}
+              disabled={live}
+              aria-invalid={phone.length > 0 && phoneE164 == null}
+              aria-describedby="caller-phone-hint"
+              onChange={(event) => setPhone(event.target.value)}
+              className="min-h-11 rounded-lg border bg-background px-3 text-base font-normal"
+            />
+          </label>
+          <p id="caller-phone-hint" className="text-sm text-muted-foreground">
+            {phone.length > 0 && phoneE164 == null
+              ? "Enter a 10-digit Indian mobile number."
+              : "Dhwani uses this number to recognise you next time."}
+          </p>
           <LevelMeter level={muted ? 0 : level} />
           <CallControls
             phase={phase}
-            startDisabled={block.blocked}
-            startDescribedBy={block.blocked ? "start-block-reason" : undefined}
+            startDisabled={block.blocked || phoneE164 == null}
+            startDescribedBy={
+              [
+                block.blocked ? "start-block-reason" : null,
+                phoneE164 == null ? "caller-phone-hint" : null,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             muted={muted}
             onStart={() => {
               unlockBotAudio();

@@ -36,6 +36,7 @@ from cardagent.memory.models import (
     LeadRow,
     TurnRow,
 )
+from cardagent.memory.phone import indian_mobile_e164
 from cardagent.memory.pii import redact_payload, redact_pii
 from cardagent.transport.ids import is_uuid7, uuid7
 
@@ -294,8 +295,58 @@ class CustomerRepo:
             await self._session.flush()
         return _to_customer(row)
 
+    async def get_or_create_by_phone(
+        self,
+        phone: str,
+        visitor_id: str,
+        persona_id: str | None = None,
+    ) -> Customer:
+        """Return the customer for this mobile number, creating one if needed.
+
+        The phone number is the identity. A second call with the same number
+        returns the same customer, even from another browser.
+        """
+        normalized = indian_mobile_e164(phone)
+        if normalized is None:
+            raise ValueError("phone must be an Indian mobile number")
+        _require_uuid7(visitor_id, "visitor_id")
+        existing = await self._row_by_phone(normalized)
+        if existing is not None:
+            if persona_id and existing.persona_id is None:
+                existing.persona_id = persona_id
+                await self._session.flush()
+            return _to_customer(existing)
+        now = datetime.now(UTC)
+        customer_id = uuid7()
+        taken = await self._row_by_visitor(visitor_id)
+        stored_visitor = None if taken is not None else visitor_id
+        profile = _empty_profile(customer_id, stored_visitor, now)
+        profile["phone_e164"] = normalized
+        stmt = (
+            pg_insert(CustomerRow)
+            .values(
+                id=customer_id,
+                visitor_id=stored_visitor,
+                persona_id=persona_id,
+                display_name=None,
+                phone_e164=normalized,
+                email=None,
+                profile=profile,
+                consent_data_storage=False,
+                created_at=now,
+                updated_at=now,
+            )
+            .on_conflict_do_nothing(constraint="uq_customers_phone_e164")
+        )
+        await self._session.execute(stmt)
+        row = await self._row_by_phone(normalized)
+        if row is None:
+            raise RuntimeError("phone was not stored")
+        return _to_customer(row)
+
     async def find_by_phone(self, phone: str) -> Customer | None:
-        cleaned = phone.strip()
+        normalized = indian_mobile_e164(phone)
+        cleaned = normalized or phone.strip()
         if not _PHONE.fullmatch(cleaned):
             return None
         row = await self._row_by_phone(cleaned)

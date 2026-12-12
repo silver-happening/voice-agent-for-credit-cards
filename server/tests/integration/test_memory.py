@@ -368,7 +368,11 @@ async def test_declined_storage_writes_no_facts(db: MemoryDatabase) -> None:
 
 async def test_previous_summary_is_in_the_prompt(db: MemoryDatabase) -> None:
     async with db.session() as session:
-        customer = await CustomerRepo(session).get_or_create_by_visitor(uuid7(), "persona-meera")
+        customer = await CustomerRepo(session).get_or_create_by_phone(
+            "9876543210",
+            uuid7(),
+            "persona-meera",
+        )
         visitor = customer.visitor_id or ""
         await _grant(session, customer.id, display_name="Meera")
         started = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
@@ -416,7 +420,7 @@ async def test_previous_summary_is_in_the_prompt(db: MemoryDatabase) -> None:
     event.listen(db.engine.sync_engine, "before_cursor_execute", _capture)
     try:
         async with db.session() as session:
-            loaded = await load_customer_context(session, visitor, "persona-meera")
+            loaded = await load_customer_context(session, "9876543210", "persona-meera")
     finally:
         event.remove(db.engine.sync_engine, "before_cursor_execute", _capture)
 
@@ -434,7 +438,7 @@ async def test_previous_summary_is_in_the_prompt(db: MemoryDatabase) -> None:
     )
 
     async with db.session() as session:
-        other = await load_customer_context(session, uuid7())
+        other = await load_customer_context(session, "9123456789")
     assert "Millennia" not in to_prompt(other)
 
 
@@ -487,3 +491,15 @@ def _evaluation(call_id: str) -> CallEval:
             "created_at": "2026-12-11T08:36:00Z",
         }
     )
+
+
+async def test_same_phone_is_one_customer(db: MemoryDatabase) -> None:
+    async with db.session() as session:
+        repo = CustomerRepo(session)
+        first = await repo.get_or_create_by_phone("98765 43210", uuid7())
+        second = await repo.get_or_create_by_phone("+91 9876543210", uuid7())
+        assert second.id == first.id
+        assert second.phone_e164 == "+919876543210"
+        found = await repo.find_by_phone("09876543210")
+        assert found is not None
+        assert found.id == first.id

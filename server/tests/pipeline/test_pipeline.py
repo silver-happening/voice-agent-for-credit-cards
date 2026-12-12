@@ -269,6 +269,7 @@ async def test_finalise_marks_eval_pending() -> None:
     params = CallStartParams(
         call_id=uuid7(),
         visitor_id=uuid7(),
+        phone_e164="+919876543210",
         persona_id=None,
         client_tz="Asia/Kolkata",
         remote_ip_hash="ab" * 32,

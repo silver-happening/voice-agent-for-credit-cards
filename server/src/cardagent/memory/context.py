@@ -1,7 +1,8 @@
-"""Load a visitor's memory and render it for the agent prompt.
+"""Load a caller's memory and render it for the agent prompt.
 
-``load_customer_context`` reads the customer, the latest fact per key, the
-three newest summaries, open leads, and open callbacks in one statement.
+``load_customer_context`` reads the customer for a mobile number, the latest
+fact per key, the three newest summaries, open leads, and open callbacks in
+one statement.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from cardagent.contracts.callback_schema import Callback
 from cardagent.contracts.customer_fact_schema import CustomerFact
 from cardagent.contracts.customer_profile_schema import CustomerProfile
 from cardagent.contracts.lead_schema import Lead
+from cardagent.memory.phone import indian_mobile_e164
 from cardagent.memory.repos import Customer
 
 _PROMPT_TOKEN_LIMIT = 250
@@ -141,7 +143,7 @@ _CONTEXT_SQL = text(
         WHERE cb.customer_id = c.id
           AND cb.status = 'scheduled'
     ) AS open_callbacks ON true
-    WHERE c.visitor_id = :visitor_id
+    WHERE c.phone_e164 = :phone
     """
 )
 
@@ -179,17 +181,20 @@ def empty_context() -> CustomerContext:
 
 async def load_customer_context(
     session: AsyncSession,
-    visitor_id: str,
+    phone: str,
     persona_id: str | None = None,
 ) -> CustomerContext:
-    """Load memory for a browser visitor.
+    """Load memory for this mobile number.
 
-    ``persona_id`` matches ``get_or_create_by_visitor`` so a caller can pass
-    the same pair. The visitor id is unique, so this read does not filter on
-    the persona and does not write it.
+    ``persona_id`` is accepted so a caller can pass the same arguments as
+    ``get_or_create_by_phone``. The phone number is unique, so this read does
+    not filter on the persona and does not write it.
     """
     _ = persona_id
-    result = await session.execute(_CONTEXT_SQL, {"visitor_id": visitor_id})
+    normalized = indian_mobile_e164(phone)
+    if normalized is None:
+        return empty_context()
+    result = await session.execute(_CONTEXT_SQL, {"phone": normalized})
     row = result.mappings().one_or_none()
     if row is None:
         return empty_context()
