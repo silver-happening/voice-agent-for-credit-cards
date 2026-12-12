@@ -123,5 +123,5 @@ def test_live_deps_skip_a_missing_index_and_leave_guards_off(tmp_path: Path) -> 
     assert isinstance(deps.retriever, StubRetriever)
     assert deps.guards.input_processor is None
     assert deps.guards.output_processor is None
-    assert deps.telemetry.observer is None
+    assert deps.telemetry.observer is not None
     assert "move_stage" in {schema.name for schema in deps.tools.schemas()}

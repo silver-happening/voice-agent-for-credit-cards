@@ -1,4 +1,4 @@
-"""What a live call uses: notes, search, card lookup, saves, and the stages.
+"""What a live call uses: notes, search, card lookup, saves, stages, and timing.
 
 Which card to pitch, eligibility wording, a sale versus a complaint, and when
 to stop stay with Dhwani. The sentence checker is still not on this path.
@@ -51,7 +51,8 @@ from cardagent.memory.context import CustomerContext, load_customer_context, to_
 from cardagent.memory.db import database_url, session_factory
 from cardagent.memory.models import CallRow
 from cardagent.memory.repos import CallRepo, CustomerRepo
-from cardagent.pipeline.deps import BotDeps, StubGuards, StubRetriever, StubTelemetry
+from cardagent.pipeline.deps import BotDeps, StubGuards, StubRetriever
+from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
 from cardagent.tools.saves import (
     capture_lead,
@@ -656,10 +657,11 @@ def live_deps(
     use_database: bool = True,
     factory: Factory | None = None,
 ) -> BotDeps:
-    """Real notes, search, tools, and stages. Guards and timing stay placeholders."""
+    """Real notes, search, tools, stages, and timing. The sentence checker stays off."""
     cards = catalog or load_catalog()
     live = LiveCall(cards, factory=factory, use_database=use_database)
-    search = _search(index_dir)
+    timing = TimingTelemetry()
+    search = _search(index_dir, emit=timing.emit)
     if search is not None:
         live.injector = search.injector
     return BotDeps(
@@ -669,7 +671,7 @@ def live_deps(
         flow_factory=LiveFlow(live),
         tools=LiveTools(live),
         memory=LiveMemory(live),
-        telemetry=StubTelemetry(),
+        telemetry=timing,
     )
 
 
@@ -700,7 +702,7 @@ def _contract_tools() -> dict[str, dict[str, Any]]:
     return found
 
 
-def _search(index_dir: Path | None) -> CallSearch | None:
+def _search(index_dir: Path | None, emit: Any = None) -> CallSearch | None:
     path = index_dir if index_dir is not None else default_index_dir()
     if not (path / "manifest.json").is_file():
         return None
@@ -709,7 +711,7 @@ def _search(index_dir: Path | None) -> CallSearch | None:
         return None
     from cardagent.knowledge.injector import RetrievalInjector
 
-    return CallSearch(RetrievalInjector(retriever))
+    return CallSearch(RetrievalInjector(retriever, emit=emit))
 
 
 def _cached_retriever(path: Path) -> Any:
