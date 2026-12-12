@@ -17,9 +17,39 @@ class NeedsDiscovery(RootModel[int]):
     )
 
 
+class RecommendationFit(RootModel[int]):
+    root: int = Field(
+        ..., description="1-5, or null when a judge has not scored this call.", ge=1, le=5
+    )
+
+
 class ObjectionHandling(RootModel[int]):
     root: int = Field(
         ..., description="1-5, or null when the caller raised no objection.", ge=1, le=5
+    )
+
+
+class ClarityBrevity(RootModel[int]):
+    root: int = Field(
+        ..., description="1-5, or null when a judge has not scored this call.", ge=1, le=5
+    )
+
+
+class ToneEmpathy(RootModel[int]):
+    root: int = Field(
+        ..., description="1-5, or null when a judge has not scored this call.", ge=1, le=5
+    )
+
+
+class GoalProgress(RootModel[int]):
+    root: int = Field(
+        ..., description="1-5, or null when a judge has not scored this call.", ge=1, le=5
+    )
+
+
+class LanguageMatch(RootModel[int]):
+    root: int = Field(
+        ..., description="1-5, or null when a judge has not scored this call.", ge=1, le=5
     )
 
 
@@ -34,14 +64,24 @@ class EvalScores(BaseModel):
     needs_discovery: NeedsDiscovery | None = Field(
         ..., description="1-5, or null when the record was pre-loaded and discovery was not scored."
     )
-    recommendation_fit: int = Field(..., ge=1, le=5)
+    recommendation_fit: RecommendationFit | None = Field(
+        ..., description="1-5, or null when a judge has not scored this call."
+    )
     objection_handling: ObjectionHandling | None = Field(
         ..., description="1-5, or null when the caller raised no objection."
     )
-    clarity_brevity: int = Field(..., ge=1, le=5)
-    tone_empathy: int = Field(..., ge=1, le=5)
-    goal_progress: int = Field(..., ge=1, le=5)
-    language_match: int = Field(..., ge=1, le=5)
+    clarity_brevity: ClarityBrevity | None = Field(
+        ..., description="1-5, or null when a judge has not scored this call."
+    )
+    tone_empathy: ToneEmpathy | None = Field(
+        ..., description="1-5, or null when a judge has not scored this call."
+    )
+    goal_progress: GoalProgress | None = Field(
+        ..., description="1-5, or null when a judge has not scored this call."
+    )
+    language_match: LanguageMatch | None = Field(
+        ..., description="1-5, or null when a judge has not scored this call."
+    )
 
 
 class Source(StrEnum):
@@ -144,7 +184,7 @@ class Outcome(StrEnum):
 
 class CallEval(BaseModel):
     """
-    Post-call scores. needs_discovery and objection_handling are null when they do not apply. Other scores are integers from 1 to 5.
+    Post-call scores. Judge scores are null until a judge scores the call. needs_discovery and objection_handling are null when they do not apply.
     """
 
     model_config = ConfigDict(

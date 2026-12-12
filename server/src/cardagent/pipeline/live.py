@@ -1,7 +1,8 @@
-"""What a live call uses: notes, search, card lookup, saves, stages, timing, and the sentence check.
+"""What a live call uses: notes, search, saves, stages, timing, the sentence check, and a score.
 
 Which card to pitch, eligibility wording, a sale versus a complaint, and when
 to stop stay with Dhwani. Each sentence is checked before it is spoken.
+A finished call records reply time, figure checks, and rule checks.
 If Postgres or the search index is missing, the call still starts.
 """
 
@@ -46,6 +47,7 @@ from cardagent.conversation.flow import (
 )
 from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
 from cardagent.conversation.state import QUESTIONS, CallState
+from cardagent.evals.store import store_score
 from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import Catalog, load_catalog, repo_root
 from cardagent.memory.context import CustomerContext, load_customer_context, to_prompt
@@ -134,6 +136,7 @@ class LiveCall:
         self.tts_provider = "sarvam"
         self._factory = factory
         self._use_database = use_database
+        self._score_warned = False
 
     def bind_settings(self, settings: Settings) -> None:
         self.llm_provider = settings.llm_provider
@@ -284,6 +287,24 @@ class LiveCall:
                 await session.commit()
         except Exception:
             _warn_notes()
+            return
+        await self._store_score()
+
+    async def _store_score(self) -> None:
+        """Write the score after the ending is stored. A failure leaves the call pending."""
+        if self._factory is None or self.params is None:
+            return
+        try:
+            await store_score(
+                self._factory,
+                call_id=self.params.call_id,
+                card_id=self.state.active_card_id,
+                outcome=self.outcome,
+            )
+        except Exception:
+            if not self._score_warned:
+                logger.warning("call score was not stored")
+                self._score_warned = True
 
     async def handle(self, params: FunctionCallParams) -> None:
         result = await self.dispatch(params.function_name, dict(params.arguments))
