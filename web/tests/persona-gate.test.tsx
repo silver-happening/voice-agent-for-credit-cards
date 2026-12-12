@@ -15,6 +15,9 @@ describe("screen pop gate", () => {
     fireEvent.change(screen.getByLabelText("Screen pop"), {
       target: { value: "privacy-no-time" },
     });
+    fireEvent.change(screen.getByLabelText("Mobile number"), {
+      target: { value: "9876543210" },
+    });
     expect(screen.getByRole("button", { name: "Start call" })).toBeDisabled();
     expect(screen.getByText(OUTBOUND_HOURS_REASON)).toBeInTheDocument();
     expect(screen.getByText(/For the tester/)).toBeInTheDocument();
@@ -31,12 +34,19 @@ describe("screen pop gate", () => {
     fireEvent.change(screen.getByLabelText("Screen pop"), {
       target: { value: "privacy-no-time" },
     });
+    fireEvent.change(screen.getByLabelText("Mobile number"), {
+      target: { value: "9876543210" },
+    });
     expect(screen.getByRole("button", { name: "Start call" })).toBeEnabled();
   });
 
   it("hides the dropdown when demo personas are off", () => {
     render(<CallExperience personasEnabled={false} />);
     expect(screen.queryByLabelText("Screen pop")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start call" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Mobile number"), {
+      target: { value: "9876543210" },
+    });
     expect(screen.getByRole("button", { name: "Start call" })).toBeEnabled();
   });
 });

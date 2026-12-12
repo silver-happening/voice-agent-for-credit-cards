@@ -2,7 +2,8 @@
 # `dev` starts Postgres, the API, and the web app.
 # `contracts` regenerates Python and TypeScript from contracts/schemas and
 # fails if those generated files drift.
-# index, migrate, seed, and eval are reserved for later phases.
+# index and eval are reserved for later phases.
+# migrate applies the Alembic revision in server/migrations.
 
 COMPOSE := docker compose -f infra/docker-compose.dev.yml
 
@@ -62,9 +63,12 @@ contracts:
 		exit 1; \
 	fi
 
-index migrate eval:
+index eval:
 	@echo "not implemented"
 	@exit 0
+
+migrate:
+	cd server && uv run alembic upgrade head
 
 seed:
 	cd server && uv run python -m cardagent.knowledge.seed

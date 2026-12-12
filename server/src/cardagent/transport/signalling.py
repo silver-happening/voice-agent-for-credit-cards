@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from cardagent.config import CallSettings, Settings
+from cardagent.memory.phone import indian_mobile_e164
 from cardagent.transport.admission import AdmissionController
 from cardagent.transport.ice import ice_servers, rtc_ice_servers
 from cardagent.transport.ids import hash_ip, is_uuid7, uuid7
@@ -48,6 +49,7 @@ class OfferBody(BaseModel):
     type: str
     pc_id: str | None = None
     visitor_id: str
+    phone_e164: str
     persona_id: str | None = None
     client: OfferClient
 
@@ -77,6 +79,7 @@ class CallStartParams:
 
     call_id: str
     visitor_id: str
+    phone_e164: str
     persona_id: str | None
     client_tz: str
     remote_ip_hash: str
@@ -165,6 +168,9 @@ class SessionService:
             return JSONResponse(status_code=400, content={"error": "invalid_request"})
         if not is_uuid7(body.visitor_id):
             return JSONResponse(status_code=400, content={"error": "invalid_request"})
+        phone = indian_mobile_e164(body.phone_e164)
+        if phone is None:
+            return JSONResponse(status_code=400, content={"error": "invalid_request"})
         problem = sdp_problem(body.sdp, body.type)
         if problem is not None:
             return JSONResponse(status_code=400, content={"error": "invalid_sdp"})
@@ -188,6 +194,7 @@ class SessionService:
             params = CallStartParams(
                 call_id=call_id,
                 visitor_id=body.visitor_id,
+                phone_e164=phone,
                 persona_id=body.persona_id,
                 client_tz=body.client.tz,
                 remote_ip_hash=ip_hash,
@@ -204,6 +211,7 @@ class SessionService:
             pc_id=body.pc_id,
             request_data={
                 "visitor_id": body.visitor_id,
+                "phone_e164": phone,
                 "persona_id": body.persona_id,
                 "client": {"ua": body.client.ua, "tz": body.client.tz},
             },

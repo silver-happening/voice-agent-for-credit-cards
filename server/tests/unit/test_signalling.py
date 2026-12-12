@@ -106,6 +106,7 @@ def _body(sdp: str, visitor: str, pc_id: str | None = None) -> dict[str, Any]:
         "sdp": sdp,
         "type": "offer",
         "visitor_id": visitor,
+        "phone_e164": "+919876543210",
         "client": {"ua": "pytest", "tz": "Asia/Kolkata"},
     }
     if pc_id:
@@ -132,10 +133,24 @@ async def test_offer_returns_answer_and_schedules_the_bot() -> None:
     assert body["pc_id"] in handler.connections
     assert body["call_id"]
     assert started[0].visitor_id == visitor
+    assert started[0].phone_e164 == "+919876543210"
     assert started[0].client_tz == "Asia/Kolkata"
     assert started[0].remote_ip_hash != "127.0.0.1"
     assert "127.0.0.1" not in response.text
     assert len(started[0].remote_ip_hash) == 64
+    await service.shutdown()
+
+
+async def test_missing_phone_does_not_start_a_bot() -> None:
+    service, _handler, started, _cancelled = _service()
+    sdp = await audio_offer_sdp()
+    body = _body(sdp, uuid7())
+    body["phone_e164"] = "12345"
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=body)
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"
+    assert started == []
     await service.shutdown()
 
 

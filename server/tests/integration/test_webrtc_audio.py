@@ -97,6 +97,7 @@ async def test_aiortc_client_hears_the_fake_pipeline() -> None:
                     "sdp": description.sdp,
                     "type": description.type,
                     "visitor_id": uuid7(),
+                    "phone_e164": "+919876543210",
                     "client": {"ua": "aiortc", "tz": "Asia/Kolkata"},
                 },
             )

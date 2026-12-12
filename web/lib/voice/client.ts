@@ -64,6 +64,7 @@ export async function requestMicrophone(): Promise<void> {
 export async function startVoiceCall(input: {
   handlers: { current: VoiceHandlers };
   visitorId: string;
+  phoneE164: string;
   personaId?: string;
 }): Promise<VoiceSession> {
   await requestMicrophone();
@@ -101,6 +102,7 @@ export async function startVoiceCall(input: {
           endpoint: `${apiBase()}/api/offer`,
           requestData: offerRequestData({
             visitorId: input.visitorId,
+            phoneE164: input.phoneE164,
             personaId: input.personaId,
             client: browserClientInfo(),
           }),

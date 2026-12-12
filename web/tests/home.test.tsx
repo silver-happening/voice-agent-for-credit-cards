@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import HomePage from "../app/(call)/page";
@@ -22,6 +22,10 @@ describe("pages", () => {
       "href",
       "/privacy",
     );
+    expect(screen.getByRole("button", { name: "Start call" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Mobile number"), {
+      target: { value: "9876543210" },
+    });
     expect(screen.getByRole("button", { name: "Start call" })).toBeEnabled();
   });
 
