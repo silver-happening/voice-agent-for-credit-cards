@@ -121,7 +121,11 @@ export function CallExperience({
         setMuted(false);
       }
       if (signal.type === "error") {
-        setFailure((current) => current ?? { kind: "unreachable" });
+        setFailure(
+          signal.detail
+            ? { kind: "service", detail: signal.detail }
+            : { kind: "unreachable" },
+        );
       }
       setPhase((current) => reduceCallPhase(current, signal));
     },

@@ -20,7 +20,7 @@ export type CallSignal =
   | { type: "bot-stopped-speaking" }
   | { type: "bot-interrupted" }
   | { type: "ended" }
-  | { type: "error" }
+  | { type: "error"; detail?: string }
   | { type: "reset" };
 
 export const PHASE_LABEL: Record<CallPhase, string> = {

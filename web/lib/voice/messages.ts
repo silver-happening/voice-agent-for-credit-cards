@@ -11,7 +11,8 @@ export type CallFailure =
   | { kind: "no_microphone" }
   | { kind: "rate_limited" }
   | { kind: "capacity" }
-  | { kind: "unreachable" };
+  | { kind: "unreachable" }
+  | { kind: "service"; detail: string };
 
 export class CallStartError extends Error {
   readonly failure: CallFailure;
@@ -35,7 +36,18 @@ export function failureMessage(failure: CallFailure): string {
       return "Dhwani is speaking with as many people as she can right now. Please try again shortly.";
     case "unreachable":
       return "Dhwani couldn't reach the call service. Check your connection and try again.";
+    case "service":
+      return failure.detail;
   }
+}
+
+export function readServiceError(event: unknown): {
+  message: string;
+  fatal: boolean;
+} {
+  const data = errorData(event);
+  const message = stringField(data, "error") || stringField(data, "message");
+  return { message, fatal: data?.fatal !== false };
 }
 
 export function isMicDenied(error: unknown): boolean {
@@ -88,6 +100,23 @@ export function callbackToast(scheduledFor: string): string {
     hourCycle: "h12",
   }).format(date);
   return `A callback is scheduled for ${when} IST.`;
+}
+
+function errorData(event: unknown): Record<string, unknown> | null {
+  if (!event || typeof event !== "object") return null;
+  const record = event as Record<string, unknown>;
+  const nested = record.data;
+  if (nested && typeof nested === "object")
+    return nested as Record<string, unknown>;
+  return record;
+}
+
+function stringField(
+  data: Record<string, unknown> | null,
+  key: string,
+): string {
+  const value = data?.[key];
+  return typeof value === "string" ? value : "";
 }
 
 function errorName(error: unknown): string {

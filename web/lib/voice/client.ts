@@ -6,6 +6,7 @@ import {
   failureFromUnknown,
   isMicDenied,
   isNoMicrophone,
+  readServiceError,
 } from "./messages";
 import {
   apiBase,
@@ -276,7 +277,14 @@ function bindCallbacks(handlers: { current: VoiceHandlers }) {
     ) => {
       notePlaybackTrack(track, participant);
     },
-    onError: () => handlers.current.onSignal({ type: "error" }),
+    onError: (event: unknown) => {
+      const parsed = readServiceError(event);
+      if (!parsed.fatal) return;
+      handlers.current.onSignal({
+        type: "error",
+        detail: parsed.message || undefined,
+      });
+    },
     onUserStartedSpeaking: () =>
       handlers.current.onSignal({ type: "user-started-speaking" }),
     onUserStoppedSpeaking: () =>
