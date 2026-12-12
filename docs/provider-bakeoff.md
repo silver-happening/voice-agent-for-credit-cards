@@ -19,11 +19,11 @@ Deepgram Nova-3 and Cartesia are optional benchmarks. This run does not score th
 
 ## How a score is produced
 
-`make bakeoff` speaks each scripted line with Bulbul, then transcribes it with Saaras. There are 40 Hinglish lines and 20 English lines, including fees and numbers. It also times the first audio byte for four voices, and times the first token plus a card tool call on 20 scripted turns.
+`make bakeoff` speaks each scripted line with Bulbul, then transcribes it with Saaras. There are 40 Hinglish lines and 20 English lines, including fees and numbers. It times the first audio byte for Simran, and times the first token plus a card tool call on 20 scripted turns.
 
-That speech score is a synthetic round trip. It is not word error on a human voice. The exit bar is still 15% Hinglish word error and 95% number accuracy on human speech. A synthetic pass does not close that bar. A synthetic miss is a reason to listen again before changing a default. The command writes no score when `SARVAM_API_KEY` is missing.
+That speech score is a synthetic round trip. It is not word error on a human voice. The exit bar is still 15% Hinglish word error and 95% number accuracy on human speech. A synthetic pass does not close that bar. A synthetic miss is a reason to listen again before changing speech-to-text. The command writes no score when `SARVAM_API_KEY` is missing.
 
-Four short voice samples are saved under `data/bakeoff/samples/` for a listening check. `simran_enhi_customer` stays the default until that listening picks a different voice.
+The voice is `simran_enhi_customer`. That choice is locked. The bake-off saves one sample at `data/bakeoff/samples/simran_enhi_customer.wav`.
 
 <!-- bakeoff:start -->
 
@@ -35,7 +35,7 @@ No Sarvam run is recorded yet. `make bakeoff` fills this table when
 | Hinglish word error, synthetic | 40 lines | not measured | 15% or lower |
 | English word error, synthetic | 20 lines | not measured | informational |
 | Number recall, synthetic | scripted digits | not measured | 95% or higher |
-| TTS websocket time to first audio | 4 voices | not measured | lower is better |
+| Simran first audio | 3 | not measured | lower is better |
 | Language-model time to first token | 20 turns | not measured | informational |
 | Language-model tool card, exact | 20 turns | not measured | informational |
 | Bulbul word timestamps in Pipecat | code | no | sentence timing stays |

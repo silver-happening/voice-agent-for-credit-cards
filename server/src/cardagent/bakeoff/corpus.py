@@ -20,12 +20,8 @@ CARD_IDS = (
     "hdfc-fd",
 )
 
-TTS_VOICES = (
-    "simran_enhi_customer",
-    "ishita_enhi_customer",
-    "shalini_enhi_customer",
-    "shubh_enhi_banking",
-)
+# Listening check on 12 Dec 2026: keep Simran. Do not add another voice here.
+TTS_VOICES = ("simran_enhi_customer",)
 
 TTS_SAMPLE = "HDFC MoneyBack Plus का joining fee ₹500 है, और annual fee भी ₹500 है।"
 TTFB_REPEATS = 3
