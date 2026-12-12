@@ -44,6 +44,10 @@ class TimingTelemetry:
             latency = payload.get("latency_ms")
             if isinstance(latency, int | float) and not isinstance(latency, bool):
                 self.observer.note_retrieval(float(latency))
+        elif name == "guard.checked":
+            latency = payload.get("latency_ms")
+            if isinstance(latency, int | float) and not isinstance(latency, bool):
+                self.observer.note_guard(float(latency))
         self.events.append({"name": name, **payload})
 
     async def start(self) -> None:

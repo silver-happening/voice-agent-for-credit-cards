@@ -36,6 +36,7 @@ class TimingObserver(BaseObserver):
         self._span: TurnSpan | None = None
         self._index = -1
         self._pending_retrieval: float | None = None
+        self._pending_guard: float | None = None
 
     async def on_push_frame(self, data: FramePushed) -> None:
         if not data.first_push:
@@ -51,6 +52,9 @@ class TimingObserver(BaseObserver):
             if self._pending_retrieval is not None:
                 self._span.retrieval_ms = self._pending_retrieval
                 self._pending_retrieval = None
+            if self._pending_guard is not None:
+                self._span.guard_ms = self._pending_guard
+                self._pending_guard = None
             return
         span = self._span
         if span is None:
@@ -75,6 +79,15 @@ class TimingObserver(BaseObserver):
             self._pending_retrieval = latency_ms
             return
         self._span.retrieval_ms = latency_ms
+
+    def note_guard(self, latency_ms: float) -> None:
+        """Time spent checking sentences for the reply in progress, or the next one."""
+        if latency_ms < 0:
+            return
+        if self._span is None:
+            self._pending_guard = (self._pending_guard or 0) + latency_ms
+            return
+        self._span.guard_ms = (self._span.guard_ms or 0) + latency_ms
 
     async def close(self) -> None:
         """Record the reply in progress when the call ends mid-turn."""

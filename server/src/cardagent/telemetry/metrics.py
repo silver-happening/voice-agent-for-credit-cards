@@ -19,6 +19,7 @@ class TurnSpan:
     retrieval_ms: float | None = None
     llm_ttft_ms: float | None = None
     tts_ttfb_ms: float | None = None
+    guard_ms: float | None = None
     bot_started_ns: int | None = None
     llm_input_tokens: int | None = None
     llm_output_tokens: int | None = None
@@ -34,14 +35,14 @@ def elapsed_ms(start_ns: int | None, end_ns: int | None) -> float | None:
 
 
 def to_metrics(span: TurnSpan) -> TurnMetrics:
-    """The durations for this reply. The sentence check has no time here."""
+    """The durations for this reply. ``guard_ms`` is set when a sentence was checked."""
     return TurnMetrics(
         eou_ms=elapsed_ms(span.user_stopped_ns, span.turn_decided_ns),
         stt_final_ms=elapsed_ms(span.user_stopped_ns, span.transcript_ns),
         retrieval_ms=span.retrieval_ms,
         llm_ttft_ms=span.llm_ttft_ms,
         tts_ttfb_ms=span.tts_ttfb_ms,
-        guard_ms=None,
+        guard_ms=span.guard_ms,
         voice_to_voice_ms=elapsed_ms(span.user_stopped_ns, span.bot_started_ns),
         llm_input_tokens=span.llm_input_tokens,
         llm_output_tokens=span.llm_output_tokens,

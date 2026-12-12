@@ -110,8 +110,8 @@ async def run_bot(
 ) -> None:
     """Speak the greeting, then run STT, the LLM, and TTS until the call ends.
 
-    Live dependencies load notes, search, card lookup, saves, stages, and timing.
-    Stubs leave those out. The sentence checker stays off. On the way out the
+    Live dependencies load notes, search, card lookup, saves, stages, timing,
+    and the sentence check. Stubs leave those out. On the way out the
     call is stored with ``eval_status=pending`` when a database is connected.
     """
     started = datetime.now(UTC)

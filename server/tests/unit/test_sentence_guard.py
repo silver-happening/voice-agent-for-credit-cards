@@ -1,0 +1,110 @@
+"""A wrong fee or a promise is replaced before it can be spoken."""
+
+from __future__ import annotations
+
+from pipecat.frames.frames import (
+    BotStoppedSpeakingFrame,
+    Frame,
+    LLMFullResponseEndFrame,
+    LLMTextFrame,
+    TTSSpeakFrame,
+    UserStoppedSpeakingFrame,
+)
+from pipecat.processors.frame_processor import FrameDirection
+
+from cardagent.guardrails.output import SentenceGuard
+from cardagent.guardrails.speak import spoken_sentence, take_sentences
+from cardagent.telemetry.observer import TimingObserver
+from cardagent.telemetry.sink import EventSink
+
+_MS = 1_000_000
+
+
+def test_a_decimal_stays_inside_the_sentence() -> None:
+    ready, rest = take_sentences("Interest is 3.75% a month. Next starts")
+    assert ready == ["Interest is 3.75% a month."]
+    assert rest == "Next starts"
+
+
+def test_a_wrong_fee_becomes_a_safe_line() -> None:
+    spoken, flags = spoken_sentence(
+        "The Millennia annual fee is ₹99999.",
+        card_id="hdfc-millennia",
+    )
+    assert flags
+    assert "99999" not in spoken
+    assert "confirm" in spoken.casefold()
+
+
+def test_a_published_fee_is_left_alone() -> None:
+    spoken, flags = spoken_sentence(
+        "The Millennia annual fee is ₹1000.",
+        card_id="hdfc-millennia",
+    )
+    assert flags == []
+    assert spoken == "The Millennia annual fee is ₹1000."
+
+
+def test_a_guarantee_uses_the_published_wording() -> None:
+    spoken, flags = spoken_sentence(
+        "This card has guaranteed approval.",
+        card_id="hdfc-millennia",
+    )
+    assert flags
+    assert "guaranteed" not in spoken.casefold()
+    assert "eligible" in spoken.casefold()
+
+
+class _Capture(SentenceGuard):
+    def __init__(self, card_id: str) -> None:
+        super().__init__(card_id=lambda: card_id)
+        self.spoken: list[str] = []
+
+    async def push_frame(
+        self,
+        frame: Frame,
+        direction: FrameDirection = FrameDirection.DOWNSTREAM,
+    ) -> None:
+        if isinstance(frame, LLMTextFrame):
+            self.spoken.append(frame.text)
+
+
+async def test_the_voice_hears_the_safe_line_not_the_wrong_fee() -> None:
+    guard = _Capture("hdfc-millennia")
+    await guard.process_frame(
+        LLMTextFrame(text="The Millennia annual fee is "),
+        FrameDirection.DOWNSTREAM,
+    )
+    assert guard.spoken == []
+    await guard.process_frame(LLMTextFrame(text="₹99999. "), FrameDirection.DOWNSTREAM)
+    assert len(guard.spoken) == 1
+    assert "99999" not in guard.spoken[0]
+    assert "confirm" in guard.spoken[0].casefold()
+
+
+async def test_the_greeting_is_not_rewritten() -> None:
+    guard = _Capture("hdfc-millennia")
+    greeting = TTSSpeakFrame(text="This call can be recorded.")
+    await guard.process_frame(greeting, FrameDirection.DOWNSTREAM)
+    assert guard.spoken == []
+
+
+async def test_a_line_without_a_stop_is_checked_when_the_reply_ends() -> None:
+    guard = _Capture("hdfc-millennia")
+    await guard.process_frame(
+        LLMTextFrame(text="Your approval is guaranteed approval"),
+        FrameDirection.DOWNSTREAM,
+    )
+    assert guard.spoken == []
+    await guard.process_frame(LLMFullResponseEndFrame(), FrameDirection.DOWNSTREAM)
+    assert guard.spoken
+    assert "guaranteed" not in guard.spoken[0].casefold()
+
+
+async def test_check_time_is_stored_on_the_reply() -> None:
+    observer = TimingObserver(EventSink())
+    await observer.note(UserStoppedSpeakingFrame(), 0)
+    observer.note_guard(1.5)
+    observer.note_guard(0.5)
+    await observer.note(BotStoppedSpeakingFrame(), 10 * _MS)
+    assert observer.completed[0].guard_ms == 2

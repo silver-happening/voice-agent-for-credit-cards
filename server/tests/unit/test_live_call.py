@@ -6,6 +6,7 @@ from pathlib import Path
 
 from cardagent.contracts.call_schema import StageReached
 from cardagent.conversation.state import DISCLOSURES
+from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import load_catalog
 from cardagent.pipeline.bot import greeting_text, opening_context
 from cardagent.pipeline.deps import StubRetriever
@@ -118,10 +119,10 @@ async def test_a_profile_answer_is_not_asked_again_when_storage_is_down() -> Non
     assert secret["error"]["code"] == "pii_refused"
 
 
-def test_live_deps_skip_a_missing_index_and_leave_guards_off(tmp_path: Path) -> None:
+def test_live_deps_skip_a_missing_index_and_check_sentences(tmp_path: Path) -> None:
     deps = live_deps(CATALOG, index_dir=tmp_path, use_database=False)
     assert isinstance(deps.retriever, StubRetriever)
     assert deps.guards.input_processor is None
-    assert deps.guards.output_processor is None
+    assert isinstance(deps.guards.output_processor, SentenceGuard)
     assert deps.telemetry.observer is not None
     assert "move_stage" in {schema.name for schema in deps.tools.schemas()}
