@@ -16,6 +16,7 @@ htmlcov/
 # Retrieval index built by a later phase
 data/index/*
 !data/index/.gitkeep
+data/bakeoff/samples/
 
 # Node (the web app also has its own ignore file)
 node_modules/
