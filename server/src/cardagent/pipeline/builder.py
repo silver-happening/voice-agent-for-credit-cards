@@ -33,6 +33,7 @@ from pipecat.turns.user_turn_strategies import UserTurnStrategies
 
 from cardagent.config import Settings
 from cardagent.knowledge.catalog import Catalog
+from cardagent.knowledge.compliance import rules_and_exits_prompt
 from cardagent.pipeline.deps import BotDeps
 from cardagent.pipeline.interruptions import (
     BargeInUserTurnStartStrategy,
@@ -57,7 +58,7 @@ def system_prompt(catalog: Catalog) -> str:
         "credit card. Answer a service request without a sales pitch. Known profile "
         "fields are already on the screen, so do not ask for them again.\n\n"
     )
-    return intro + catalog.compact_prompt()
+    return intro + rules_and_exits_prompt() + catalog.compact_prompt()
 
 
 def greeting_text() -> str:

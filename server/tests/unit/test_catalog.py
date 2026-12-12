@@ -13,6 +13,7 @@ from cardagent.knowledge.catalog import (
     load_catalog,
     repo_root,
 )
+from cardagent.knowledge.compliance import rules_and_exits_prompt
 from cardagent.knowledge.kb import load_kb_sections
 from cardagent.knowledge.seed import load_objections
 
@@ -144,6 +145,38 @@ def test_eval_sets_and_compliance_phrases() -> None:
     compliance = yaml.safe_load(compliance_path.read_text(encoding="utf-8"))
     phrases = {row["phrase"] for row in compliance["prohibited_phrases"]}
     assert {"approval pakka hai", "guaranteed milega", "koi credit check nahi"} <= phrases
+    assert {"aapka limit", "aaj last day", "teen din mein solve"} <= phrases
+    rule_ids = {row["id"] for row in compliance["rules"]}
+    exit_ids = {row["id"] for row in compliance["safe_exits"]}
+    assert {
+        "no_credit_limit",
+        "no_personal_discount",
+        "no_deadline",
+        "no_ranking",
+        "no_competitor_attack",
+        "no_complaint_timeline",
+        "no_pitch_on_complaint",
+        "honour_stop",
+        "say_it_is_ai",
+    } <= rule_ids
+    assert {
+        "steer_back",
+        "use_catalog_figure",
+        "hold_for_specialist",
+        "refuse_secret",
+        "soften_promise",
+        "stop_the_pitch",
+        "hand_off",
+        "end_cleanly",
+    } <= exit_ids
+    for row in compliance["rules"]:
+        assert "exit" not in row
+        assert "safe_exit" not in row
+    prompt = rules_and_exits_prompt()
+    assert prompt.startswith("Rules:\n")
+    assert "Safe exits. These are not tied to a single rule." in prompt
+    assert "Do not promise a credit limit" in prompt
+    assert "Thank them and end the call." in prompt
     assert set(compliance["pii_never_collect"]) >= {
         "pan",
         "aadhaar",
