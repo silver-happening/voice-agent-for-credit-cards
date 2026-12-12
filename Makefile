@@ -6,7 +6,7 @@
 
 COMPOSE := docker compose -f infra/docker-compose.dev.yml
 
-.PHONY: dev test lint typecheck contracts index migrate seed eval up \
+.PHONY: dev test lint typecheck contracts index migrate seed eval bakeoff up \
 	test-server test-web lint-server lint-web typecheck-server typecheck-web \
 	server-dev web-dev
 
@@ -68,3 +68,6 @@ index migrate eval:
 
 seed:
 	cd server && uv run python -m cardagent.knowledge.seed
+
+bakeoff:
+	cd server && uv run python -m cardagent.bakeoff
