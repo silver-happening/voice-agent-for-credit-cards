@@ -1,7 +1,7 @@
-"""What a live call uses: notes, search, card lookup, saves, stages, and timing.
+"""What a live call uses: notes, search, card lookup, saves, stages, timing, and the sentence check.
 
 Which card to pitch, eligibility wording, a sale versus a complaint, and when
-to stop stay with Dhwani. The sentence checker is still not on this path.
+to stop stay with Dhwani. Each sentence is checked before it is spoken.
 If Postgres or the search index is missing, the call still starts.
 """
 
@@ -46,12 +46,13 @@ from cardagent.conversation.flow import (
 )
 from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
 from cardagent.conversation.state import QUESTIONS, CallState
+from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import Catalog, load_catalog, repo_root
 from cardagent.memory.context import CustomerContext, load_customer_context, to_prompt
 from cardagent.memory.db import database_url, session_factory
 from cardagent.memory.models import CallRow
 from cardagent.memory.repos import CallRepo, CustomerRepo
-from cardagent.pipeline.deps import BotDeps, StubGuards, StubRetriever
+from cardagent.pipeline.deps import BotDeps, StubRetriever
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
 from cardagent.tools.saves import (
@@ -642,6 +643,14 @@ class LiveFlow:
         return None
 
 
+class _LiveGuards:
+    """The sentence check sits in front of the voice. Nothing checks the caller."""
+
+    def __init__(self, output: SentenceGuard) -> None:
+        self.input_processor = None
+        self.output_processor = output
+
+
 class CallSearch:
     """This call's search injector. The index itself is shared."""
 
@@ -657,17 +666,18 @@ def live_deps(
     use_database: bool = True,
     factory: Factory | None = None,
 ) -> BotDeps:
-    """Real notes, search, tools, stages, and timing. The sentence checker stays off."""
+    """Real notes, search, tools, stages, timing, and the sentence check."""
     cards = catalog or load_catalog()
     live = LiveCall(cards, factory=factory, use_database=use_database)
     timing = TimingTelemetry()
     search = _search(index_dir, emit=timing.emit)
     if search is not None:
         live.injector = search.injector
+    guard = SentenceGuard(card_id=lambda: live.state.active_card_id, emit=timing.emit)
     return BotDeps(
         catalog=cards,
         retriever=search if search is not None else StubRetriever(),
-        guards=StubGuards(),
+        guards=_LiveGuards(guard),
         flow_factory=LiveFlow(live),
         tools=LiveTools(live),
         memory=LiveMemory(live),
