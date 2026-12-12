@@ -308,6 +308,7 @@ class Name(StrEnum):
     update_customer_profile = "update_customer_profile"
     recommend_cards = "recommend_cards"
     check_eligibility = "check_eligibility"
+    list_cards = "list_cards"
     get_card_details = "get_card_details"
     search_knowledge = "search_knowledge"
     capture_lead = "capture_lead"

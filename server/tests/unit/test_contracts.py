@@ -47,6 +47,7 @@ TOOL_NAMES = [
     "update_customer_profile",
     "recommend_cards",
     "check_eligibility",
+    "list_cards",
     "get_card_details",
     "search_knowledge",
     "capture_lead",
@@ -238,6 +239,7 @@ def test_tool_argument_examples() -> None:
         "update_customer_profile": {"fields": {"preferred_language": "en"}},
         "recommend_cards": {},
         "check_eligibility": {"card_id": "example-cashback"},
+        "list_cards": {"query": "millennia", "limit": 5},
         "get_card_details": {"card_id": "example-cashback", "fields": ["annual_fee"]},
         "search_knowledge": {"query": "annual fee", "card_id": "example-cashback"},
         "capture_lead": {
