@@ -1,17 +1,17 @@
 # Graph Report - voice-agent-for-credit-cards  (2026-12-13)
 
 ## Corpus Check
-- 335 files · ~107,193 words
+- 336 files · ~107,470 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 22 file(s) not represented in the graph (top: (none) 15, .example 1, .jsonl 1)
+- Unclassified: 26 file(s) not represented in the graph (top: (none) 17, .example 1, .jsonl 1)
 
 ## Summary
-- 4226 nodes · 7964 edges · 304 communities (257 shown, 47 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 667 edges (avg confidence: 0.92)
+- 4259 nodes · 8019 edges · 312 communities (264 shown, 48 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 679 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b6c0f8ce`
+- Built from commit: `1d2c9b14`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,22 +36,22 @@
 - customer-fact.schema.json
 - test_pipeline.py
 - bindCallbacks
-- StageReached
+- flow.py
 - test_signalling.py
 - card_product_schema.py
 - interruptions.py
 - with
-- dependencies
+- package.json
 - test_webrtc_audio.py
 - run.py
 - customer_profile_schema.py
 - properties
-- TimingObserver
+- test_turn_timing.py
 - call_eval_schema.py
 - bot-audio.ts
 - guardrail-flag.schema.json
-- package.json
-- catalog.py
+- devDependencies
+- extract_spoken_numbers
 - AdmissionController
 - components.json
 - examples.check.ts
@@ -59,21 +59,21 @@
 - fees
 - Catalog
 - test_providers.py
-- test_audio_sim.py
+- dataclasses
 - gen_ts_contracts.mjs
 - compilerOptions
-- CallSettings
+- uuid7
 - bakeoff/score.py
 - properties
 - postgres
-- ice.py
+- CallSettings
 - properties
 - SessionService
 - typing
 - index.ts
 - test_bakeoff.py
 - type
-- StubTelemetry
+- services
 - interruptions
 - annual_fee_waiver
 - properties
@@ -92,12 +92,12 @@
 - items
 - eslint.config.mjs
 - corpus.py
-- signalling.py
-- personas.ts
+- CallStartParams
+- messages.ts
 - properties
-- vitest
+- speak.py
 - collections_abc
-- uuid7
+- saves.py
 - call-eval.ts
 - card-product.ts
 - LiveCall
@@ -131,11 +131,11 @@
 - started_at
 - ui-server-message.schema.json
 - @testing-library/react
-- timing.py
+- TimingObserver
 - db_harness.py
-- repo_root
+- catalog.py
 - analytics.py
-- pytest
+- test_retriever.py
 - seed.py
 - text_sim.py
 - call_id
@@ -173,14 +173,14 @@
 - llm_provider
 - recording_consent
 - tts_provider
-- speak.py
+- test_sentence_guard.py
 - test_fallback.py
 - Types
 - load_catalog
-- test_memory.py
+- CallRepo
 - dnd_banking
 - employment_type
-- call-state.ts
+- live_deps
 - scenarios.py
 - city
 - full_name
@@ -189,7 +189,7 @@
 - gen_contracts.sh
 - properties
 - evals/score.py
-- summarizer.py
+- CustomerRepo
 - CallLifecycle
 - dropped-goodbye.yaml
 - postcss.config.mjs
@@ -243,7 +243,7 @@
 - swiggy-joining-fee.yaml
 - swiggy-withdrawal.yaml
 - live.py
-- re
+- pii.py
 - BaseModel
 - compliance
 - fees-and-charges.md
@@ -304,20 +304,28 @@
 - RetrievalDonePayload
 - RetrievalDoneEvent
 - BargeInUserTurnStartStrategy
-- store.py
-- Retriever
-- RetrievalInjector
+- signalling.py
+- parse_callback_time
+- pytest
 - ui-server-message.ts
 - test_indexer.py
 - .__init__
 - unit/test_live_call.py
-- injector.py
-- RetrievalResult
-- WavTrack
+- SentenceGuard
+- personas.ts
+- asyncio
+- StageReached
+- load_scenarios
+- EventSink
+- tts.py
+- TimingTelemetry
+- layout.tsx
+- ManualClock
+- test_text_sim.py
 
 ## God Nodes (most connected - your core abstractions)
-1. `Settings` - 71 edges
-2. `uuid7()` - 55 edges
+1. `Settings` - 72 edges
+2. `uuid7()` - 56 edges
 3. `LiveCall` - 52 edges
 4. `CustomerRepo` - 46 edges
 5. `CallRepo` - 41 edges
@@ -330,32 +338,32 @@
 ## Surprising Connections (you probably didn't know these)
 - `End reasons` --references--> `end_call()`  [INFERRED]
   contracts/events.md → server/src/cardagent/tools/saves.py
-- `test_a_call_starts_at_the_greeting()` --uses--> `StageReached`  [INFERRED]
-  server/tests/unit/test_call_shape.py → server/src/cardagent/contracts/call_schema.py
-- `test_decision_tools_are_not_offered()` --uses--> `StageReached`  [INFERRED]
-  server/tests/unit/test_call_shape.py → server/src/cardagent/contracts/call_schema.py
 - `test_processor_starts_unset()` --uses--> `Retriever`  [INFERRED]
   server/tests/unit/test_retriever.py → server/src/cardagent/knowledge/retriever.py
-- `read_finished_calls()` --uses--> `CallEvalRow`  [INFERRED]
+- `read_finished_calls()` --uses--> `CustomerRow`  [INFERRED]
+  server/src/cardagent/api/analytics.py → server/src/cardagent/memory/models.py
+- `read_call()` --uses--> `CustomerRow`  [INFERRED]
+  server/src/cardagent/api/analytics.py → server/src/cardagent/memory/models.py
+- `read_call()` --uses--> `TurnRow`  [INFERRED]
   server/src/cardagent/api/analytics.py → server/src/cardagent/memory/models.py
 
 ## Import Cycles
 - 2-file cycle: `server/src/cardagent/contracts/__init__.py -> server/src/cardagent/contracts/call_event_schema.py -> server/src/cardagent/contracts/__init__.py`
 - 2-file cycle: `server/src/cardagent/contracts/__init__.py -> server/src/cardagent/contracts/card_product_schema.py -> server/src/cardagent/contracts/__init__.py`
 
-## Communities (304 total, 47 thin omitted)
+## Communities (312 total, 48 thin omitted)
 
 ### Community 0 - "json"
 Cohesion: 0.12
 Nodes (21): main(), _event(), _example(), _model(), _normalize(), _registry(), _schema(), test_customer_profile_rejects_fixture_keys() (+13 more)
 
 ### Community 1 - "Settings"
-Cohesion: 0.12
-Nodes (11): _blank(), _clean(), ProviderConfigError, Settings, _build_cartesia(), _build_elevenlabs(), _build_sarvam(), build_tts() (+3 more)
+Cohesion: 0.15
+Nodes (6): _blank(), _clean(), ProviderConfigError, Settings, build_llm(), test_env_vars_select_the_provider()
 
 ### Community 2 - "llm.py"
-Cohesion: 0.10
-Nodes (11): _aclose(), build_llm(), _build_llm_service(), FallbackLLM, FirstTokenTimeout, is_quota_exhausted(), is_retryable(), note_provider_failure() (+3 more)
+Cohesion: 0.11
+Nodes (10): _aclose(), _build_llm_service(), FallbackLLM, FirstTokenTimeout, is_quota_exhausted(), is_retryable(), note_provider_failure(), RetryableProviderError (+2 more)
 
 ### Community 3 - "call_event_schema.py"
 Cohesion: 0.29
@@ -374,36 +382,36 @@ Cohesion: 0.13
 Nodes (15): minimum, type, minimum, type, additionalProperties, description, properties, required (+7 more)
 
 ### Community 7 - "bot.py"
-Cohesion: 0.09
-Nodes (19): DetectedLanguage, EndReason, EvalStatus, RecommendedCardId, RecordingConsent, _action_from_reason(), _end_reason(), _finalise() (+11 more)
+Cohesion: 0.11
+Nodes (12): _action_from_reason(), _end_reason(), _finalise(), _goodbye(), opening_context(), _pipeline_llm(), run_bot(), speak() (+4 more)
 
 ### Community 8 - "properties"
 Cohesion: 0.08
 Nodes (24): additionalProperties, description, properties, required, title, type, maximum, minimum (+16 more)
 
 ### Community 9 - "call-experience.tsx"
-Cohesion: 0.12
-Nodes (20): lucide-react, react, CallExperience(), screenPopBlock(), CallToasts(), Captions(), CardPanel(), LevelMeter() (+12 more)
+Cohesion: 0.08
+Nodes (34): lucide-react, react, vitest, CallControls(), CallExperience(), start(), screenPopBlock(), CallToasts() (+26 more)
 
 ### Community 10 - "retrieval-result.schema.json"
 Cohesion: 0.06
 Nodes (35): additionalProperties, $ref, items, type, description, minimum, type, description (+27 more)
 
 ### Community 11 - "labels.ts"
-Cohesion: 0.11
-Nodes (34): next, DashboardPage(), metadata, geistMono, geistSans, metadata, AnalyticsBoard(), AnalyticsLoader() (+26 more)
+Cohesion: 0.14
+Nodes (31): next, DashboardPage(), metadata, AnalyticsBoard(), AnalyticsLoader(), BoardState, CallDetail(), CallList() (+23 more)
 
 ### Community 12 - "properties"
 Cohesion: 0.06
 Nodes (34): additionalProperties, items, type, uniqueItems, description, minLength, type, description (+26 more)
 
 ### Community 13 - "client.ts"
-Cohesion: 0.08
-Nodes (44): @pipecat-ai/client-js, start(), fetchIceServers(), IcePeer, isOfferUrl(), mediaPathFailure(), MIC_CONSTRAINTS, noteOfferResponse() (+36 more)
+Cohesion: 0.09
+Nodes (37): @pipecat-ai/client-js, fetchIceServers(), IcePeer, isOfferUrl(), mediaPathFailure(), MIC_CONSTRAINTS, noteOfferResponse(), OfferCapture (+29 more)
 
 ### Community 14 - "builder.py"
-Cohesion: 0.08
-Nodes (13): _as_processor(), build_pipeline(), build_turn_analyzer(), build_vad(), load_smart_turn_class(), pipeline_params(), PipelineBundle, _stop_strategies() (+5 more)
+Cohesion: 0.10
+Nodes (11): _as_processor(), build_pipeline(), build_turn_analyzer(), build_vad(), load_smart_turn_class(), pipeline_params(), PipelineBundle, _stop_strategies() (+3 more)
 
 ### Community 15 - "chunker.py"
 Cohesion: 0.14
@@ -419,43 +427,43 @@ Nodes (29): additionalProperties, description, pattern, type, maximum, minimum, 
 
 ### Community 18 - "test_pipeline.py"
 Cohesion: 0.10
-Nodes (12): greeting_text(), ManualClock, FakeInput, FakeLLM, FakeOutput, FakeSTT, FakeTTS, _settings() (+4 more)
+Nodes (12): greeting_text(), stub_deps(), FakeInput, FakeLLM, FakeOutput, FakeSTT, FakeTTS, _settings() (+4 more)
 
 ### Community 19 - "bindCallbacks"
-Cohesion: 0.11
-Nodes (4): bindCallbacks(), VoiceHandlers, playScriptedCall(), recordingDeclined()
+Cohesion: 0.14
+Nodes (3): clearBotAudioTrack(), bindCallbacks(), playScriptedCall()
 
-### Community 20 - "StageReached"
+### Community 20 - "flow.py"
 Cohesion: 0.12
-Nodes (14): StageReached, allowed_targets(), _block(), choose_card(), initial_state(), note_disclosure(), record_answer(), ShapeError (+6 more)
+Nodes (13): allowed_targets(), _block(), choose_card(), initial_state(), note_disclosure(), record_answer(), ShapeError, transition() (+5 more)
 
 ### Community 21 - "test_signalling.py"
 Cohesion: 0.20
-Nodes (20): audio_offer_sdp(), _body(), _client(), FakeHandler, _service(), run_bot(), _settings(), test_bad_sdp_is_400_and_does_not_start_a_bot() (+12 more)
+Nodes (21): audio_offer_sdp(), _body(), _client(), FakeHandler, _service(), run_bot(), _settings(), test_bad_sdp_is_400_and_does_not_start_a_bot() (+13 more)
 
 ### Community 22 - "card_product_schema.py"
 Cohesion: 0.11
 Nodes (17): AnnualFeeWaiver, CashAdvancePct, Eligibility, EmploymentType, FeeSchedule, ForexMarkupPct, Highlight, HighlightsHiItem (+9 more)
 
 ### Community 23 - "interruptions.py"
-Cohesion: 0.09
-Nodes (9): cancel_on_interruption(), _join_words(), rewrite_assistant_message(), SentenceAudio, _split_prefix(), SpokenTextTracker, truncate_spoken(), test_side_effect_tools_are_kept() (+1 more)
+Cohesion: 0.07
+Nodes (15): cancel_on_interruption(), _join_words(), rewrite_assistant_message(), SentenceAudio, should_interrupt(), _split_prefix(), SpokenTextTracker, truncate_spoken() (+7 more)
 
 ### Community 24 - "with"
 Cohesion: 0.06
 Nodes (37): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, TEST_DATABASE_URL, jobs, server, web, name (+29 more)
 
-### Community 25 - "dependencies"
-Cohesion: 0.09
-Nodes (21): @base-ui/react, class-variance-authority, cn, @pipecat-ai/client-react, @pipecat-ai/small-webrtc-transport, react-dom, shadcn, tw-animate-css (+13 more)
+### Community 25 - "package.json"
+Cohesion: 0.11
+Nodes (22): @base-ui/react, class-variance-authority, cn, @pipecat-ai/client-react, @pipecat-ai/small-webrtc-transport, react-dom, shadcn, tw-animate-css (+14 more)
 
 ### Community 26 - "test_webrtc_audio.py"
-Cohesion: 0.16
-Nodes (3): as_wav(), _loopback(), _wav_pcm()
+Cohesion: 0.12
+Nodes (5): as_wav(), _loopback(), test_aiortc_client_hears_the_fake_pipeline(), _wav_pcm(), WavTrack
 
 ### Community 27 - "run.py"
-Cohesion: 0.16
-Nodes (15): _card_id_from_arguments(), _format_ratio(), llm_turn(), _note(), repo_root(), _request(), run(), synthesize() (+7 more)
+Cohesion: 0.24
+Nodes (10): _card_id_from_arguments(), _format_ratio(), llm_turn(), _note(), _request(), run(), synthesize(), transcribe() (+2 more)
 
 ### Community 28 - "customer_profile_schema.py"
 Cohesion: 0.11
@@ -465,33 +473,33 @@ Nodes (14): AgeBand, CardOffer, CreditScoreBand, EmploymentType, ExistingCard, G
 Cohesion: 0.06
 Nodes (32): anyOf, description, description, format, pattern, type, anyOf, description (+24 more)
 
-### Community 30 - "TimingObserver"
-Cohesion: 0.05
-Nodes (17): TurnMetrics, elapsed_ms(), to_metrics(), TurnSpan, _apply_metrics(), _set_first_byte(), TimingObserver, EventSink (+9 more)
+### Community 30 - "test_turn_timing.py"
+Cohesion: 0.13
+Nodes (6): TurnMetrics, elapsed_ms(), to_metrics(), TurnSpan, _apply_metrics(), _set_first_byte()
 
 ### Community 31 - "call_eval_schema.py"
 Cohesion: 0.11
 Nodes (15): ClarityBrevity, ComplianceViolation, EvalCompliance, EvalInterruptions, EvalLatency, EvalScores, FactAccuracy, FactMismatch (+7 more)
 
 ### Community 32 - "bot-audio.ts"
-Cohesion: 0.19
-Nodes (14): isAbortError(), isNotAllowed(), LiveAudio(), namedError(), audioTracksFromReceivers(), bindBotAudioUnlock(), clearBotAudioTrack(), listeners (+6 more)
+Cohesion: 0.16
+Nodes (16): isAbortError(), isNotAllowed(), LiveAudio(), namedError(), Button(), buttonVariants, audioTracksFromReceivers(), bindBotAudioUnlock() (+8 more)
 
 ### Community 33 - "guardrail-flag.schema.json"
 Cohesion: 0.09
 Nodes (21): enum, type, additionalProperties, description, type, enum, type, properties (+13 more)
 
-### Community 34 - "package.json"
-Cohesion: 0.10
-Nodes (26): eslint, eslint-config-next, jsdom, prettier, tailwindcss, @tailwindcss/postcss, @types/node, @types/react (+18 more)
+### Community 34 - "devDependencies"
+Cohesion: 0.09
+Nodes (22): eslint, eslint-config-next, jsdom, prettier, tailwindcss, @tailwindcss/postcss, @types/node, @types/react (+14 more)
 
-### Community 35 - "catalog.py"
+### Community 35 - "extract_spoken_numbers"
 Cohesion: 0.13
-Nodes (6): _canon(), _money_text(), NormalizedNumber, _pct_text(), _text_blob(), _walk_numbers()
+Nodes (7): _canon(), extract_spoken_numbers(), _gap_sentence(), NormalizedNumber, _text_blob(), _walk_numbers(), test_highlights_use_only_catalog_numbers()
 
 ### Community 36 - "AdmissionController"
-Cohesion: 0.18
-Nodes (7): AdmissionController, AdmissionDecision, test_capacity_refuses_without_queueing(), test_rate_limit_is_per_hash_and_does_not_use_a_slot(), now(), test_rate_window_slides(), test_zero_rate_and_zero_capacity_do_not_refuse()
+Cohesion: 0.16
+Nodes (10): AdmissionController, AdmissionDecision, hash_ip(), test_capacity_refuses_without_queueing(), test_ip_hash_hides_the_address(), test_rate_limit_is_per_hash_and_does_not_use_a_slot(), now(), test_rate_window_slides() (+2 more)
 
 ### Community 37 - "components.json"
 Cohesion: 0.09
@@ -503,7 +511,7 @@ Nodes (18): CustomerFact, call_evalChecked, call_eventChecked, callbackChecked, 
 
 ### Community 39 - "app.py"
 Cohesion: 0.09
-Nodes (9): create_app(), notes_factory(), parse_cors_origins(), build_router(), _down(), test_an_unrecorded_reply_time_is_left_blank(), test_calls_stay_empty_when_notes_are_down(), test_healthz_returns_ok() (+1 more)
+Nodes (8): create_app(), notes_factory(), parse_cors_origins(), build_router(), _down(), test_calls_stay_empty_when_notes_are_down(), test_healthz_returns_ok(), test_cors_accepts_commas_and_json()
 
 ### Community 40 - "fees"
 Cohesion: 0.10
@@ -511,15 +519,15 @@ Nodes (21): anyOf, description, anyOf, description, anyOf, description, addition
 
 ### Community 41 - "Catalog"
 Cohesion: 0.16
-Nodes (14): Catalog, _gap_sentence(), _existing_cards(), _fit_reasons(), _from_offer(), _held_card_id(), _match_tokens(), _needs_fd() (+6 more)
+Nodes (15): Catalog, _money_text(), _pct_text(), _existing_cards(), _fit_reasons(), _from_offer(), _held_card_id(), _match_tokens() (+7 more)
 
 ### Community 42 - "test_providers.py"
 Cohesion: 0.29
 Nodes (14): _capture_init(), make_settings(), test_azure_llm_uses_base_url_as_endpoint(), test_azure_stt_auto_detects_hindi_and_english(), test_cartesia_and_elevenlabs_tts(), test_deepgram_stt_defaults_and_override(), test_fallback_flag_wraps_primary_and_backup(), test_llm_api_key_is_passed_when_set() (+6 more)
 
-### Community 43 - "test_audio_sim.py"
-Cohesion: 0.16
-Nodes (8): AudioPractice, main(), run_audio_practice(), main(), _annotation_contains_float(), test_audio_practice_has_no_float_field(), test_main_skips_instead_of_failing(), test_run_audio_practice_was_not_measured()
+### Community 43 - "dataclasses"
+Cohesion: 0.21
+Nodes (6): AudioPractice, run_audio_practice(), _annotation_contains_float(), test_audio_practice_has_no_float_field(), test_main_skips_instead_of_failing(), test_run_audio_practice_was_not_measured()
 
 ### Community 44 - "gen_ts_contracts.mjs"
 Cohesion: 0.13
@@ -529,9 +537,13 @@ Nodes (10): json-schema-to-typescript, barrel, checks, { compileFromFile }, file
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
+### Community 46 - "uuid7"
+Cohesion: 0.12
+Nodes (21): uuid7(), MemoryDatabase, _params(), test_a_timed_reply_is_stored_on_the_call(), _params(), test_live_call_stores_profile_lead_and_ending(), _call(), _evaluation() (+13 more)
+
 ### Community 47 - "bakeoff/score.py"
-Cohesion: 0.19
-Nodes (8): corpus_wer(), edit_distance(), median(), normalize(), tokenize(), wer(), test_identical_lines_have_zero_error(), test_one_token_substitution_counts_as_one_edit()
+Cohesion: 0.15
+Nodes (11): corpus_number_recall(), corpus_wer(), edit_distance(), median(), meets_stt_gate(), normalize(), tokenize(), wer() (+3 more)
 
 ### Community 48 - "properties"
 Cohesion: 0.11
@@ -541,17 +553,17 @@ Nodes (19): description, pattern, type, description, format, pattern, type, desc
 Cohesion: 0.12
 Nodes (16): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, environment (+8 more)
 
-### Community 50 - "ice.py"
-Cohesion: 0.15
-Nodes (11): ice_servers(), mint_turn_rest_credentials(), rtc_ice_servers(), _server_dict(), _static_servers(), _host_candidates(), test_answer_includes_loopback_host(), test_default_ice_list_includes_stun() (+3 more)
+### Community 50 - "CallSettings"
+Cohesion: 0.09
+Nodes (14): CallSettings, ice_servers(), install_loopback_host_candidates(), mint_turn_rest_credentials(), rtc_ice_servers(), _server_dict(), _static_servers(), _default_handler() (+6 more)
 
 ### Community 51 - "properties"
 Cohesion: 0.12
 Nodes (16): properties, minimum, type, llm_ttft_p50, stt_p50, tts_ttfb_p50, v2v_p50, v2v_p95 (+8 more)
 
 ### Community 52 - "SessionService"
-Cohesion: 0.11
-Nodes (7): _client_host(), _LiveCall, sdp_problem(), SessionService, on_connection(), _on_closed(), test_aiortc_client_hears_the_fake_pipeline()
+Cohesion: 0.12
+Nodes (7): _client_host(), _default_deps(), _LiveCall, sdp_problem(), SessionService, on_connection(), _on_closed()
 
 ### Community 53 - "typing"
 Cohesion: 0.10
@@ -562,12 +574,16 @@ Cohesion: 0.17
 Nodes (9): Call, CallEvent, Callback, Lead, Money, KBChunk, RetrievalResult, ScoredChunk (+1 more)
 
 ### Community 55 - "test_bakeoff.py"
-Cohesion: 0.16
-Nodes (7): tts_module_mentions_timestamps(), main(), _public_error(), test_errors_hide_the_api_key(), test_installed_sarvam_tts_has_no_word_timestamps(), test_runner_does_not_print_a_secret(), test_runner_refuses_to_score_without_a_key()
+Cohesion: 0.13
+Nodes (9): tts_module_mentions_timestamps(), main(), _public_error(), repo_root(), test_errors_hide_the_api_key(), test_installed_sarvam_tts_has_no_word_timestamps(), test_runner_does_not_print_a_secret(), test_runner_refuses_to_score_without_a_key() (+1 more)
 
 ### Community 56 - "type"
 Cohesion: 0.16
 Nodes (21): items, items, additionalProperties, description, format, maxLength, minLength, required (+13 more)
+
+### Community 57 - "services"
+Cohesion: 0.08
+Nodes (27): NEXT_PUBLIC_API_BASE_URL, args, context, dockerfile, depends_on, image, ports, volumes (+19 more)
 
 ### Community 58 - "interruptions"
 Cohesion: 0.14
@@ -610,8 +626,8 @@ Cohesion: 0.22
 Nodes (8): _pct(), pending_section(), render_section(), replace_section(), _seconds(), write_section(), test_pending_section_does_not_claim_a_pass(), test_report_marks_a_synthetic_miss()
 
 ### Community 68 - "test_retrieval_injector.py"
-Cohesion: 0.19
-Nodes (13): _chunk(), _context(), FakeRetriever, _injector(), _notes(), _push_turn(), _scored(), SnapshotLLM (+5 more)
+Cohesion: 0.06
+Nodes (21): RetrievalResult, ScoredChunk, attach(), _fit(), _Pending, _render(), RetrievalInjector, _token_count() (+13 more)
 
 ### Community 69 - "test_recommend.py"
 Cohesion: 0.36
@@ -622,8 +638,8 @@ Cohesion: 0.29
 Nodes (10): applyBotChunk(), applyBotFinal(), applyUser(), BotOutputLike, CaptionEvent, captionEventFromBotOutput(), CaptionLine, mergeBotChunk() (+2 more)
 
 ### Community 71 - "checker.py"
-Cohesion: 0.12
-Nodes (32): Action, GuardrailFlag, Kind, Severity, _cashback_values(), check_utterance(), _claim_flag(), _fact_flag() (+24 more)
+Cohesion: 0.17
+Nodes (17): CardProduct, _cashback_values(), _fmt(), _forex_values(), _has_luhn_card(), _headline_fees(), _interest_values(), _keyword_in() (+9 more)
 
 ### Community 72 - "properties"
 Cohesion: 0.17
@@ -641,29 +657,29 @@ Nodes (8): eslint-config-prettier, @eslint/eslintrc, compat, __dirname, eslintCo
 Cohesion: 0.22
 Nodes (7): LlmTurn, Utterance, validate_corpus(), extract_numbers(), number_hits(), test_corpus_matches_the_bakeoff_size(), test_number_recall_ignores_thousands_separators()
 
-### Community 76 - "signalling.py"
-Cohesion: 0.07
-Nodes (11): StubFlow, StubGuards, StubMemory, StubTools, CallStartParams, _close_peer(), _default_run_bot(), IceCandidateBody (+3 more)
+### Community 76 - "CallStartParams"
+Cohesion: 0.08
+Nodes (8): StubFlow, StubGuards, StubMemory, StubTelemetry, StubTools, LiveMemory, CallStartParams, _default_run_bot()
 
-### Community 77 - "personas.ts"
-Cohesion: 0.15
-Nodes (15): HomePage(), metadata, metadata, PrivacyPage(), PersonaPicker(), RecordSummary(), PAGE_TITLE, PROTOTYPE_BANNER (+7 more)
+### Community 77 - "messages.ts"
+Cohesion: 0.13
+Nodes (19): HomePage(), metadata, metadata, PrivacyPage(), PrototypeBanner(), RecordingNotice(), CallFailure, errorData() (+11 more)
 
 ### Community 78 - "properties"
 Cohesion: 0.20
 Nodes (10): enum, type, enum, type, properties, detected_language, outcome, stt_provider (+2 more)
 
-### Community 79 - "vitest"
-Cohesion: 0.38
-Nodes (7): vitest, kolkataMinutes(), OUTBOUND_DND_REASON, OUTBOUND_HOURS_REASON, OutboundBlock, outboundBlock(), OutboundRecord
+### Community 79 - "speak.py"
+Cohesion: 0.22
+Nodes (17): Action, GuardrailFlag, Kind, Severity, check_utterance(), _claim_flag(), _fact_flag(), _first_contained() (+9 more)
 
 ### Community 80 - "collections_abc"
-Cohesion: 0.08
-Nodes (16): upgrade(), downgrade(), downgrade(), upgrade(), _warn_notes(), db(), MemoryDatabase, _params() (+8 more)
+Cohesion: 0.18
+Nodes (5): upgrade(), downgrade(), downgrade(), upgrade(), db()
 
-### Community 81 - "uuid7"
-Cohesion: 0.11
-Nodes (22): Status, Intent, Status, CustomerRepo, _call_row(), capture_lead(), contains_secret(), end_call() (+14 more)
+### Community 81 - "saves.py"
+Cohesion: 0.10
+Nodes (20): Status, Intent, Status, indian_mobile_e164(), _call_row(), capture_lead(), contains_secret(), end_call() (+12 more)
 
 ### Community 82 - "call-eval.ts"
 Cohesion: 0.22
@@ -672,10 +688,6 @@ Nodes (8): CallEval, ComplianceViolation, EvalCompliance, EvalInterruptions, Eva
 ### Community 83 - "card-product.ts"
 Cohesion: 0.22
 Nodes (8): AnnualFeeWaiver, CardProduct, Eligibility, FeeSchedule, LatePaymentSlab, LoungeAccess, Money, RewardRule
-
-### Community 84 - "LiveCall"
-Cohesion: 0.13
-Nodes (4): _contract_tools(), _fail(), LiveCall, LiveTools
 
 ### Community 85 - "scripts"
 Cohesion: 0.22
@@ -726,20 +738,20 @@ Cohesion: 0.33
 Nodes (6): retrieval, additionalProperties, description, required, title, type
 
 ### Community 97 - "repos.py"
-Cohesion: 0.09
-Nodes (23): CallEvent, CustomerProfile, Lead, Base, CallbackRow, CallEvalRow, CallEventRow, CallSummaryRow (+15 more)
+Cohesion: 0.08
+Nodes (21): CallEval, CallEvent, Callback, CustomerProfile, Lead, CallbackRow, LeadRow, _aware() (+13 more)
 
 ### Community 98 - "retriever.py"
-Cohesion: 0.14
-Nodes (12): _canonical(), _compile_glossary(), _FastEmbedQueries, _gapped_pattern(), _glossary_path(), _GlossaryEntry, _load_bm25(), _read_chunks() (+4 more)
+Cohesion: 0.07
+Nodes (21): _tokenize(), _canonical(), _compile_glossary(), _FastEmbedQueries, _gapped_pattern(), _glossary_path(), _GlossaryEntry, _HitTable (+13 more)
 
 ### Community 99 - "turn.ts"
 Cohesion: 0.33
 Nodes (5): GuardrailFlag, Turn, TurnMetrics, TurnRetrieval, TurnRetrievalHit
 
 ### Community 100 - "indexer.py"
-Cohesion: 0.13
-Nodes (16): _bm25_text(), build_index(), _embed_records(), _fastembed(), _glossary(), IndexManifest, _l2_normalize(), main() (+8 more)
+Cohesion: 0.12
+Nodes (17): _bm25_text(), build_index(), _data_hash(), _embed_records(), _fastembed(), _glossary(), IndexManifest, _l2_normalize() (+9 more)
 
 ### Community 101 - "call-event.schema.json"
 Cohesion: 0.40
@@ -754,8 +766,8 @@ Cohesion: 0.40
 Nodes (5): started_at, description, format, pattern, type
 
 ### Community 104 - "context.py"
-Cohesion: 0.08
-Nodes (29): Callback, _as_list(), _as_object(), CustomerContext, empty_context(), _estimate_tokens(), _fact_dicts(), _fact_text() (+21 more)
+Cohesion: 0.13
+Nodes (19): _as_list(), _as_object(), CustomerContext, empty_context(), _estimate_tokens(), _fact_dicts(), _fact_text(), _fit() (+11 more)
 
 ### Community 105 - "highlights_hi"
 Cohesion: 0.40
@@ -797,33 +809,33 @@ Nodes (4): description, oneOf, $schema, title
 Cohesion: 0.40
 Nodes (4): @testing-library/jest-dom, @testing-library/react, @testing-library/jest-dom@^8.0.0, @testing-library/react@^16.3.3
 
-### Community 115 - "timing.py"
-Cohesion: 0.24
-Nodes (4): Role, StoredEvent, _stored(), _turn()
+### Community 115 - "TimingObserver"
+Cohesion: 0.14
+Nodes (6): TimingObserver, test_check_time_is_stored_on_the_reply(), test_a_backwards_span_is_left_unset(), test_a_repeated_push_is_ignored(), test_one_reply_records_each_part_in_milliseconds(), _transcript()
 
 ### Community 116 - "db_harness.py"
-Cohesion: 0.11
-Nodes (19): _apply_url(), _database_url(), do_run_migrations(), run_async_migrations(), run_migrations_offline(), run_migrations_online(), admin_database_url(), alembic_config() (+11 more)
+Cohesion: 0.19
+Nodes (13): admin_database_url(), alembic_config(), asyncpg_dsn(), create_database(), docker_ready(), drop_database(), memory_database_url(), public_indexes() (+5 more)
 
-### Community 117 - "repo_root"
-Cohesion: 0.13
-Nodes (20): repo_root(), compliance_path(), _entries(), load_compliance(), rules_and_exits_prompt(), _card_ids(), _faq_blocks(), kb_root() (+12 more)
+### Community 117 - "catalog.py"
+Cohesion: 0.11
+Nodes (20): default_catalog_path(), repo_root(), compliance_path(), _entries(), rules_and_exits_prompt(), _card_ids(), _faq_blocks(), kb_root() (+12 more)
 
 ### Community 118 - "analytics.py"
-Cohesion: 0.17
-Nodes (17): build_analytics_router(), list_calls(), one_call(), _factory(), _figures(), _grade(), _iso(), _ms() (+9 more)
+Cohesion: 0.15
+Nodes (19): build_analytics_router(), list_calls(), one_call(), _factory(), _figures(), _grade(), _iso(), _ms() (+11 more)
 
-### Community 119 - "pytest"
-Cohesion: 0.06
-Nodes (46): CallbackTimeError, _english_time(), parse_callback_time(), _ready_to_close(), test_a_call_starts_at_the_greeting(), test_a_happy_path_reaches_wrap_up(), test_a_service_call_does_not_sell(), test_decision_tools_are_not_offered() (+38 more)
+### Community 119 - "test_retriever.py"
+Cohesion: 0.20
+Nodes (20): _axis(), _body(), _chunk(), _load(), test_card_id_boost_reorders_an_otherwise_tied_pair(), vectors_for(), test_devanagari_transliteration_expands_the_glossary(), vectors_for() (+12 more)
 
 ### Community 120 - "seed.py"
-Cohesion: 0.13
-Nodes (15): _data_hash(), _asyncpg_dsn(), customers_path(), database_url(), main(), seed_dir(), session_profile(), _stable_customer_id() (+7 more)
+Cohesion: 0.17
+Nodes (12): _asyncpg_dsn(), customers_path(), database_url(), main(), seed_dir(), session_profile(), _stable_customer_id(), upsert_profiles() (+4 more)
 
 ### Community 121 - "text_sim.py"
-Cohesion: 0.14
-Nodes (11): default_scenarios_dir(), _figures(), main(), PracticeResult, run_directory(), run_scenario(), _scenario(), test_a_published_fee_passes() (+3 more)
+Cohesion: 0.13
+Nodes (9): main(), main(), default_scenarios_dir(), _figures(), main(), PracticeResult, run_directory(), run_scenario() (+1 more)
 
 ### Community 122 - "call_id"
 Cohesion: 0.50
@@ -961,9 +973,9 @@ Nodes (3): recording_consent, enum, type
 Cohesion: 0.67
 Nodes (3): tts_provider, minLength, type
 
-### Community 157 - "speak.py"
-Cohesion: 0.07
-Nodes (15): CardId, SentenceGuard, _caller_rewrite(), _replacement(), spoken_sentence(), take_sentences(), _LiveGuards, _Capture (+7 more)
+### Community 157 - "test_sentence_guard.py"
+Cohesion: 0.14
+Nodes (10): spoken_sentence(), take_sentences(), _Capture, test_a_decimal_stays_inside_the_sentence(), test_a_guarantee_uses_the_published_wording(), test_a_line_without_a_stop_is_checked_when_the_reply_ends(), test_a_published_fee_is_left_alone(), test_a_wrong_fee_becomes_a_safe_line() (+2 more)
 
 ### Community 158 - "test_fallback.py"
 Cohesion: 0.20
@@ -974,12 +986,12 @@ Cohesion: 0.09
 Nodes (21): `call.ended`, Call events, `call.started`, `callback.scheduled`, `card.recommended`, Conversation stages, End reasons, `error` (+13 more)
 
 ### Community 160 - "load_catalog"
-Cohesion: 0.12
-Nodes (17): CardProduct, Money, default_catalog_path(), load_catalog(), card_record(), _fail(), get_card_details(), list_cards() (+9 more)
+Cohesion: 0.14
+Nodes (15): Money, load_catalog(), card_record(), _fail(), get_card_details(), list_cards(), _matches(), _pct() (+7 more)
 
-### Community 161 - "test_memory.py"
-Cohesion: 0.13
-Nodes (17): Call, Outcome, Turn, CallRepo, _phone_from_fields(), _require_uuid7(), _to_call(), _to_turn() (+9 more)
+### Community 161 - "CallRepo"
+Cohesion: 0.12
+Nodes (12): Call, Role, Turn, TurnRow, CallRepo, _to_call(), _to_turn(), _warn_notes() (+4 more)
 
 ### Community 162 - "dnd_banking"
 Cohesion: 0.67
@@ -989,13 +1001,13 @@ Nodes (3): description, type, dnd_banking
 Cohesion: 0.67
 Nodes (3): enum, type, employment_type
 
-### Community 164 - "call-state.ts"
-Cohesion: 0.25
-Nodes (10): CallControls(), Button(), buttonVariants, CALL_PHASES, CallPhase, CallSignal, isLivePhase(), PHASE_LABEL (+2 more)
+### Community 164 - "live_deps"
+Cohesion: 0.12
+Nodes (8): StubRetriever, _cached_retriever(), CallSearch, default_index_dir(), live_deps(), LiveFlow, _search(), test_live_deps_skip_a_missing_index_and_check_sentences()
 
 ### Community 165 - "scenarios.py"
-Cohesion: 0.20
-Nodes (18): _card_id(), _enum(), _expected(), _load_file(), load_scenarios(), _mapping(), _read_yaml(), _required_str() (+10 more)
+Cohesion: 0.41
+Nodes (11): _card_id(), _enum(), _expected(), _load_file(), _mapping(), _read_yaml(), _required_str(), ScenarioExpected (+3 more)
 
 ### Community 166 - "city"
 Cohesion: 0.67
@@ -1018,15 +1030,15 @@ Cohesion: 0.20
 Nodes (14): additionalProperties, description, properties, required, title, type, items, claim (+6 more)
 
 ### Community 174 - "evals/score.py"
-Cohesion: 0.14
-Nodes (18): Outcome, _check_lines(), _false_barge_ins(), _mark_in(), _missing_disclosures(), _numbers(), _outcome(), percentile() (+10 more)
+Cohesion: 0.13
+Nodes (19): Outcome, _check_lines(), _false_barge_ins(), _mark_in(), _missing_disclosures(), _numbers(), _outcome(), percentile() (+11 more)
 
-### Community 175 - "summarizer.py"
-Cohesion: 0.11
-Nodes (11): CustomerFact, Source, _checked_facts(), ExtractedFact, ProducedSummary, require_summary(), store_call_summary(), summary_word_count() (+3 more)
+### Community 175 - "CustomerRepo"
+Cohesion: 0.09
+Nodes (21): CustomerFact, Source, Base, CallEventRow, CallSummaryRow, CustomerFactRow, CustomerRow, _now() (+13 more)
 
 ### Community 177 - "CallLifecycle"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (7): CallLifecycle, LifecycleAction, _life(), test_bot_audio_does_not_count_as_silence(), test_max_length_wraps_up_then_ends_while_the_caller_is_active(), test_silence_prompts_once_then_ends(), test_user_speech_resets_the_prompt()
 
 ### Community 178 - "dropped-goodbye.yaml"
@@ -1227,11 +1239,11 @@ Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, l
 
 ### Community 229 - "live.py"
 Cohesion: 0.06
-Nodes (15): create_db_engine(), database_url(), session_factory(), session_scope(), StubRetriever, _cached_retriever(), CallSearch, default_index_dir() (+7 more)
+Nodes (17): DetectedLanguage, EndReason, EvalStatus, Outcome, RecommendedCardId, RecordingConsent, store_score(), create_db_engine() (+9 more)
 
-### Community 230 - "re"
-Cohesion: 0.26
-Nodes (5): _last4(), _luhn(), _mask_card(), redact_payload(), redact_pii()
+### Community 230 - "pii.py"
+Cohesion: 0.23
+Nodes (6): _last4(), _luhn(), _mask_card(), redact_payload(), redact_pii(), test_redact_pii_masks_contact_details()
 
 ### Community 231 - "BaseModel"
 Cohesion: 0.17
@@ -1337,61 +1349,85 @@ Nodes (3): description, type, holds_hdfc_card
 Cohesion: 0.67
 Nodes (3): anyOf, description, open_case
 
-### Community 292 - "BargeInUserTurnStartStrategy"
-Cohesion: 0.14
-Nodes (6): BargeInUserTurnStartStrategy, should_interrupt(), transcript_confidence(), test_backchannel_does_not_interrupt(), test_echo_window_ignores_vad_unless_confidence_is_high(), test_two_words_or_long_vad_interrupt()
-
-### Community 293 - "store.py"
-Cohesion: 0.11
-Nodes (5): CallEval, spoken_turn(), store_score(), EvalRepo, _score()
-
-### Community 294 - "Retriever"
+### Community 293 - "signalling.py"
 Cohesion: 0.15
-Nodes (6): _tokenize(), _jaccard(), _l2_normalize(), _merge_phrases(), _normalise(), Retriever
+Nodes (5): _close_peer(), IceCandidateBody, OfferBody, OfferClient, PatchBody
+
+### Community 294 - "parse_callback_time"
+Cohesion: 0.21
+Nodes (6): CallbackTimeError, _english_time(), parse_callback_time(), test_eight_pm_is_allowed_and_later_is_not(), test_english_and_hinglish_afternoon(), test_past_time_is_refused()
+
+### Community 295 - "pytest"
+Cohesion: 0.25
+Nodes (12): make_settings(), test_azure_llm_requires_base_url(), test_defaults_are_sarvam(), test_describe_providers_omits_secrets(), test_factory_missing_key_fails_before_building(), test_llm_api_key_overrides_sarvam_key(), test_missing_azure_speech_settings_fail_fast(), test_missing_deepgram_key_fails_fast() (+4 more)
 
 ### Community 296 - "ui-server-message.ts"
-Cohesion: 0.19
-Nodes (11): CallbackScheduledMessage, CallEndingMessage, LeadCapturedMessage, StageMessage, UiServerMessage, readServerMessage(), SERVER_TYPES, unwrap() (+3 more)
+Cohesion: 0.15
+Nodes (9): CallbackScheduledMessage, CallEndingMessage, LeadCapturedMessage, StageMessage, UiServerMessage, readServerMessage(), recordingDeclined(), SERVER_TYPES (+1 more)
 
 ### Community 297 - "test_indexer.py"
 Cohesion: 0.33
 Nodes (9): _canonical_hash(), _chunk(), _fake_embed(), _read_jsonl(), test_bm25_appends_glossary_maps_to_and_skips_partial_words(), test_fake_embedder_writes_a_normalised_index(), embedder(), test_load_chunks_round_trip_with_fake_embedder() (+1 more)
 
-### Community 298 - ".__init__"
-Cohesion: 0.18
-Nodes (3): install_loopback_host_candidates(), ConnectionHandler, _default_handler()
-
 ### Community 299 - "unit/test_live_call.py"
-Cohesion: 0.29
-Nodes (9): greeting_extra(), _call(), _names(), test_a_call_without_a_database_still_starts(), test_a_profile_answer_is_not_asked_again_when_storage_is_down(), test_a_service_call_cannot_pick_a_card(), test_greeting_adds_one_line_only_for_a_known_caller(), test_greeting_tools_exclude_a_lead_and_the_decision_tools() (+1 more)
+Cohesion: 0.21
+Nodes (9): _contract_tools(), LiveTools, _call(), _names(), test_a_call_without_a_database_still_starts(), test_a_profile_answer_is_not_asked_again_when_storage_is_down(), test_a_service_call_cannot_pick_a_card(), test_greeting_tools_exclude_a_lead_and_the_decision_tools() (+1 more)
 
-### Community 300 - "injector.py"
-Cohesion: 0.31
-Nodes (5): ScoredChunk, _fit(), _Pending, _render(), _token_count()
+### Community 300 - "SentenceGuard"
+Cohesion: 0.15
+Nodes (3): CardId, SentenceGuard, _LiveGuards
 
-### Community 301 - "RetrievalResult"
-Cohesion: 0.20
-Nodes (4): RetrievalResult, _HitTable, _min_score(), _resolve_k()
+### Community 301 - "personas.ts"
+Cohesion: 0.23
+Nodes (11): PersonaPicker(), RecordSummary(), DEMO_PERSONAS, DemoPersona, DemoSource, findPersona(), personaOptionLabel(), sourceLabel() (+3 more)
+
+### Community 302 - "asyncio"
+Cohesion: 0.23
+Nodes (6): _apply_url(), _database_url(), do_run_migrations(), run_async_migrations(), run_migrations_offline(), run_migrations_online()
+
+### Community 303 - "StageReached"
+Cohesion: 0.27
+Nodes (10): StageReached, _ready_to_close(), test_a_call_starts_at_the_greeting(), test_a_happy_path_reaches_wrap_up(), test_a_service_call_does_not_sell(), test_decision_tools_are_not_offered(), test_discovery_asks_the_first_blank_field_once(), test_explain_without_a_card_is_refused() (+2 more)
+
+### Community 304 - "load_scenarios"
+Cohesion: 0.28
+Nodes (7): load_scenarios(), Scenario, test_bad_scenario_raises_value_error(), test_invalid_yaml_raises_value_error(), test_load_scenarios_reads_a_good_file(), test_load_scenarios_sorts_two_files_by_id(), test_unknown_goal_outcome_figures_and_role_raise()
+
+### Community 306 - "tts.py"
+Cohesion: 0.36
+Nodes (6): _build_cartesia(), _build_elevenlabs(), _build_sarvam(), build_tts(), tts_model_for(), _voice_settings()
+
+### Community 307 - "TimingTelemetry"
+Cohesion: 0.24
+Nodes (3): TimingTelemetry, test_lookup_time_arriving_early_waits_for_the_reply(), test_stop_keeps_the_reply_when_storage_is_down()
+
+### Community 309 - "layout.tsx"
+Cohesion: 0.33
+Nodes (3): geistMono, geistSans, metadata
+
+### Community 311 - "test_text_sim.py"
+Cohesion: 0.53
+Nodes (4): _scenario(), test_a_published_fee_passes(), test_a_replaced_wrong_fee_is_unchecked(), test_a_wrong_fee_misses_when_the_figures_were_expected_to_match()
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `PATH`, `cardagent`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2049 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2063 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Settings` connect `Settings` to `llm.py`, `live.py`, `bot.py`, `test_providers.py`, `signalling.py`, `builder.py`, `CallSettings`, `test_pipeline.py`, `ice.py`, `LiveCall`, `SessionService`, `test_signalling.py`, `pytest`, `providers/__init__.py`, `tests/conftest.py`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **Are the 42 inferred relationships involving `Settings` (e.g. with `_finalise()` and `_pipeline_llm()`) actually correct?**
-  _`Settings` has 42 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Settings` connect `Settings` to `llm.py`, `live.py`, `signalling.py`, `bot.py`, `pytest`, `test_providers.py`, `CallStartParams`, `builder.py`, `CallSettings`, `tts.py`, `LiveCall`, `SessionService`, `test_pipeline.py`, `test_signalling.py`, `test_webrtc_audio.py`, `providers/__init__.py`, `tests/conftest.py`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Are the 43 inferred relationships involving `Settings` (e.g. with `_finalise()` and `_pipeline_llm()`) actually correct?**
+  _`Settings` has 43 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `cardagent` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `json` be split into smaller, more focused modules?**
   _Cohesion score 0.12477718360071301 - nodes in this community are weakly interconnected._
-- **Why does `RetrievalInjector` connect `RetrievalInjector` to `injector.py`, `live.py`, `Retriever`, `test_retrieval_injector.py`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `FakeLLM` connect `test_pipeline.py` to `ManualClock`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `LiveCall` (e.g. with `Settings` and `Call`) actually correct?**
   _`LiveCall` has 21 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Settings` be split into smaller, more focused modules?**
-  _Cohesion score 0.11538461538461539 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14532019704433496 - nodes in this community are weakly interconnected._
