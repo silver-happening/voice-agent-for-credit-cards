@@ -77,7 +77,9 @@ class CallSettings(BaseSettings):
     max_call_seconds: int = Field(default=600, ge=1)
     idle_timeout_secs: int = Field(default=30, ge=1)
     max_concurrent_calls: int = Field(default=20, ge=1)
-    rate_limit_per_ip_per_hour: int = Field(default=10, ge=1)
+    # 0 means a caller can start as many calls as they want. A positive number
+    # is how many starts that network may make in an hour.
+    rate_limit_per_ip_per_hour: int = Field(default=0, ge=0)
     ip_hash_salt: str = DEFAULT_IP_HASH_SALT
 
     @field_validator("turn_url", "turn_username", "turn_credential", mode="before")

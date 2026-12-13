@@ -35,6 +35,15 @@ def test_rate_limit_is_per_hash_and_does_not_use_a_slot() -> None:
     assert admission.try_admit("hash-b").allowed
 
 
+def test_zero_rate_does_not_limit_starts() -> None:
+    admission = AdmissionController(max_concurrent=10, rate_per_hour=0)
+    for _ in range(30):
+        decision = admission.try_admit("hash")
+        assert decision.allowed
+        admission.release()
+    assert admission.in_use == 0
+
+
 def test_rate_window_slides() -> None:
     clock = {"now": 0.0}
 

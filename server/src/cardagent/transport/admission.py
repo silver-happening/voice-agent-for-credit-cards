@@ -44,14 +44,16 @@ class AdmissionController:
         """Take a slot, or refuse without waiting in a queue."""
         now = self._clock()
         recent = [stamp for stamp in self._hits.get(ip_hash, []) if now - stamp < WINDOW_SECS]
-        if len(recent) >= self._rate_per_hour:
+        if self._rate_per_hour > 0 and len(recent) >= self._rate_per_hour:
             self._hits[ip_hash] = recent
             return AdmissionDecision(False, "rate_limited")
         if self._in_use >= self._max_concurrent:
-            self._hits[ip_hash] = recent
+            if self._rate_per_hour > 0:
+                self._hits[ip_hash] = recent
             return AdmissionDecision(False, "capacity")
-        recent.append(now)
-        self._hits[ip_hash] = recent
+        if self._rate_per_hour > 0:
+            recent.append(now)
+            self._hits[ip_hash] = recent
         self._in_use += 1
         return AdmissionDecision(True)
 
