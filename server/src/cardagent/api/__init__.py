@@ -1,1 +1,1 @@
-"""REST routers. Not implemented in the repo skeleton."""
+"""Public read APIs. The analytics page uses these."""

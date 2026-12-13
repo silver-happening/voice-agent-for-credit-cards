@@ -38,6 +38,7 @@ import { PersonaPicker } from "./persona-picker";
 import { PrototypeBanner } from "./prototype-banner";
 import { RecordingIndicator } from "./recording-indicator";
 import { RecordingNotice } from "./recording-notice";
+import { SiteMenu } from "./site-menu";
 
 const CHECKING_WINDOW =
   "Checking whether this outbound call is inside 10:00–19:00 India time.";
@@ -223,10 +224,13 @@ export function CallExperience({
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-4xl font-semibold tracking-tight">Dhwani</h1>
-            <RecordingIndicator
-              active={live && !recordingOff}
-              declined={recordingOff && live}
-            />
+            <div className="flex items-center gap-2">
+              <SiteMenu />
+              <RecordingIndicator
+                active={live && !recordingOff}
+                declined={recordingOff && live}
+              />
+            </div>
           </div>
           <p role="status">
             <span className="sr-only">Call status: </span>

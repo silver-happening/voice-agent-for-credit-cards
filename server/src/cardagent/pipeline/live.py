@@ -764,6 +764,14 @@ def _cached_retriever(path: Path) -> Any:
     return loaded
 
 
+async def notes_factory() -> Factory | None:
+    """A session factory when Postgres is up. None when the call notes are down."""
+    engine = await _shared_engine()
+    if engine is None:
+        return None
+    return session_factory(engine)
+
+
 async def _shared_engine() -> AsyncEngine | None:
     global _ENGINE
     if _ENGINE is not None:
