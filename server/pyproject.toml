@@ -27,6 +27,7 @@ dependencies = [
     "pyyaml>=6.0.4",
     "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
+    "tiktoken>=0.12.0",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -42,7 +43,6 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.7",
     "testcontainers>=4.13.0",
-    "tiktoken>=0.12.0",
 ]
 # Reserved for optional on-device model packages. Empty in this skeleton:
 # Silero VAD and ONNX Runtime already arrive through the dependencies above.
