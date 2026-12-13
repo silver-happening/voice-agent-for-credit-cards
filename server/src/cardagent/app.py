@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from cardagent.api.analytics import FactoryGetter, build_analytics_router
 from cardagent.api.handoffs import build_handoffs_router
 from cardagent.api.personas import build_personas_router
+from cardagent.api.prompts import build_prompts_router
 from cardagent.transport.ice import parse_cors_origins
 from cardagent.transport.signalling import SessionService, build_router
 
@@ -39,6 +40,7 @@ def create_app(
     app.include_router(build_analytics_router(analytics_factory))
     app.include_router(build_personas_router(analytics_factory))
     app.include_router(build_handoffs_router(analytics_factory))
+    app.include_router(build_prompts_router(analytics_factory))
 
     from cardagent.pipeline.live import search_index_ready
 

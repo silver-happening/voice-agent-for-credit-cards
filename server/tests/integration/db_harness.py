@@ -33,6 +33,7 @@ MEMORY_TABLES = (
     "callbacks",
     "call_evals",
     "personas",
+    "prompt_versions",
 )
 EXPECTED_INDEXES = (
     "uq_customers_visitor_id",

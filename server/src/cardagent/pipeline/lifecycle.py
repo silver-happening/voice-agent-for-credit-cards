@@ -1,6 +1,9 @@
 """Idle prompt, idle hangup, and the max-call wrap-up.
 
-Silence accumulates only while Dhwani is not speaking. Half of
+Silence accumulates only while nobody is speaking and Dhwani is not working on a
+reply. Time spent listening to the caller, and time spent preparing an answer
+after they finish (up to ``REPLY_GRACE_SECS``), never count as silence, so a
+question is not followed by "I'll end the call". Half of
 ``IDLE_TIMEOUT_SECS`` (15 seconds at the default of 30) prompts once. The
 full timeout ends the call. ``MAX_CALL_SECONDS`` speaks a wrap-up 30 seconds
 before the limit, then ends the call.
@@ -23,8 +26,14 @@ class LifecycleAction(StrEnum):
     end_max = "end_max"
 
 
-IDLE_PROMPT = "Kya aap abhi bhi line par hain? Main yahin hoon."
-IDLE_GOODBYE = "Lagta hai aap busy hain. Main call yahin end karti hoon. Phir baat karenge."
+# How long a reply may take before the wait is treated as silence again.
+REPLY_GRACE_SECS = 25.0
+
+IDLE_PROMPT = "Hello? Kya aap abhi line par hain? Main yahin hoon."
+IDLE_GOODBYE = (
+    "Lagta hai aap busy hain, toh main abhi call rakhti hoon. "
+    "Aap jab chahein wapas call kar sakte hain."
+)
 WRAP_UP = (
     "Hamare paas thoda hi time bacha hai. "
     "Kya main kisi card ke baare mein aur bataun, ya callback schedule karun?"
@@ -49,6 +58,8 @@ class CallLifecycle:
         self._last_tick = self._started
         self._silent_for = 0.0
         self._bot_talking = False
+        self._user_speaking = False
+        self._awaiting_since: float | None = None
         self._prompted = False
         self._wrapped = False
         self._ended = False
@@ -60,10 +71,26 @@ class CallLifecycle:
         self._prompted = False
         self._last_tick = self._clock()
 
+    def note_user_speaking(self) -> None:
+        """The caller started talking. Nothing counts as silence until they stop."""
+        self._flush_silence()
+        self._user_speaking = True
+        self._silent_for = 0.0
+        self._prompted = False
+
+    def note_user_turn_ended(self) -> None:
+        """The caller finished. Dhwani is now working on the reply."""
+        self._flush_silence()
+        self._user_speaking = False
+        self._silent_for = 0.0
+        self._prompted = False
+        self._awaiting_since = self._clock()
+
     def note_bot_audio(self) -> None:
         """Playback is in progress, so silence does not accumulate."""
         self._flush_silence()
         self._bot_talking = True
+        self._awaiting_since = None
 
     def note_bot_stopped(self) -> None:
         self._flush_silence()
@@ -120,9 +147,13 @@ class CallLifecycle:
 
     def _flush_silence(self) -> None:
         now = self._clock()
-        if not self._bot_talking:
+        if not (self._bot_talking or self._user_speaking or self._working_on_reply(now)):
             self._silent_for += max(0.0, now - self._last_tick)
         self._last_tick = now
+
+    def _working_on_reply(self, now: float) -> bool:
+        since = self._awaiting_since
+        return since is not None and now - since < REPLY_GRACE_SECS
 
 
 class ManualClock:

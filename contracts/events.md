@@ -70,7 +70,7 @@ The conversation moved to another stage.
 |---|---|---|
 | `stage` | yes | One of the stages below |
 
-Stored with two extra keys that the call page journey uses: `previous` (the stage before) and `card_id` (the card in focus, or null).
+Stored with extra keys that the call page journey uses: `previous` (the stage before), `card_id` (the card in focus, or null) and, when the server made the move itself instead of the model, `by` set to `server`. The first reply always moves the call from greeting to discovery this way.
 
 ### `tool.called`
 

@@ -55,8 +55,11 @@ from cardagent.memory.context import CustomerContext, load_customer_context, to_
 from cardagent.memory.db import database_url, session_factory
 from cardagent.memory.models import CallRow
 from cardagent.memory.personas import apply_persona, get_persona, persona_context
+from cardagent.memory.prompts import load_prompts
 from cardagent.memory.repos import CallRepo, CustomerRepo
+from cardagent.pipeline.builder import system_prompt
 from cardagent.pipeline.deps import BotDeps, StubRetriever
+from cardagent.pipeline.turn_hook import TurnHook
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
 from cardagent.tools.handoff import forward_request, record_handoff
@@ -159,8 +162,8 @@ class LiveCall:
         messages = list(context.messages)
         if not messages or not isinstance(messages[0], dict):
             return
-        content = str(messages[0].get("content", ""))
-        base = content.split(MARKER)[0]
+        # Rebuilt from the live prompt, so a saved edit reaches a call in progress.
+        base = system_prompt(self.catalog)
         updated = dict(messages[0])
         updated["content"] = base + self.prompt_suffix()
         messages[0] = cast(LLMContextMessage, updated)
@@ -229,6 +232,7 @@ class LiveCall:
             return
         try:
             async with factory() as session:
+                await load_prompts(session)
                 persona = (
                     await get_persona(session, params.persona_id) if params.persona_id else None
                 )
@@ -327,6 +331,31 @@ class LiveCall:
     def _note(self, event: str, /, **payload: Any) -> None:
         if self.emit is not None:
             self.emit(event, **payload)
+
+    async def before_reply(self, context: LLMContext) -> None:
+        """The caller has spoken. Move on from the greeting without asking the model.
+
+        The first thing a caller says always ends the greeting, so the server makes
+        that move itself. The model can still choose a service request, a card or an
+        explanation from there. This saves a whole model round trip on the first turn.
+        """
+        if self.state.stage is not StageReached.greeting:
+            return
+        before = self.state.stage
+        try:
+            self.state = transition(self.state, StageReached.discovery)
+        except ShapeError:
+            return
+        self._note_stage()
+        self._note(
+            "stage.changed",
+            stage=self.state.stage.value,
+            previous=before.value,
+            card_id=self.state.active_card_id,
+            by="server",
+        )
+        context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
+        self.refresh_prompt(context)
 
     async def handle(self, params: FunctionCallParams) -> None:
         arguments = dict(params.arguments)
@@ -825,6 +854,7 @@ def live_deps(
         tools=LiveTools(live),
         memory=LiveMemory(live),
         telemetry=timing,
+        turn_hook=TurnHook(live.before_reply),
     )
 
 

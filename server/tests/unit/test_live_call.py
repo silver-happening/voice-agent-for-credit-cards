@@ -126,3 +126,30 @@ def test_live_deps_skip_a_missing_index_and_check_sentences(tmp_path: Path) -> N
     assert isinstance(deps.guards.output_processor, SentenceGuard)
     assert deps.telemetry.observer is not None
     assert "move_stage" in {schema.name for schema in deps.tools.schemas()}
+
+
+async def test_the_first_reply_moves_the_call_on_without_the_model() -> None:
+    from pipecat.processors.aggregators.llm_context import LLMContext
+
+    call = _call()
+    events: list[tuple[str, dict[str, object]]] = []
+    call.emit = lambda name, /, **payload: events.append((name, payload))
+    context = LLMContext(messages=[{"role": "system", "content": "x"}])
+    assert call.state.stage is StageReached.greeting
+
+    await call.before_reply(context)
+
+    assert call.state.stage is StageReached.discovery
+    assert events == [
+        (
+            "stage.changed",
+            {"stage": "discovery", "previous": "greeting", "card_id": None, "by": "server"},
+        )
+    ]
+    # The tool list and the stage task now match the new stage.
+    assert "list_cards" in {tool.name for tool in context.tools.standard_tools}
+    assert "Answer what the caller just asked first" in str(context.messages[0]["content"])
+
+    # A later reply does not move it again.
+    await call.before_reply(context)
+    assert len(events) == 1

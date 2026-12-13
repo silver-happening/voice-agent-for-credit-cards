@@ -27,6 +27,7 @@ JOURNAL_EVENTS = frozenset(
         "retrieval.done",
         "turn.interrupted",
         "handoff.created",
+        "greeting.queued",
     }
 )
 
@@ -44,6 +45,7 @@ class TimingTelemetry:
         self._warned = False
         self.sink = EventSink(self._write)
         self.observer = TimingObserver(self.sink)
+        self.observer.on_notice = self._journal
         self._task: asyncio.Task[None] | None = None
 
     def bind(self, call_id: str, factory: Factory | None = None) -> None:

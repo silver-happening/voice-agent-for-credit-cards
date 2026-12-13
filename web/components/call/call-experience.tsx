@@ -12,7 +12,11 @@ import {
   type CallPhase,
 } from "@/lib/voice/call-state";
 import { reduceCaptions, type CaptionLine } from "@/lib/voice/captions";
-import { startVoiceCall, postClientMetric } from "@/lib/voice/client";
+import {
+  preloadVoiceClient,
+  startVoiceCall,
+  postClientMetric,
+} from "@/lib/voice/client";
 import type { VoiceHandlers } from "@/lib/voice/handlers";
 import {
   CallStartError,
@@ -73,6 +77,7 @@ export function CallExperience({
 
   const captionId = useRef(0);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
+  const endedWhileStarting = useRef(false);
   const callIdRef = useRef<string | null>(null);
   const stoppedAt = useRef<number | null>(null);
   const turnIndex = useRef(0);
@@ -100,6 +105,10 @@ export function CallExperience({
       cancelled = true;
     };
   }, [personasEnabled]);
+
+  useEffect(() => {
+    preloadVoiceClient();
+  }, []);
 
   const persona =
     personasEnabled && personaId ? findPersona(personaId, personas) : null;
@@ -135,6 +144,9 @@ export function CallExperience({
         }
       }
       if (signal.type === "ended" || signal.type === "error") {
+        // End pressed while still connecting: there is no stop handle yet, so
+        // start() stops the session itself as soon as it exists.
+        if (starting.current) endedWhileStarting.current = true;
         const stop = stopRef.current;
         stopRef.current = null;
         void stop?.();
@@ -201,6 +213,7 @@ export function CallExperience({
     stoppedAt.current = null;
     turnIndex.current = 0;
     callIdRef.current = null;
+    endedWhileStarting.current = false;
     setPhase((current) => reduceCallPhase(current, { type: "start" }));
     try {
       const session = await startVoiceCall({
@@ -209,6 +222,10 @@ export function CallExperience({
         phoneE164,
         personaId: persona?.persona_id,
       });
+      if (endedWhileStarting.current) {
+        await session.stop().catch(() => undefined);
+        return;
+      }
       stopRef.current = session.stop;
       callIdRef.current = session.callId;
       setClient(session.client);

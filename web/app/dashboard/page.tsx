@@ -28,6 +28,14 @@ export default function DashboardPage() {
           Handoffs: requests passed on to a person
         </Link>
       </p>
+      <p className="text-sm">
+        <Link
+          className="underline underline-offset-4"
+          href="/dashboard/prompts"
+        >
+          Prompts: edit what Dhwani is told and says
+        </Link>
+      </p>
       <Suspense fallback={<p>Loading scores…</p>}>
         <AnalyticsBoard />
       </Suspense>

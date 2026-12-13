@@ -90,9 +90,6 @@ def opening_context(
         if isinstance(extra, str) and extra:
             content = f"{content}{extra}"
     greeting = greeting_text()
-    line = getattr(memory, "greeting_line", None)
-    if isinstance(line, str) and line.strip():
-        greeting = f"{greeting} {line.strip()}"
     schemas = None
     getter = getattr(tools, "schemas", None)
     if callable(getter):
@@ -100,6 +97,9 @@ def opening_context(
         if found:
             schemas = list(found)
     return content, greeting, schemas
+
+
+GREETING_FALLBACK_SECS = 2.0
 
 
 def greeting_frame(text: str) -> TTSSpeakFrame:
@@ -161,6 +161,8 @@ async def run_bot(
         context=context,
     )
     bundle.tracker.on_user_activity = lifecycle.note_user_activity
+    bundle.tracker.on_user_speaking = lifecycle.note_user_speaking
+    bundle.tracker.on_user_turn_ended = lifecycle.note_user_turn_ended
     bundle.tracker.on_bot_audio = lifecycle.note_bot_audio
     bundle.tracker.on_bot_stopped = lifecycle.note_bot_stopped
 
@@ -183,11 +185,37 @@ async def run_bot(
         if action in {LifecycleAction.end_idle, LifecycleAction.end_max}:
             await worker.queue_frames([EndFrame()])
 
+    greeted = False
+
+    async def greet(trigger: str) -> None:
+        # Greeting is pre-written text. It is not an LLM turn. Said once per call.
+        nonlocal greeted
+        if greeted:
+            return
+        greeted = True
+        logger.info("greeting", call_id=params.call_id, trigger=trigger)
+        emit = getattr(getattr(deps, "telemetry", None), "emit", None)
+        if callable(emit):
+            emit("greeting.queued", trigger=trigger)
+        await worker.queue_frames([greeting_frame(greeting)])
+
+    @bundle.rtvi.event_handler("on_client_ready")  # type: ignore[untyped-decorator]
+    async def _on_client_ready(rtvi: Any) -> None:
+        # The browser sends this when the caller presses Start and the media path is up.
+        await rtvi.set_bot_ready()
+        await greet("client_ready")
+
     @transport.event_handler("on_client_connected")  # type: ignore[untyped-decorator]
     async def _on_connected(_transport: Any, _client: Any) -> None:
-        # Greeting is pre-written text. It is not an LLM turn.
-        logger.info("greeting", call_id=params.call_id)
-        await worker.queue_frames([greeting_frame(greeting)])
+        # Fallback: greet anyway if the browser never reports ready.
+        await asyncio.sleep(GREETING_FALLBACK_SECS)
+        await greet("connected_fallback")
+
+    @transport.event_handler("on_client_disconnected")  # type: ignore[untyped-decorator]
+    async def _on_disconnected(_transport: Any, _client: Any) -> None:
+        # The caller hung up or closed the tab: stop the pipeline, mic and all.
+        logger.info("client disconnected", call_id=params.call_id)
+        await worker.cancel(reason="client disconnected")
 
     flow_factory = getattr(deps, "flow_factory", None)
     if flow_factory is not None and hasattr(flow_factory, "build"):

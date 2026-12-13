@@ -119,6 +119,17 @@ def install_loopback_host_candidates() -> None:
     get_host_addresses._includes_loopback = True  # type: ignore[attr-defined]
     ice.get_host_addresses = get_host_addresses
 
+    # A public STUN server never answers a query sent from a loopback socket, so the
+    # library would wait out its 5 second limit before the call could start.
+    query = ice.server_reflexive_candidate
+
+    async def server_reflexive_candidate(protocol: Any, stun_server: tuple[str, int]) -> Any:
+        if protocol.local_candidate.host in ("127.0.0.1", "::1"):
+            raise OSError("no STUN query from loopback")
+        return await query(protocol, stun_server)
+
+    ice.server_reflexive_candidate = server_reflexive_candidate
+
 
 def rtc_ice_servers(settings: CallSettings) -> list[Any]:
     """aiortc ``RTCIceServer`` objects for ``SmallWebRTCConnection``."""

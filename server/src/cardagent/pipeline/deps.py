@@ -83,6 +83,8 @@ class BotDeps:
     tools: Any = field(default_factory=StubTools)
     memory: Any = field(default_factory=StubMemory)
     telemetry: Any = field(default_factory=StubTelemetry)
+    # Optional frame processor that runs just before each model call.
+    turn_hook: Any = None
 
 
 def stub_deps(catalog: Catalog | None = None) -> BotDeps:

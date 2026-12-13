@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from pipecat.frames.frames import (
     BotStartedSpeakingFrame,
     BotStoppedSpeakingFrame,
+    ErrorFrame,
     Frame,
     LLMContextUserTurnFrame,
     MetricsFrame,
     TranscriptionFrame,
+    TTSStartedFrame,
     UserStoppedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
 )
@@ -40,6 +45,9 @@ class TimingObserver(BaseObserver):
         self._pending_guard: float | None = None
         self._speech_end_ns: int | None = None
         self._early_transcript_ns: int | None = None
+        # Set by the telemetry that owns this observer: records a notice on the call journey.
+        self.on_notice: Callable[[str, dict[str, Any]], None] | None = None
+        self._seen_notices: set[str] = set()
 
     async def on_push_frame(self, data: FramePushed) -> None:
         if not data.first_push:
@@ -48,6 +56,7 @@ class TimingObserver(BaseObserver):
 
     async def note(self, frame: Frame, timestamp_ns: int) -> None:
         """Apply one frame. ``timestamp_ns`` is the pipeline clock."""
+        self._notice_for(frame)
         if isinstance(frame, VADUserStoppedSpeakingFrame):
             self._speech_end_ns = timestamp_ns - int(frame.stop_secs * 1_000_000_000)
             self._early_transcript_ns = None
@@ -86,6 +95,23 @@ class TimingObserver(BaseObserver):
             span.bot_started_ns = timestamp_ns
         elif isinstance(frame, BotStoppedSpeakingFrame):
             await self._finish()
+
+    def _notice_for(self, frame: Frame) -> None:
+        """Voice errors, and the first time the bot's voice starts, go on the journey."""
+        notify = self.on_notice
+        if notify is None:
+            return
+        if isinstance(frame, ErrorFrame):
+            notify("voice.error", {"message": str(frame.error)[:300], "fatal": frame.fatal})
+        elif isinstance(frame, TTSStartedFrame) and "bot.tts_started" not in self._seen_notices:
+            self._seen_notices.add("bot.tts_started")
+            notify("bot.tts_started", {})
+        elif (
+            isinstance(frame, BotStartedSpeakingFrame)
+            and "bot.first_audio" not in self._seen_notices
+        ):
+            self._seen_notices.add("bot.first_audio")
+            notify("bot.first_audio", {})
 
     def note_retrieval(self, latency_ms: float) -> None:
         """Lookup time for the reply that is in progress, or the next one."""
