@@ -21,7 +21,11 @@ class AdmissionDecision:
 
 
 class AdmissionController:
-    """Semaphore of ``MAX_CONCURRENT_CALLS`` plus a sliding hourly window."""
+    """Sliding hourly window. Open calls are not capped.
+
+    ``max_concurrent`` is accepted so an old ``MAX_CONCURRENT_CALLS`` value
+    does not crash startup. It does not refuse a call.
+    """
 
     def __init__(
         self,
@@ -51,9 +55,6 @@ class AdmissionController:
                 return AdmissionDecision(False, "rate_limited")
             recent.append(now)
             self._hits[ip_hash] = recent
-        # Zero turns the open-call cap off. A positive cap still refuses without queueing.
-        if self._max_concurrent > 0 and self._in_use >= self._max_concurrent:
-            return AdmissionDecision(False, "capacity")
         self._in_use += 1
         return AdmissionDecision(True)
 

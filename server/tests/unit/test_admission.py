@@ -6,16 +6,13 @@ from cardagent.transport.admission import AdmissionController
 from cardagent.transport.ids import hash_ip, is_uuid7, uuid7
 
 
-def test_capacity_refuses_without_queueing() -> None:
+def test_configured_cap_does_not_refuse() -> None:
     admission = AdmissionController(max_concurrent=2, rate_per_hour=10)
-    assert admission.try_admit("a").allowed
-    assert admission.try_admit("b").allowed
-    refused = admission.try_admit("c")
-    assert not refused.allowed
-    assert refused.error == "capacity"
-    assert admission.in_use == 2
-    admission.release()
-    assert admission.try_admit("c").allowed
+    for _ in range(5):
+        decision = admission.try_admit("a")
+        assert decision.allowed
+        assert decision.error is None
+    assert admission.in_use == 5
 
 
 def test_rate_limit_is_per_hash_and_does_not_use_a_slot() -> None:

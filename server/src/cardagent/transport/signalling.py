@@ -153,6 +153,10 @@ class SessionService:
             max_concurrent=self.call_settings.max_concurrent_calls,
             rate_per_hour=self.call_settings.rate_limit_per_ip_per_hour,
         )
+        logger.info(
+            "open calls are not capped",
+            rate_per_hour=self.call_settings.rate_limit_per_ip_per_hour,
+        )
         self._handler = handler or _default_handler(self.call_settings)
         self._run_bot = run_bot or _default_run_bot
         self._settings_factory = settings_factory or Settings
