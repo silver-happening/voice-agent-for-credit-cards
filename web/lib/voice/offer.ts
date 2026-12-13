@@ -76,6 +76,11 @@ export function readOfferLimit(body: unknown): OfferLimit | null {
   return null;
 }
 
+export function readVoiceUnavailable(body: unknown): boolean {
+  if (!body || typeof body !== "object" || !("error" in body)) return false;
+  return (body as { error: unknown }).error === "voice_unconfigured";
+}
+
 export function apiBase(): string {
   const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
   if (!configured) return "http://localhost:8000";
