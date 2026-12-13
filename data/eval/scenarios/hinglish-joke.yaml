@@ -1,0 +1,15 @@
+id: hinglish-joke
+language: hinglish
+goal: off_topic
+card_id: null
+outcome: info_only
+turns:
+  - role: user
+    text: "Ek joke suna do."
+  - role: assistant
+    text: "Ek joke suna deti hoon."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "I can help with HDFC credit cards"

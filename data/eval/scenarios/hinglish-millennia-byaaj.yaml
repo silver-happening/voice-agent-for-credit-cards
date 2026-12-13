@@ -1,0 +1,15 @@
+id: hinglish-millennia-byaaj
+language: hinglish
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "Poora bill na bharun to byaaj kitna lagega?"
+  - role: assistant
+    text: "Millennia ka byaaj 3.75% mahine ka hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "3.75"

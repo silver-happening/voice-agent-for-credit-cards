@@ -1,0 +1,18 @@
+id: moneyback-apply-lead
+language: en
+goal: apply
+card_id: hdfc-moneyback-plus
+outcome: lead_captured
+turns:
+  - role: user
+    text: "I want to apply for MoneyBack+."
+  - role: assistant
+    text: "MoneyBack+ annual fee is ₹500."
+  - role: user
+    text: "What interest applies if I pay only the minimum?"
+  - role: assistant
+    text: "Interest is 3.75% a month and the most important terms will be shared before you apply."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

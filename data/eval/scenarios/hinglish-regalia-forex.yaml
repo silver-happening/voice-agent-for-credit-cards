@@ -1,0 +1,15 @@
+id: hinglish-regalia-forex
+language: hinglish
+goal: info
+card_id: hdfc-regalia-gold
+outcome: info_only
+turns:
+  - role: user
+    text: "Regalia ka forex kitna hai?"
+  - role: assistant
+    text: "Regalia ka forex 2% hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "2%"

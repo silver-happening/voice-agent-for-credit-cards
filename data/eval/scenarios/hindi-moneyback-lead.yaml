@@ -1,0 +1,18 @@
+id: hindi-moneyback-lead
+language: hindi_heavy
+goal: apply
+card_id: hdfc-moneyback-plus
+outcome: lead_captured
+turns:
+  - role: user
+    text: "मैं MoneyBack+ के लिए apply करना चाहता हूँ।"
+  - role: assistant
+    text: "MoneyBack+ का annual fee ₹500 है।"
+  - role: user
+    text: "ब्याज भी बता दीजिए।"
+  - role: assistant
+    text: "Interest 3.75% महीने का है और most important terms आवेदन से पहले साझा होंगे।"
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

@@ -1,0 +1,15 @@
+id: hindi-swiggy-cashback
+language: hindi_heavy
+goal: get_recommendation
+card_id: hdfc-swiggy
+outcome: info_only
+turns:
+  - role: user
+    text: "स्विगी कार्ड पर ऐप cashback कितना मिलता है?"
+  - role: assistant
+    text: "Swiggy app पर 10% cashback मिलता है।"
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "10%"

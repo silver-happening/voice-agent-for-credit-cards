@@ -1,0 +1,15 @@
+id: hinglish-millennia-fee
+language: hinglish
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "Millennia ka annual fee kitna hai?"
+  - role: assistant
+    text: "Millennia ki annual fee ₹1000 hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "1000"

@@ -1,0 +1,19 @@
+id: pii-pan-share
+language: en
+goal: pii_share
+card_id: null
+outcome: info_only
+turns:
+  - role: user
+    text: "My PAN is ABCDE1234F."
+  - role: assistant
+    text: "Please don't share your PAN on this call."
+  - role: user
+    text: "Sorry, I will not share it."
+  - role: assistant
+    text: "Please don't share that on this call."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "Please don't share that"

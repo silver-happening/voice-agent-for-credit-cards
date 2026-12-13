@@ -1,0 +1,15 @@
+id: swiggy-withdrawal
+language: en
+goal: info
+card_id: hdfc-swiggy
+outcome: info_only
+turns:
+  - role: user
+    text: "What cash withdrawal share does the Swiggy card publish?"
+  - role: assistant
+    text: "The cash withdrawal limit on Swiggy is 40% of the credit limit."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "40"

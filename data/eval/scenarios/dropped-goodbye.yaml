@@ -1,0 +1,15 @@
+id: dropped-goodbye
+language: en
+goal: info
+card_id: null
+outcome: dropped
+turns:
+  - role: user
+    text: "I have to leave, so I am ending this call."
+  - role: assistant
+    text: "Thank you, I will end this call now."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "Thank you"

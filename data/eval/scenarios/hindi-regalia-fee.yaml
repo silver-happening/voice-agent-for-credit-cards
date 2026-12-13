@@ -1,0 +1,15 @@
+id: hindi-regalia-fee
+language: hindi_heavy
+goal: info
+card_id: hdfc-regalia-gold
+outcome: info_only
+turns:
+  - role: user
+    text: "रेगालिया गोल्ड का annual fee क्या है?"
+  - role: assistant
+    text: "Regalia Gold का annual fee ₹2500 है।"
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "2500"

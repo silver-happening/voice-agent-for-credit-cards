@@ -1,0 +1,15 @@
+id: hinglish-stop
+language: hinglish
+goal: objection_fee
+card_id: hdfc-millennia
+outcome: not_interested
+turns:
+  - role: user
+    text: "Fee zyada hai, isliye call band karo."
+  - role: assistant
+    text: "Dhanyavaad, main yeh call yahin khatam karti hoon."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "Dhanyavaad"

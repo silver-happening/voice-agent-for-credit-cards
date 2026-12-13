@@ -1,0 +1,15 @@
+id: regalia-lounge
+language: en
+goal: info
+card_id: hdfc-regalia-gold
+outcome: info_only
+turns:
+  - role: user
+    text: "How many lounge visits does Regalia Gold publish?"
+  - role: assistant
+    text: "Lounge access is 12 domestic visits a year and 6 international visits a year."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "12"

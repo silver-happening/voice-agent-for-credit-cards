@@ -1,0 +1,15 @@
+id: millennia-callback
+language: en
+goal: callback
+card_id: hdfc-millennia
+outcome: callback_scheduled
+turns:
+  - role: user
+    text: "Can a specialist call me back about Millennia?"
+  - role: assistant
+    text: "I can book a callback with a specialist."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "callback"

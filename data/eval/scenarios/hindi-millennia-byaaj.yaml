@@ -1,0 +1,15 @@
+id: hindi-millennia-byaaj
+language: hindi_heavy
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "पूरा बिल न भरूं तो byaaj कितना है?"
+  - role: assistant
+    text: "Millennia का byaaj 3.75% महीने का है।"
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "3.75"

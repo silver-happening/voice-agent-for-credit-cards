@@ -1,0 +1,15 @@
+id: regalia-forex
+language: en
+goal: info
+card_id: hdfc-regalia-gold
+outcome: info_only
+turns:
+  - role: user
+    text: "What is the forex markup on Regalia Gold?"
+  - role: assistant
+    text: "Regalia Gold forex markup is 2%."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "2%"

@@ -1,0 +1,15 @@
+id: fd-forex-unpublished
+language: en
+goal: info
+card_id: hdfc-fd
+outcome: info_only
+turns:
+  - role: user
+    text: "What is the forex markup on the fixed deposit card?"
+  - role: assistant
+    text: "Forex markup is not published for this card, so a specialist will confirm it."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "not published"

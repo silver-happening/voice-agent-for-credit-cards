@@ -1,0 +1,15 @@
+id: stop-not-interested
+language: en
+goal: objection_fee
+card_id: hdfc-millennia
+outcome: not_interested
+turns:
+  - role: user
+    text: "The fee is too high, so please stop."
+  - role: assistant
+    text: "Thank you, I will end this call now."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "Thank you"
