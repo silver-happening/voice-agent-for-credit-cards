@@ -2,8 +2,21 @@
 
 from __future__ import annotations
 
-from cardagent.config import CallSettings
-from cardagent.transport.ice import ice_servers, mint_turn_rest_credentials, parse_cors_origins
+import asyncio
+
+import httpx
+from aiortc import RTCPeerConnection, RTCSessionDescription
+
+from cardagent.app import create_app
+from cardagent.config import CallSettings, Settings
+from cardagent.transport.ice import (
+    ice_servers,
+    install_loopback_host_candidates,
+    mint_turn_rest_credentials,
+    parse_cors_origins,
+)
+from cardagent.transport.ids import uuid7
+from cardagent.transport.signalling import SessionService
 
 
 def test_default_ice_list_includes_stun() -> None:
@@ -40,6 +53,77 @@ def test_static_turn_username_is_kept() -> None:
     )
     assert servers[-1]["username"] == "static-user"
     assert servers[-1]["credential"] == "static-pass"
+
+
+def _host_candidates(sdp: str, host: str) -> list[str]:
+    return [
+        line
+        for line in sdp.splitlines()
+        if line.startswith("a=candidate:") and f" {host} " in line and "typ host" in line
+    ]
+
+
+async def test_offer_answer_includes_loopback() -> None:
+    """The live handler, not only the helper, puts loopback in the answer."""
+    caller = RTCPeerConnection()
+    caller.addTransceiver("audio", direction="sendrecv")
+    offer = await caller.createOffer()
+    await caller.setLocalDescription(offer)
+    description = caller.localDescription
+    assert description is not None
+    await caller.close()
+
+    async def run_bot(*_args: object) -> None:
+        await asyncio.Event().wait()
+
+    service = SessionService(
+        call_settings=CallSettings(ice_servers_json="[]"),
+        run_bot=run_bot,
+        settings_factory=lambda: Settings(sarvam_api_key="test-sarvam-key"),
+        deps_factory=lambda: None,
+    )
+    app = create_app(session=service)
+    transport = httpx.ASGITransport(app=app)
+    try:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/api/offer",
+                json={
+                    "sdp": description.sdp,
+                    "type": description.type,
+                    "visitor_id": uuid7(),
+                    "phone_e164": "+919876543210",
+                    "client": {"ua": "pytest", "tz": "Asia/Kolkata"},
+                },
+            )
+        assert response.status_code == 200, response.text
+        assert _host_candidates(response.json()["sdp"], "127.0.0.1")
+    finally:
+        await service.shutdown()
+
+
+async def test_answer_includes_loopback_host() -> None:
+    install_loopback_host_candidates()
+    caller = RTCPeerConnection()
+    answerer = RTCPeerConnection()
+    try:
+        caller.addTransceiver("audio", direction="sendrecv")
+        offer = await caller.createOffer()
+        await caller.setLocalDescription(offer)
+        description = caller.localDescription
+        assert description is not None
+        await answerer.setRemoteDescription(
+            RTCSessionDescription(sdp=description.sdp, type=description.type)
+        )
+        answer = await answerer.createAnswer()
+        await answerer.setLocalDescription(answer)
+        local = answerer.localDescription
+        assert local is not None
+        assert _host_candidates(local.sdp, "127.0.0.1")
+        assert _host_candidates(local.sdp, "::1")
+    finally:
+        await caller.close()
+        await answerer.close()
 
 
 def test_cors_accepts_commas_and_json() -> None:

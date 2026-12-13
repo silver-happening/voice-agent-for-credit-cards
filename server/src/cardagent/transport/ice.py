@@ -93,6 +93,33 @@ def ice_servers(settings: CallSettings, *, now: float | None = None) -> list[dic
     return servers
 
 
+def install_loopback_host_candidates() -> None:
+    """Offer 127.0.0.1 and ::1 to a browser on this machine.
+
+    The ICE library skips loopback on purpose. Every host socket is then bound
+    to some other interface, and the answer never contains an address the
+    browser can reach. Chrome hides its own host address behind an mDNS name,
+    so the check stays on "checking", the page leaves Connecting, and the call
+    never opens. A browser on another machine ignores these two candidates.
+    """
+    import aioice.ice as ice
+
+    current = ice.get_host_addresses
+    if getattr(current, "_includes_loopback", False):
+        return
+
+    def get_host_addresses(use_ipv4: bool, use_ipv6: bool) -> list[str]:
+        addresses = list(current(use_ipv4, use_ipv6))
+        if use_ipv4 and "127.0.0.1" not in addresses:
+            addresses.insert(0, "127.0.0.1")
+        if use_ipv6 and "::1" not in addresses:
+            addresses.insert(0, "::1")
+        return addresses
+
+    get_host_addresses._includes_loopback = True  # type: ignore[attr-defined]
+    ice.get_host_addresses = get_host_addresses
+
+
 def rtc_ice_servers(settings: CallSettings) -> list[Any]:
     """aiortc ``RTCIceServer`` objects for ``SmallWebRTCConnection``."""
     from aiortc import RTCIceServer

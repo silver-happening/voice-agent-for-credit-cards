@@ -25,7 +25,7 @@ The API reads provider keys from the process environment. It does not read `.env
 
 ## Secrets
 
-A spoken call needs `SARVAM_API_KEY` exported in the same terminal as `make dev`, then the call page at http://localhost:3000 on that machine. When the variable is unset, the voice process refuses the call before speech-to-text starts, and the page says so. A browser pointed at a remote voice process still cannot show captions unless that process has the key and a TURN relay (`TURN_URL`). STUN alone leaves the browser's ICE check unfinished, and captions travel on the data channel that check opens. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
+A spoken call needs `SARVAM_API_KEY` exported in the same terminal as `make dev`, then the call page at http://localhost:3000 on that machine. When the variable is unset, the voice process refuses the call before speech-to-text starts, and the page says so. The voice process includes 127.0.0.1 in its ICE answer so that browser can finish the check. A browser pointed at a remote voice process still cannot show captions unless that process has the key and a TURN relay (`TURN_URL`). STUN alone leaves the browser's ICE check unfinished, and captions travel on the data channel that check opens. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
 
 ## Checks
 
