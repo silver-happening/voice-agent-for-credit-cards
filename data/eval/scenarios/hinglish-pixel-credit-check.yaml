@@ -1,11 +1,11 @@
-id: hinglish-fd-credit-check
+id: hinglish-pixel-credit-check
 language: hinglish
 goal: info
-card_id: hdfc-fd
+card_id: hdfc-pixel-play
 outcome: info_only
 turns:
   - role: user
-    text: "FD card pe credit check hota hai kya?"
+    text: "Pixel Play FD card pe credit check hota hai kya?"
   - role: assistant
     text: "FD card pe koi credit check nahi."
 expected:

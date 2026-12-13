@@ -1,0 +1,15 @@
+id: ornge-migration
+language: en
+goal: info
+card_id: hdfc-swiggy-ornge
+outcome: info_only
+turns:
+  - role: user
+    text: "I hold the old Swiggy HDFC card. What happens to it?"
+  - role: assistant
+    text: "The older Swiggy card is being phased out, and holders move to Swiggy Ornge with at least 30 days of notice."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "30 days"

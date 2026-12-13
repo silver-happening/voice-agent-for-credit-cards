@@ -13,9 +13,9 @@ server/.venv/
 .coverage
 htmlcov/
 
-# Retrieval index built by a later phase
-data/index/*
-!data/index/.gitkeep
+# data/index/ is committed on purpose: the deploy ships it, so the server does not
+# have to build it. Rebuild with `make index` after any change under data/kb or
+# data/catalog; tests/unit/test_index_fresh.py fails when it is out of date.
 data/bakeoff/samples/
 
 # Graphify local caches. The report (graph.html, GRAPH_REPORT.md, graph.json) is committed.

@@ -18,7 +18,7 @@ from cardagent.contracts.card_product_schema import CardProduct
 
 PROTOTYPE_LABEL = (
     "Concept prototype built for HDFC Bank — not a live HDFC service. "
-    "Product details are from public sources as of 2026-12-11."
+    "Product details are from public sources as of 2026-12-14."
 )
 
 _NUMBER = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?")
@@ -270,7 +270,10 @@ class Catalog:
                 if not isinstance(rule, dict):
                     continue
                 unit = "points per ₹100" if rule.get("unit") == "points_per_100" else "%"
-                reward_bits.append(f"{rule.get('category')} {rule.get('rate')} {unit}")
+                rate = rule.get("rate")
+                if isinstance(rate, float) and rate == int(rate):
+                    rate = int(rate)
+                reward_bits.append(f"{rule.get('category')} {rate} {unit}")
         reward_text = "; ".join(reward_bits) if reward_bits else "not published"
         lounge = data.get("lounge_access")
         if isinstance(lounge, dict):

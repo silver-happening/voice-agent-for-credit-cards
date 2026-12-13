@@ -36,6 +36,7 @@ def load_kb_sections(root: Path | None = None) -> list[KbSection]:
     base = root if root is not None else kb_root()
     sections: list[KbSection] = []
     sections.extend(_load_faq_dir(base / "faq"))
+    sections.extend(_load_faq_dir(base / "cards"))
     sections.extend(_load_policy_dir(base / "policies"))
     ids = [section.chunk_id for section in sections]
     if len(ids) != len(set(ids)):

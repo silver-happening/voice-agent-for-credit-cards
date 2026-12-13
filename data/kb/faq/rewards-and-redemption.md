@@ -1,11 +1,16 @@
 ---
 topic: rewards-and-redemption
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: How much cashback does Millennia give on online partners?
@@ -18,10 +23,10 @@ chunk_id: faq-millennia-other-rewards
 
 Millennia pays 1% cashback on other eligible spends, also capped at ₹1000 a month. Statement redemption is at ₹1 per reward point, and a minimum of 500 points is required.
 
-## Q: How does Swiggy cashback work?
-chunk_id: faq-swiggy-rewards
+## Q: How does Swiggy Ornge cashback work?
+chunk_id: faq-ornge-rewards
 
-On the Swiggy HDFC Bank Credit Card, Swiggy app spends earn 10% cashback capped at ₹1500, online spends earn 5% capped at ₹1500, and other spends earn 1% capped at ₹500. Caps are per billing cycle.
+On Swiggy Ornge, Swiggy app spends earn 5% cashback capped at ₹1500 a billing cycle, select online merchants earn 5% with no separate cap stored, and other spends earn 1% capped at ₹1000 a billing cycle. The cashback is credited against the outstanding amount.
 
 ## Q: How do MoneyBack+ points work?
 chunk_id: faq-moneyback-rewards
@@ -31,19 +36,14 @@ MoneyBack+ earns 10 points per ₹100 on partner merchants and 1 point per ₹10
 ## Q: How do Regalia Gold points work?
 chunk_id: faq-regalia-rewards
 
-Regalia Gold earns 2.5 points per ₹100 on retail spends. The product page states that as 5 reward points per ₹200. Catalogue redemption is ₹99 per request.
+Regalia Gold earns 2.5 points per ₹100 on retail spends. The product page states that as 5 reward points per ₹200.
 
-## Q: Is there a minimum transaction for Swiggy cashback?
-chunk_id: faq-swiggy-min-transaction
+## Q: Is there a minimum transaction for Swiggy Ornge cashback?
+chunk_id: faq-ornge-min-transaction
 
-Cashback on the Swiggy HDFC Bank Credit Card is not applicable on a transaction below ₹100.
+The Swiggy Ornge page says a cardholder must make a minimum transaction of ₹249 to earn the 5% cashback.
 
 ## Q: When do points expire?
 chunk_id: faq-reward-expiry
 
-On MoneyBack+ and on Millennia, unredeemed points lapse after 2 years. The fixed-deposit page does not publish one expiry, because rewards follow the variant.
-
-## Q: Does the fixed-deposit card have its own reward rate?
-chunk_id: faq-fd-rewards
-
-The fixed-deposit card does not store one reward rate. Rewards follow the variant the bank issues, and a specialist will confirm them.
+On MoneyBack+, Millennia, IndianOil Fuel Points, and Pixel Play CashPoints, unredeemed points lapse after 2 years. Tata Neu NeuCoins must be claimed within 12 months. Swiggy Ornge cashback is credited against the outstanding amount, so it does not expire.

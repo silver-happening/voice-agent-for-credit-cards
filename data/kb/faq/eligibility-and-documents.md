@@ -1,11 +1,16 @@
 ---
 topic: eligibility-and-documents
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: What age can apply for MoneyBack+?
@@ -32,16 +37,6 @@ Millennia stores a minimum income of ₹420000 a year, from salaried net monthly
 chunk_id: faq-regalia-eligibility
 
 Regalia Gold stores age from 21 to 65 and minimum income of ₹1800000 a year. The page also says salaried applicants stop at 60, government monthly income is above ₹100000, and non-government monthly income is above ₹150000.
-
-## Q: Who can apply for the Swiggy HDFC Bank Credit Card?
-chunk_id: faq-swiggy-eligibility
-
-The Swiggy HDFC Bank Credit Card stores age from 21 to 65 and minimum income of ₹180000 a year. Salaried applicants on the page are 21 to 60 with monthly income of ₹15000 and above. Self-employed ITR is above ₹600000.
-
-## Q: Who can apply for the fixed-deposit card?
-chunk_id: faq-fd-eligibility
-
-The fixed-deposit card is for age 18 to 75, against a deposit of at least ₹15000. The credit limit on the page is 90% of that deposit. The page says income proof is not required.
 
 ## Q: Does eligibility mean the card is approved?
 chunk_id: faq-not-an-approval

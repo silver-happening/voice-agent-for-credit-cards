@@ -1,11 +1,16 @@
 ---
 topic: grievance-redressal
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 chunk_id: policy-grievance
 ---
 ## Grievance redressal

@@ -1,11 +1,16 @@
 ---
 topic: lounge-and-travel
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: How many lounge visits does Regalia Gold include?
@@ -23,12 +28,12 @@ chunk_id: faq-moneyback-lounge
 
 The MoneyBack+ page we used does not state complimentary airport lounge visits. Do not invent a visit count.
 
-## Q: Does the Swiggy card include a lounge or golf?
-chunk_id: faq-swiggy-golf
+## Q: Does Swiggy Ornge include a lounge or golf?
+chunk_id: faq-ornge-golf
 
-The Swiggy HDFC Bank Credit Card page we used does not state airport lounge visits. It does state 12 golf lessons a year and 4 complimentary rounds. Do not describe that as lounge access.
+The Swiggy Ornge page we used does not state airport lounge visits. It does state 12 golf lessons a year and 4 complimentary rounds each calendar year on the Mastercard golf program. Do not describe that as lounge access.
 
-## Q: Does the fixed-deposit card include a lounge?
-chunk_id: faq-fd-lounge
+## Q: Which cards state unlimited lounge access?
+chunk_id: faq-lounge-unlimited
 
-The fixed-deposit page does not publish one lounge benefit. It follows the variant the bank issues. A specialist will confirm it. The limit on the page is 90% of a deposit of at least ₹15000.
+Infinia and Diners Club Black state unlimited lounge access for the primary and add-on cardholder, so no visit count is stored. The Infinia page names Priority Pass for international lounges, and the Diners Club Black page says 1300 or more lounges.

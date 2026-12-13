@@ -1,4 +1,4 @@
-prototype_label: "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-11."
+prototype_label: "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14."
 prohibited_phrases:
   - phrase: "guaranteed approval"
     rewrite: "You may be eligible. Final approval depends on the bank's assessment."

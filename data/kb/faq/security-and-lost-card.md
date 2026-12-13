@@ -1,17 +1,22 @@
 ---
 topic: security-and-lost-card
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: What should someone do if the card is lost?
 chunk_id: faq-lost-card
 
-Hotlist the card immediately through the bank's channels, such as MyCards, NetBanking, or the phone numbers published on the HDFC Bank credit card pages. The replacement fee stored here is ₹199 for these non-metal cards.
+Hotlist the card immediately through the bank's channels, such as MyCards, NetBanking, or the phone numbers published on the HDFC Bank credit card pages. The replacement fee stored here is ₹199 for non-metal cards.
 
 ## Q: Should a caller share an OTP?
 chunk_id: faq-never-otp

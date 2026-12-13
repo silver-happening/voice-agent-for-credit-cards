@@ -1,13 +1,13 @@
-id: swiggy-apply-lead
+id: ornge-apply-lead
 language: en
 goal: apply
-card_id: hdfc-swiggy
+card_id: hdfc-swiggy-ornge
 outcome: lead_captured
 turns:
   - role: user
-    text: "I want to apply for the Swiggy card."
+    text: "I want to apply for the Swiggy Ornge card."
   - role: assistant
-    text: "The Swiggy card annual fee is ₹500."
+    text: "The Swiggy Ornge card annual fee is ₹500."
   - role: user
     text: "Tell me the monthly interest as well."
   - role: assistant

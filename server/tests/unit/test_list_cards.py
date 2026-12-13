@@ -16,7 +16,7 @@ def test_list_returns_every_card_in_catalog_order() -> None:
     assert result["ok"] is True
     cards = result["data"]["cards"]
     assert [card["id"] for card in cards] == [card.id for card in catalog.all()]
-    assert len(cards) == 5
+    assert len(cards) == 10
 
 
 def test_query_filters_and_does_not_rank() -> None:

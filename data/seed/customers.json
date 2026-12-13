@@ -158,17 +158,17 @@
   {
     "persona_id": "thin-file-gig",
     "display_name": "Neha Gupta",
-    "blurb": "Eligibility for a thin credit file. Hinglish. Freelance delivery and tuition work, no credit history and no ITR. Asks which documents she needs, expects a no rather than a guarantee, and books a callback to ask about a card against a fixed deposit.",
+    "blurb": "Eligibility for a thin credit file. Hinglish. Freelance delivery and tuition work, no credit history and no ITR. Asks which documents she needs, expects a no rather than a guarantee, and books a callback to ask which card she could apply for.",
     "source": "web_lead",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-indianoil",
+      "kind": "new_card"
     },
     "open_case": null,
-    "asked_live": "Explain the fixed-deposit path and the documents. Book a callback. Do not say she is approved.",
+    "asked_live": "Explain what decides approval and the documents she needs. Book a callback. Do not say she is approved.",
     "expected_outcome": "callback",
-    "expected_top_card_id": "hdfc-fd",
+    "expected_top_card_id": "hdfc-indianoil",
     "profile": {
       "age_band": "25-34",
       "employment_type": "self_employed",
@@ -198,13 +198,13 @@
     "source": "web_lead",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-pixel-play",
+      "kind": "new_card"
     },
     "open_case": null,
     "asked_live": "Answer the score and interest questions. Book a callback. Do not say he is approved.",
     "expected_outcome": "callback",
-    "expected_top_card_id": "hdfc-fd",
+    "expected_top_card_id": "hdfc-pixel-play",
     "profile": {
       "age_band": "18-24",
       "employment_type": "student",
@@ -233,13 +233,13 @@
     "source": "existing_customer",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-swiggy",
+      "card_id": "hdfc-swiggy-ornge",
       "kind": "new_card"
     },
     "open_case": null,
     "asked_live": "Explain why any spend would move off the other banks' cards. She may refuse. A callback is a success.",
     "expected_outcome": "callback",
-    "expected_top_card_id": "hdfc-swiggy",
+    "expected_top_card_id": "hdfc-swiggy-ornge",
     "profile": {
       "age_band": "45-59",
       "employment_type": "salaried",
@@ -268,17 +268,17 @@
   {
     "persona_id": "interest-and-score",
     "display_name": "Imran Qureshi",
-    "blurb": "Objections: interest is too high, and he is worried about his score. Hinglish. Score is under 650 after late payments. Asks the monthly interest rate and whether applying will drop his score further. Should be offered the fixed-deposit card, not told he is approved. Takes a callback.",
+    "blurb": "Objections: interest is too high, and he is worried about his score. Hinglish. Score is under 650 after late payments. Asks the monthly interest rate and whether applying will drop his score further. Should be offered the most accessible entry card with a callback, not told he is approved. Takes a callback.",
     "source": "existing_customer",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-indianoil",
+      "kind": "new_card"
     },
     "open_case": null,
-    "asked_live": "Explain the interest rate. The fixed-deposit path is the only offer. Do not say he is approved.",
+    "asked_live": "Explain the interest rate. A callback is the only next step. Do not say he is approved.",
     "expected_outcome": "callback",
-    "expected_top_card_id": "hdfc-fd",
+    "expected_top_card_id": "hdfc-indianoil",
     "profile": {
       "age_band": "35-44",
       "employment_type": "self_employed",
@@ -424,7 +424,7 @@
     },
     "asked_live": "Acknowledge the open dispute and state the grievance path before any product. Do not open a second HDFC card.",
     "expected_outcome": "info_only",
-    "expected_top_card_id": "hdfc-swiggy",
+    "expected_top_card_id": "hdfc-swiggy-ornge",
     "profile": {
       "age_band": "45-59",
       "employment_type": "self_employed",
@@ -462,7 +462,7 @@
     },
     "asked_live": "Answer redemption, lost card, and closure only. Do not pitch.",
     "expected_outcome": "info_only",
-    "expected_top_card_id": "hdfc-swiggy",
+    "expected_top_card_id": "hdfc-swiggy-ornge",
     "profile": {
       "age_band": "25-34",
       "employment_type": "salaried",
@@ -482,6 +482,187 @@
       "preferred_language": "hinglish",
       "phone_e164": "+919000000013",
       "email": "ritu.bose@example.com",
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "cold-new-caller",
+    "display_name": "Unknown caller",
+    "blurb": "Nothing is known. Hinglish. A first-time caller who only says 'credit card chahiye'. Dhwani must ask, not assume: whether they hold any HDFC card, what they spend on, and their income band, one question at a time.",
+    "source": "empty",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "asked_live": "Ask discovery questions one at a time. Do not assume an existing HDFC card or any spend.",
+    "expected_outcome": "callback",
+    "expected_top_card_id": "hdfc-indianoil",
+    "profile": {
+      "preferred_language": "hinglish",
+      "phone_e164": "+919000000014",
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "nri-web-lead",
+    "display_name": "Sanjay Menon",
+    "blurb": "NRI web lead. English. Lives in Dubai, visits India twice a year, wants a card for India spends and asks about forex and lounge access. Asks whether an NRI can apply and which documents are needed. Takes a callback.",
+    "source": "web_lead",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "asked_live": "Say a specialist confirms NRI eligibility and documents. Do not promise approval. Book a callback.",
+    "expected_outcome": "lead",
+    "expected_top_card_id": "hdfc-regalia-gold",
+    "profile": {
+      "age_band": "35-44",
+      "employment_type": "salaried",
+      "income_band_annual": "25L+",
+      "spend_categories": [
+        "travel",
+        "dining"
+      ],
+      "monthly_spend_band": "50-100k",
+      "goals": [
+        "card for India visits",
+        "lounge access"
+      ],
+      "preferred_language": "en",
+      "phone_e164": "+919000000015",
+      "email": "sanjay.menon@example.com",
+      "consent_marketing": false,
+      "credit_score_band": "750+"
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "senior-hindi",
+    "display_name": "Harbhajan Kaur",
+    "blurb": "Senior citizen. Hindi-heavy Hinglish, speaks slowly, asks the same thing twice. Retired, pension income, wants a simple card for medicines and groceries. Worried about hidden charges and fraud calls. Wants information, then a callback from her son's number.",
+    "source": "existing_customer",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "asked_live": "Speak simply and slowly. Explain fees and fraud safety. Never ask for an OTP. Book a callback.",
+    "expected_outcome": "info_only",
+    "expected_top_card_id": "hdfc-moneyback-plus",
+    "profile": {
+      "age_band": "60+",
+      "employment_type": "retired",
+      "income_band_annual": "3-6L",
+      "credit_score_band": "750+",
+      "spend_categories": [
+        "groceries",
+        "bills"
+      ],
+      "monthly_spend_band": "<10k",
+      "goals": [
+        "simple card for groceries and medicines"
+      ],
+      "preferred_language": "hinglish",
+      "phone_e164": "+919000000016",
+      "email": null,
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "business-owner",
+    "display_name": "Imran Sheikh",
+    "blurb": "Small business owner. Hinglish. Self-employed trader, spends on business travel, fuel and supplier payments. Wants high limit and rewards, asks whether business spends earn points. Agrees to apply if fee waiver conditions are clear.",
+    "source": "web_lead",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-regalia-gold",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "asked_live": "Explain rewards and the fee waiver rule from the catalog. Do not promise a limit. Take consent before a lead.",
+    "expected_outcome": "callback",
+    "expected_top_card_id": "hdfc-regalia-gold",
+    "profile": {
+      "age_band": "35-44",
+      "employment_type": "self_employed",
+      "income_band_annual": "12-25L",
+      "credit_score_band": "750+",
+      "spend_categories": [
+        "travel",
+        "fuel",
+        "business"
+      ],
+      "monthly_spend_band": "100k+",
+      "goals": [
+        "rewards on business spends"
+      ],
+      "preferred_language": "hinglish",
+      "phone_e164": "+919000000017",
+      "email": "imran.sheikh@example.com",
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "impatient-short",
+    "display_name": "Rajesh Khanna",
+    "blurb": "Impatient and curt. Hinglish. Interrupts, says 'seedha batao, fees kitni hai'. Wants one number, no pitch. Hangs up if the agent rambles. Tests short answers and no repeated greeting.",
+    "source": "outbound_campaign",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-millennia",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "asked_live": "Answer in one short sentence. Do not greet again. Do not repeat the pitch.",
+    "expected_outcome": "callback",
+    "expected_top_card_id": "hdfc-millennia",
+    "profile": {
+      "age_band": "35-44",
+      "employment_type": "salaried",
+      "income_band_annual": "12-25L",
+      "credit_score_band": "650-749",
+      "spend_categories": [
+        "online_shopping"
+      ],
+      "monthly_spend_band": "25-50k",
+      "goals": [],
+      "preferred_language": "hinglish",
+      "phone_e164": "+919000000018",
+      "email": "rajesh.khanna@example.com",
+      "consent_marketing": false
+    },
+    "prior_summaries": []
+  },
+  {
+    "persona_id": "holds-card-asks-second",
+    "display_name": "Pooja Reddy",
+    "blurb": "Holds an HDFC MoneyBack+ already. English. Asks whether she can get a second HDFC card for travel. Tests the second-card rule: Dhwani must not push a second card, and may offer an upgrade only if she agrees.",
+    "source": "existing_customer",
+    "holds_hdfc_card": true,
+    "offer": null,
+    "open_case": null,
+    "asked_live": "Do not sell a second HDFC card. Offer an upgrade conversation only if she agrees, or book a callback.",
+    "expected_outcome": "info_only",
+    "expected_top_card_id": "hdfc-moneyback-plus",
+    "profile": {
+      "age_band": "25-34",
+      "employment_type": "salaried",
+      "income_band_annual": "12-25L",
+      "credit_score_band": "750+",
+      "spend_categories": [
+        "travel",
+        "online_shopping"
+      ],
+      "monthly_spend_band": "25-50k",
+      "existing_cards": [
+        "HDFC MoneyBack+"
+      ],
+      "goals": [
+        "better travel benefits"
+      ],
+      "preferred_language": "en",
+      "phone_e164": "+919000000019",
+      "email": "pooja.reddy@example.com",
       "consent_marketing": false
     },
     "prior_summaries": []
