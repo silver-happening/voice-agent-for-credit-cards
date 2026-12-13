@@ -65,9 +65,7 @@ class CallSettings(BaseSettings):
         case_sensitive=False,
     )
 
-    cors_origins: str = (
-        "http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000"
-    )
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000"
     transport: TransportName = "smallwebrtc"
     ice_servers_json: str = DEFAULT_ICE_SERVERS_JSON
     turn_url: str | None = None
@@ -107,10 +105,7 @@ class CallSettings(BaseSettings):
     @field_validator("cors_origins", mode="after")
     @classmethod
     def _default_cors(cls, value: str) -> str:
-        return (
-            value
-            or "http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000"
-        )
+        return value or "http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000"
 
     @field_validator("ice_servers_json", mode="after")
     @classmethod
