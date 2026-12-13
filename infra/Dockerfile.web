@@ -1,0 +1,74 @@
+# syntax=docker/dockerfile:1
+# Production image for the Next.js app in web/.
+# Build context is the repository root:
+#   docker build -f infra/Dockerfile.web --build-arg NEXT_PUBLIC_API_BASE_URL= .
+#
+# Standalone layout follows
+# https://github.com/vercel/next.js/blob/v15.5.29/examples/with-docker/Dockerfile
+# and https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+# Next 15 writes server.js at .next/standalone/<relative tracing root>/server.js.
+# With only web/pnpm-lock.yaml, that file is web/.next/standalone/server.js.
+# If a lockfile above web/ makes the tracing root the repo, it is
+# web/.next/standalone/web/server.js. Static files and public/ must sit
+# next to whichever server.js the build emitted. Next does not copy them.
+
+FROM node:22-alpine AS base
+RUN apk add --no-cache libc6-compat
+
+FROM base AS deps
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+WORKDIR /app/web
+COPY web/package.json web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+FROM base AS builder
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+WORKDIR /app/web
+COPY --from=deps /app/web/node_modules ./node_modules
+# Source only. Do not copy .env, .env.*, or host node_modules.
+COPY web/package.json web/pnpm-lock.yaml web/next.config.ts web/tsconfig.json web/postcss.config.mjs web/components.json ./
+RUN printf '%s\n' '/// <reference types="next" />' '/// <reference types="next/image-types/global" />' > next-env.d.ts
+COPY web/app ./app
+COPY web/components ./components
+COPY web/lib ./lib
+# web/public is optional in this repo. Create it, then fill it when the
+# build context has the directory, so standalone always has a public path.
+RUN --mount=type=bind,source=web,target=/src/web,ro \
+    mkdir -p public && \
+    if [ -d /src/web/public ]; then cp -a /src/web/public/. public/; fi
+
+# Empty means same-host API paths such as /api/offer. Do not default this
+# to localhost; resolveApiBase treats an empty value as same-origin in production.
+ARG NEXT_PUBLIC_API_BASE_URL
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+RUN pnpm build
+
+FROM base AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+COPY --from=builder --chown=nextjs:nodejs /app/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static /opt/next-static
+COPY --from=builder --chown=nextjs:nodejs /app/web/public /opt/next-public
+RUN set -eu; \
+    if [ -f web/server.js ]; then prefix=web; else prefix=.; fi; \
+    mkdir -p "$prefix/.next" "$prefix/public"; \
+    cp -a /opt/next-static "$prefix/.next/static"; \
+    find /opt/next-public -mindepth 1 -exec cp -a {} "$prefix/public/" \;; \
+    rm -rf /opt/next-static /opt/next-public; \
+    chown -R nextjs:nodejs /app
+
+USER nextjs
+EXPOSE 3000
+
+# Docker injects HOSTNAME as the container hostname and overrides the ENV
+# above. Export it again so server.js binds 0.0.0.0, per the Next output docs.
+CMD ["sh", "-c", "export HOSTNAME=0.0.0.0 PORT=3000; if [ -f web/server.js ]; then exec node web/server.js; else exec node server.js; fi"]

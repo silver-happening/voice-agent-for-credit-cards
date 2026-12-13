@@ -5,6 +5,7 @@ import {
   offerRequestData,
   readIceServers,
   readOfferLimit,
+  resolveApiBase,
   shapeOfferBody,
 } from "../lib/voice/offer";
 
@@ -95,5 +96,20 @@ describe("offer body", () => {
       readServiceError({ data: { message: "pipeline failed", fatal: true } }),
     ).toEqual({ message: "pipeline failed", fatal: true });
     expect(readServiceError(undefined)).toEqual({ message: "", fatal: true });
+  });
+
+  it("uses the same host for the public link", () => {
+    expect(resolveApiBase({ configured: undefined, production: false })).toBe(
+      "http://localhost:8000",
+    );
+    expect(resolveApiBase({ configured: undefined, production: true })).toBe(
+      "",
+    );
+    expect(
+      resolveApiBase({
+        configured: "https://voice.example/",
+        production: true,
+      }),
+    ).toBe("https://voice.example");
   });
 });

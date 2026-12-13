@@ -76,10 +76,21 @@ export function readOfferLimit(body: unknown): OfferLimit | null {
   return null;
 }
 
+export function resolveApiBase(input: {
+  configured: string | undefined;
+  production: boolean;
+}): string {
+  const configured = input.configured?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  if (!input.production) return "http://localhost:8000";
+  return "";
+}
+
 export function apiBase(): string {
-  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  if (!configured) return "http://localhost:8000";
-  return configured.replace(/\/$/, "");
+  return resolveApiBase({
+    configured: process.env.NEXT_PUBLIC_API_BASE_URL,
+    production: process.env.NODE_ENV === "production",
+  });
 }
 
 export function browserClientInfo(): OfferClient {
