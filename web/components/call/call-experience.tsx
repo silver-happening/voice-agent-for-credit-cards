@@ -28,7 +28,6 @@ import {
   type CallFailure,
 } from "@/lib/voice/messages";
 import { clientV2vMs } from "@/lib/voice/metrics";
-import { outboundBlock } from "@/lib/voice/outbound-gate";
 import {
   DEMO_PERSONAS,
   findPersona,
@@ -49,15 +48,10 @@ import { PersonaFan } from "./persona-fan";
 import { RecordingIndicator } from "./recording-indicator";
 import { StartDialog } from "./start-dialog";
 
-const CHECKING_WINDOW =
-  "Checking whether this outbound call is inside 10:00–19:00 India time.";
-
 export function CallExperience({
   personasEnabled,
-  now: fixedNow,
 }: {
   personasEnabled: boolean;
-  now?: Date;
 }) {
   const [phase, setPhase] = useState<CallPhase>("idle");
   const [captions, setCaptions] = useState<CaptionLine[]>([]);
@@ -70,7 +64,6 @@ export function CallExperience({
   const [toasts, setToasts] = useState<string[]>([]);
   const [stage, setStage] = useState<string | null>(null);
   const [recordingOff, setRecordingOff] = useState(false);
-  const [clock, setClock] = useState<Date | null>(fixedNow ?? null);
   const [client, setClient] = useState<PipecatClient | null>(null);
   const [phone, setPhone] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -87,14 +80,6 @@ export function CallExperience({
   const mutedRef = useRef(false);
   clientRef.current = client;
   mutedRef.current = muted;
-
-  const fixedTime = fixedNow?.getTime();
-  useEffect(() => {
-    if (fixedTime != null) return;
-    setClock(new Date());
-    const id = window.setInterval(() => setClock(new Date()), 30_000);
-    return () => window.clearInterval(id);
-  }, [fixedTime]);
 
   useEffect(() => {
     if (!personasEnabled) return;
@@ -113,10 +98,6 @@ export function CallExperience({
 
   const persona =
     personasEnabled && personaId ? findPersona(personaId, personas) : null;
-  const block = screenPopBlock(
-    personasEnabled ? persona : null,
-    fixedNow ?? clock,
-  );
 
   const handlers = useRef<VoiceHandlers>({
     onSignal: () => undefined,
@@ -200,7 +181,7 @@ export function CallExperience({
   const phoneE164 = indianMobileE164(shownPhone);
 
   async function start() {
-    if (starting.current || block.blocked || isLivePhase(phase)) return;
+    if (starting.current || isLivePhase(phase)) return;
     if (!phoneE164) return;
     starting.current = true;
     setFailure(null);
@@ -390,7 +371,6 @@ export function CallExperience({
           phoneValid={phoneE164 != null}
           callerType={personasEnabled ? personaType(persona) : null}
           persona={persona}
-          blockReason={block.reason}
           onPhone={setPhone}
           onClose={() => setDialogOpen(false)}
           onStart={() => {
@@ -403,17 +383,4 @@ export function CallExperience({
       <LiveAudio />
     </div>
   );
-}
-
-function screenPopBlock(
-  persona: DemoPersona | null,
-  now: Date | null,
-): { blocked: boolean; reason: string | null } {
-  if (!persona || persona.source !== "outbound_campaign") {
-    return { blocked: false, reason: null };
-  }
-  if (!now) return { blocked: true, reason: CHECKING_WINDOW };
-  const result = outboundBlock(persona, now);
-  if (!result.blocked) return { blocked: false, reason: null };
-  return { blocked: true, reason: result.reason };
 }

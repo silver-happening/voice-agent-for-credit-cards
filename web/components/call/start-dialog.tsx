@@ -14,7 +14,6 @@ export function StartDialog({
   phoneValid,
   callerType,
   persona,
-  blockReason,
   onPhone,
   onStart,
   onClose,
@@ -24,7 +23,6 @@ export function StartDialog({
   phoneValid: boolean;
   callerType: string | null;
   persona: DemoPersona | null;
-  blockReason: string | null;
   onPhone: (value: string) => void;
   onStart: () => void;
   onClose: () => void;
@@ -42,7 +40,7 @@ export function StartDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const canStart = phoneValid && !blockReason;
+  const canStart = phoneValid;
   const hint = lockedPhone
     ? "This number is on the customer's record, so it is filled in."
     : phone.length > 0 && !phoneValid
@@ -108,15 +106,6 @@ export function StartDialog({
         <p id="caller-phone-hint" className="text-[13px] text-[#5b5b63]">
           {hint}
         </p>
-        {blockReason ? (
-          <p
-            id="start-block-reason"
-            role="status"
-            className="text-sm text-[#b3261e]"
-          >
-            {blockReason}
-          </p>
-        ) : null}
         <p className="text-[13px] leading-relaxed text-[#3d3d45]">
           {RECORDING_NOTICE}{" "}
           <Link className="underline underline-offset-4" href="/privacy">
@@ -137,14 +126,7 @@ export function StartDialog({
           <button
             type="submit"
             disabled={!canStart}
-            aria-describedby={
-              [
-                blockReason ? "start-block-reason" : null,
-                !phoneValid ? "caller-phone-hint" : null,
-              ]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
+            aria-describedby={!phoneValid ? "caller-phone-hint" : undefined}
             className="min-h-12 rounded-full bg-[#2a2c33] px-6 text-base font-medium text-white disabled:opacity-50"
           >
             Start call
