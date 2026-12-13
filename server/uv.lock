@@ -562,6 +562,7 @@ dependencies = [
     { name = "fastembed" },
     { name = "httpx" },
     { name = "indic-transliteration" },
+    { name = "jsonschema", extra = ["format"] },
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "pipecat-ai", extra = ["anthropic", "azure", "deepgram", "google", "groq", "openai", "sarvam", "webrtc"] },
@@ -575,7 +576,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "datamodel-code-generator" },
-    { name = "jsonschema", extra = ["format"] },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -595,6 +595,7 @@ requires-dist = [
     { name = "fastembed", specifier = ">=0.9.1" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "indic-transliteration", specifier = ">=2.3.115" },
+    { name = "jsonschema", extras = ["format"], specifier = ">=4.23" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "pipecat-ai", extras = ["anthropic", "azure", "deepgram", "google", "groq", "openai", "sarvam", "webrtc"], specifier = "==1.18.0" },
@@ -608,7 +609,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "datamodel-code-generator", specifier = ">=0.28" },
-    { name = "jsonschema", extras = ["format"], specifier = ">=4.23" },
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
