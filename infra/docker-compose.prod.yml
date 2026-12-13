@@ -1,13 +1,24 @@
 # This is the public link. Charts, playback, and a password are not part of it.
+#
+# Run it with infra/deploy.sh, which writes infra/.env.prod and passes it here.
+#
+# Call audio is WebRTC over UDP on ports the voice server picks per call, so
+# the voice server shares the host's network: the browser reaches it on the
+# server's public address with no TURN relay. Caddy shares the host network
+# too, so it can reach the voice server on 127.0.0.1. The web app and
+# Postgres stay on the Docker network and publish only on 127.0.0.1.
 
 services:
   caddy:
     image: caddy:2
-    ports:
-      - "80:80"
-      - "443:443"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - web
       - server
@@ -18,25 +29,42 @@ services:
       dockerfile: infra/Dockerfile.web
       args:
         NEXT_PUBLIC_API_BASE_URL: ""
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
 
   server:
     build:
       context: ..
       dockerfile: infra/Dockerfile.server
+    network_mode: host
+    restart: unless-stopped
+    command: ["uv", "run", "--no-sync", "uvicorn", "cardagent.app:app", "--host", "127.0.0.1", "--port", "8000"]
+    env_file: .env.prod
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@127.0.0.1:5432/${POSTGRES_DB:?}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: ${POSTGRES_DB:?}
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

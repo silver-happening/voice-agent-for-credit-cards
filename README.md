@@ -23,6 +23,27 @@ make dev
 
 The API reads provider keys from the process environment. It does not read `.env`. `make dev` inherits the variables exported in that terminal. Keep a local `.env` anyway so secrets never land in the repo.
 
+## Deploy a public demo
+
+This puts the call page and the analytics page on one HTTPS link, served from a single Linux server.
+
+1. Rent a server with a public IPv4 address and Ubuntu: for example a DigitalOcean droplet or a Hetzner server, 2 GB RAM or more. Docker is installed by the script if the server does not have it.
+2. SSH into the server and run:
+
+   ```bash
+   git clone https://github.com/silver-happening/voice-agent-for-credit-cards.git
+   cd voice-agent-for-credit-cards
+   ./infra/deploy.sh
+   ```
+
+3. Paste the Sarvam API key when asked. Press Enter at the domain question to use a free address made from the server's IP, such as `https://203-0-113-10.sslip.io`, or type a domain that already points at the server.
+
+The script writes `infra/.env.prod` (gitignored, readable only by you) with a random database password and address salt, caps open calls at 3 and starts at 10 per caller per hour, applies the database migrations, and starts Caddy, the web app, the voice server, and Postgres. Caddy gets the HTTPS certificate on the first visit; it can take a minute.
+
+To update the site later, run `git pull && ./infra/deploy.sh` on the server. Edit `infra/.env.prod` to change the key or the call limits, then run the script again.
+
+Call audio needs no TURN relay here: the voice server shares the host network, so the browser reaches it on the server's public address. That means UDP must be open. The script opens it when `ufw` is on (DigitalOcean's Docker image turns it on). If your provider has its own cloud firewall, allow TCP 80 and 443 and UDP 1024–65535.
+
 ## Secrets
 
 A spoken call needs `SARVAM_API_KEY` exported in the same terminal as `make dev`, then the call page at http://localhost:3000 on that machine. When the variable is unset, the voice process refuses the call before speech-to-text starts, and the page says so. The voice process includes 127.0.0.1 in its ICE answer so that browser can finish the check. A browser pointed at a remote voice process still cannot show captions unless that process has the key and a TURN relay (`TURN_URL`). STUN alone leaves the browser's ICE check unfinished, and captions travel on the data channel that check opens. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
