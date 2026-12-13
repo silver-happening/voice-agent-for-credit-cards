@@ -10,6 +10,7 @@ from aiortc import RTCPeerConnection
 
 from cardagent.app import create_app
 from cardagent.config import CallSettings, Settings
+from cardagent.transport import signalling
 from cardagent.transport.admission import AdmissionController
 from cardagent.transport.ids import uuid7
 from cardagent.transport.signalling import SessionService
@@ -36,6 +37,7 @@ class FakeConnection:
     def __init__(self) -> None:
         self.pc_id = f"pc-{uuid7()}"
         self.handlers: dict[str, list[Any]] = {}
+        self.closes = 0
 
     def event_handler(self, name: str):
         def decorate(fn: Any) -> Any:
@@ -45,6 +47,9 @@ class FakeConnection:
         return decorate
 
     async def close(self) -> None:
+        self.closes += 1
+        if self.closes > 1:
+            return
         for fn in list(self.handlers.get("closed", [])):
             await fn(self)
 
@@ -245,6 +250,43 @@ async def test_trickle_patch_and_unknown_peer() -> None:
     await service.shutdown()
 
 
+async def test_unheard_call_frees_the_slot(monkeypatch: Any) -> None:
+    monkeypatch.setattr(signalling, "UNHEARD_CALL_SECS", 0.01)
+    service, handler, _started, cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert response.status_code == 200
+    pc_id = response.json()["pc_id"]
+    connection = handler.connections[pc_id]
+    for _ in range(50):
+        if service.admission.in_use == 0 and connection.closes >= 1:
+            break
+        await asyncio.sleep(0.01)
+    assert service.admission.in_use == 0
+    assert connection.closes >= 1
+    assert cancelled == [response.json()["call_id"]]
+    assert service._calls == {}
+    await service.shutdown()
+
+
+async def test_connected_call_keeps_its_slot(monkeypatch: Any) -> None:
+    monkeypatch.setattr(signalling, "UNHEARD_CALL_SECS", 0.05)
+    service, handler, _started, cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    await asyncio.sleep(0)
+    connection = handler.connections[response.json()["pc_id"]]
+    for fn in list(connection.handlers.get("connected", [])):
+        await fn(connection)
+    await asyncio.sleep(0.08)
+    assert service.admission.in_use == 1
+    assert connection.closes == 0
+    assert cancelled == []
+    await service.shutdown()
+
+
 async def test_disconnect_cancels_the_bot_task() -> None:
     service, handler, started, cancelled = _service()
     sdp = await audio_offer_sdp()
@@ -256,6 +298,71 @@ async def test_disconnect_cancels_the_bot_task() -> None:
     await asyncio.wait_for(connection.close(), timeout=2)
     assert cancelled == [response.json()["call_id"]]
     assert service.admission.in_use == 0
+
+
+async def test_missing_speech_key_refuses_the_offer_without_a_bot() -> None:
+    handler = FakeHandler()
+    started: list[Any] = []
+
+    async def run_bot(connection: Any, params: Any, settings: Settings, deps: Any) -> None:
+        started.append(params)
+
+    def unconfigured() -> Settings:
+        raise ValueError(
+            "SARVAM_API_KEY is required when STT_PROVIDER is sarvam or sarvam_realtime"
+        )
+
+    service = SessionService(
+        call_settings=CallSettings(),
+        admission=AdmissionController(max_concurrent=20, rate_per_hour=10),
+        handler=handler,
+        run_bot=run_bot,
+        settings_factory=unconfigured,
+        deps_factory=lambda: None,
+    )
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+        health = await client.get("/healthz")
+        ice = await client.get("/api/ice-servers")
+    assert response.status_code == 422
+    assert response.json() == {"error": "voice_unconfigured"}
+    assert "SARVAM_API_KEY" not in response.text
+    assert started == []
+    assert handler.connections == {}
+    assert service.admission.in_use == 0
+    assert health.status_code == 200
+    assert ice.status_code == 200
+    await service.shutdown()
+
+
+async def test_bot_failure_closes_the_peer_and_frees_the_slot() -> None:
+    handler = FakeHandler()
+
+    async def run_bot(connection: Any, params: Any, settings: Settings, deps: Any) -> None:
+        raise RuntimeError("pipeline died before speech-to-text")
+
+    service = SessionService(
+        call_settings=CallSettings(),
+        admission=AdmissionController(max_concurrent=20, rate_per_hour=10),
+        handler=handler,
+        run_bot=run_bot,
+        settings_factory=_settings,
+        deps_factory=lambda: None,
+    )
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert response.status_code == 200
+    connection = handler.connections[response.json()["pc_id"]]
+    for _ in range(20):
+        if connection.closes:
+            break
+        await asyncio.sleep(0)
+    assert connection.closes >= 1
+    assert service.admission.in_use == 0
+    assert service._calls == {}
+    await service.shutdown()
 
 
 async def test_ice_and_healthz_stay_up() -> None:

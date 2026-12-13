@@ -21,11 +21,11 @@ make dev
 
 `make up` starts only the dev database. The production stack is not part of this phase.
 
-The API does not read `.env` yet. Keep a local `.env` anyway so secrets never land in the repo.
+The API reads provider keys from the process environment. It does not read `.env`. `make dev` inherits the variables exported in that terminal. Keep a local `.env` anyway so secrets never land in the repo.
 
 ## Secrets
 
-`SARVAM_API_KEY` is required later for speech-to-text, the language model, text-to-speech, and the eval judge. Leave it empty for this skeleton. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
+A spoken call needs `SARVAM_API_KEY` exported in the same terminal as `make dev`, then the call page at http://localhost:3000 on that machine. When the variable is unset, the voice process refuses the call before speech-to-text starts, and the page says so. A browser pointed at a remote voice process still cannot show captions unless that process has the key and a TURN relay (`TURN_URL`). STUN alone leaves the browser's ICE check unfinished, and captions travel on the data channel that check opens. Do not commit a real key, token, or password. `.env` is gitignored. `.env.example` lists variable names only.
 
 ## Checks
 
@@ -53,4 +53,4 @@ make contracts
 
 `pipecat-ai` is pinned at 1.18.0 with the extras that release publishes: `webrtc`, `deepgram`, `openai`, `anthropic`, `google`, `groq`, and `sarvam`. `silero`, `cartesia`, and `elevenlabs` are not extras in 1.18.0; those services are in the base package. The separate `pipecat-ai-flows` package is not installed. It is frozen to `pipecat-ai` before 1.5, and 1.18 includes `pipecat.flows` instead.
 
-Nothing in this skeleton calls Sarvam or any other model API.
+A live call builds Sarvam speech-to-text, the language model, and speech from that process environment. The health check stays up when the key is absent.

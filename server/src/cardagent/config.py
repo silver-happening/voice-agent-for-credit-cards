@@ -76,9 +76,7 @@ class CallSettings(BaseSettings):
     interrupt_min_words: int = Field(default=2, ge=1)
     max_call_seconds: int = Field(default=600, ge=1)
     idle_timeout_secs: int = Field(default=30, ge=1)
-    max_concurrent_calls: int = Field(default=20, ge=1)
-    # 0 means a caller can start as many calls as they want. A positive number
-    # is how many starts that network may make in an hour.
+    max_concurrent_calls: int = Field(default=20, ge=0)
     rate_limit_per_ip_per_hour: int = Field(default=0, ge=0)
     ip_hash_salt: str = DEFAULT_IP_HASH_SALT
 

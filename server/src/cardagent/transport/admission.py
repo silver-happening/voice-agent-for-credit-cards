@@ -43,17 +43,16 @@ class AdmissionController:
     def try_admit(self, ip_hash: str) -> AdmissionDecision:
         """Take a slot, or refuse without waiting in a queue."""
         now = self._clock()
-        recent = [stamp for stamp in self._hits.get(ip_hash, []) if now - stamp < WINDOW_SECS]
-        if self._rate_per_hour > 0 and len(recent) >= self._rate_per_hour:
-            self._hits[ip_hash] = recent
-            return AdmissionDecision(False, "rate_limited")
-        if self._in_use >= self._max_concurrent:
-            if self._rate_per_hour > 0:
-                self._hits[ip_hash] = recent
-            return AdmissionDecision(False, "capacity")
+        # Zero turns the hourly cap off. A positive cap still refuses before a slot is taken.
         if self._rate_per_hour > 0:
+            recent = [stamp for stamp in self._hits.get(ip_hash, []) if now - stamp < WINDOW_SECS]
+            if len(recent) >= self._rate_per_hour:
+                self._hits[ip_hash] = recent
+                return AdmissionDecision(False, "rate_limited")
             recent.append(now)
             self._hits[ip_hash] = recent
+        if self._max_concurrent > 0 and self._in_use >= self._max_concurrent:
+            return AdmissionDecision(False, "capacity")
         self._in_use += 1
         return AdmissionDecision(True)
 

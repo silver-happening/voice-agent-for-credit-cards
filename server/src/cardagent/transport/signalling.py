@@ -26,6 +26,11 @@ from cardagent.transport.ids import hash_ip, is_uuid7, uuid7
 
 logger = structlog.get_logger("cardagent.transport")
 
+# A call that never reaches connected still holds a concurrency slot. ICE can
+# sit in checking without entering the state Pipecat times out, so the slot
+# used to last until the process restarted. Drop it on this deadline instead.
+UNHEARD_CALL_SECS = 25.0
+
 RunBot = Callable[..., Awaitable[None]]
 SettingsFactory = Callable[[], Settings]
 DepsFactory = Callable[[], Any]
@@ -154,6 +159,14 @@ class SessionService:
         self._deps_factory = deps_factory or _default_deps
         self._calls: dict[str, _LiveCall] = {}
 
+    def _voice_configured(self) -> bool:
+        """True when speech-to-text, the language model, and speech can be built."""
+        try:
+            self._settings_factory()
+        except Exception:
+            return False
+        return True
+
     def ice_payload(self) -> list[dict[str, Any]]:
         return ice_servers(self.call_settings)
 
@@ -179,6 +192,13 @@ class SessionService:
             return JSONResponse(status_code=501, content={"error": "unsupported_transport"})
 
         existing = self._calls.get(body.pc_id) if body.pc_id else None
+        if existing is None and not self._voice_configured():
+            # The offer used to succeed, then the bot died while building
+            # speech-to-text. The browser stayed on Connecting and no caption
+            # arrived. Refuse before admission so a missing key takes no slot.
+            # The exception text stays off the response and the log.
+            logger.info("offer refused", error="voice_unconfigured")
+            return JSONResponse(status_code=422, content={"error": "voice_unconfigured"})
         if existing is None:
             # Hash before the address can be stored or logged.
             ip_hash = hash_ip(_client_host(request), self.call_settings.ip_hash_salt)
@@ -285,7 +305,7 @@ class SessionService:
 
     async def _start_bot(self, connection: Any, params: CallStartParams) -> None:
         task = asyncio.create_task(self._run_guarded(connection, params), name=params.call_id)
-        live = _LiveCall(params=params, task=task, released=False)
+        live = _LiveCall(params=params, task=task, connection=connection)
         self._calls[connection.pc_id] = live
         logger.info(
             "call started",
@@ -293,9 +313,30 @@ class SessionService:
             remote_ip_hash=params.remote_ip_hash,
         )
 
+        @connection.event_handler("connected")  # type: ignore[untyped-decorator]
+        async def _on_connected(_connection: Any) -> None:
+            live.heard = True
+
         @connection.event_handler("closed")  # type: ignore[untyped-decorator]
         async def _on_closed(_connection: Any) -> None:
             await self._stop(connection.pc_id)
+
+        live.unheard = asyncio.create_task(
+            self._drop_if_unheard(connection.pc_id),
+            name=f"{params.call_id}-unheard",
+        )
+
+    async def _drop_if_unheard(self, pc_id: str) -> None:
+        """Free a slot when the browser never opens the audio path."""
+        try:
+            await asyncio.sleep(UNHEARD_CALL_SECS)
+        except asyncio.CancelledError:
+            return
+        live = self._calls.get(pc_id)
+        if live is None or live.heard or live.stopping:
+            return
+        logger.info("call never connected", call_id=live.params.call_id)
+        await self._stop(pc_id)
 
     async def _run_guarded(self, connection: Any, params: CallStartParams) -> None:
         try:
@@ -311,8 +352,14 @@ class SessionService:
 
     async def _stop(self, pc_id: str) -> None:
         live = self._calls.get(pc_id)
-        if live is None:
+        if live is None or live.stopping:
             return
+        live.stopping = True
+        watcher = live.unheard
+        if watcher is not None and watcher is not asyncio.current_task() and not watcher.done():
+            watcher.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await watcher
         if not live.released:
             live.released = True
             self.admission.release()
@@ -323,17 +370,35 @@ class SessionService:
                 await task
         self._calls.pop(pc_id, None)
         logger.info("call stopped", call_id=live.params.call_id)
+        # A bot that dies before the pipeline used to leave the peer connection
+        # up. The browser then stayed on Connecting with no captions.
+        await _close_peer(live.connection)
 
     async def shutdown(self) -> None:
         for pc_id in list(self._calls):
             await self._stop(pc_id)
 
 
+async def _close_peer(connection: Any) -> None:
+    """Drop the peer so the browser's ICE check does not sit open."""
+    closer = getattr(connection, "disconnect", None)
+    if not callable(closer):
+        closer = getattr(connection, "close", None)
+    if not callable(closer):
+        return
+    with contextlib.suppress(Exception):
+        await closer()
+
+
 @dataclass
 class _LiveCall:
     params: CallStartParams
     task: asyncio.Task[None]
-    released: bool
+    connection: Any
+    released: bool = False
+    stopping: bool = False
+    heard: bool = False
+    unheard: asyncio.Task[None] | None = None
 
 
 def _default_handler(settings: CallSettings) -> ConnectionHandler:
