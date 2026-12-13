@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from cardagent.config import ProviderConfigError, Settings
+from cardagent.config import CallSettings, ProviderConfigError, Settings
 from cardagent.providers import describe_providers
 from cardagent.providers.stt import build_stt
 
@@ -14,6 +14,11 @@ def make_settings(**overrides: object) -> Settings:
     data: dict[str, object] = {"sarvam_api_key": "test-sarvam-key"}
     data.update(overrides)
     return Settings(**data)  # type: ignore[arg-type]
+
+
+def test_open_calls_are_not_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MAX_CONCURRENT_CALLS", raising=False)
+    assert CallSettings().max_concurrent_calls == 0
 
 
 def test_defaults_are_sarvam() -> None:

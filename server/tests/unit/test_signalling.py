@@ -172,6 +172,34 @@ async def test_bad_sdp_is_400_and_does_not_start_a_bot() -> None:
     assert service.admission.in_use == 0
 
 
+async def test_default_settings_allow_more_than_twenty_open_calls(
+    monkeypatch: Any,
+) -> None:
+    monkeypatch.delenv("MAX_CONCURRENT_CALLS", raising=False)
+    monkeypatch.delenv("RATE_LIMIT_PER_IP_PER_HOUR", raising=False)
+    handler = FakeHandler()
+
+    async def run_bot(connection: Any, params: Any, settings: Settings, deps: Any) -> None:
+        del connection, params, settings, deps
+        await asyncio.Event().wait()
+
+    service = SessionService(
+        call_settings=CallSettings(),
+        handler=handler,
+        run_bot=run_bot,
+        settings_factory=_settings,
+        deps_factory=lambda: None,
+    )
+    assert service.call_settings.max_concurrent_calls == 0
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        for _ in range(21):
+            response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+            assert response.status_code == 200
+    assert service.admission.in_use == 21
+    await service.shutdown()
+
+
 async def test_twenty_first_call_is_capacity() -> None:
     service, handler, _started, _cancelled = _service(max_concurrent=20, rate=100)
     sdp = await audio_offer_sdp()

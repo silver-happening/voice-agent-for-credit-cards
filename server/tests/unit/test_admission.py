@@ -46,10 +46,11 @@ def test_zero_rate_does_not_limit_starts() -> None:
 
 def test_zero_rate_and_zero_capacity_do_not_refuse() -> None:
     admission = AdmissionController(max_concurrent=0, rate_per_hour=0)
-    for _ in range(5):
+    for _ in range(21):
         decision = admission.try_admit("hash")
         assert decision.allowed
         assert decision.error is None
+    assert admission.in_use == 21
 
 
 def test_rate_window_slides() -> None:
