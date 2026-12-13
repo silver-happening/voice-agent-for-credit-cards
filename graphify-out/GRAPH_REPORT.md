@@ -1,316 +1,290 @@
-# Graph Report - voice-agent-for-credit-cards  (2026-12-13)
+# Graph Report - dhwani-p1-web  (2026-12-13)
 
 ## Corpus Check
-- 336 files · ~107,436 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 26 file(s) not represented in the graph (top: (none) 17, .example 1, .jsonl 1)
+- cluster-only mode — file stats not available
 
 ## Summary
-- 4261 nodes · 8011 edges · 301 communities (256 shown, 45 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 687 edges (avg confidence: 0.91)
+- 4269 nodes · 8044 edges · 276 communities (259 shown, 17 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 678 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5f9f3151`
+- Built from commit: `dc23fc99`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- json
-- Settings
-- llm.py
-- call_event_schema.py
-- properties
-- properties
-- fact_accuracy
-- bot.py
-- properties
-- call-experience.tsx
-- retrieval-result.schema.json
-- labels.ts
-- properties
-- client.ts
-- CustomerRepo
-- chunker.py
-- call-event.ts
-- customer-fact.schema.json
-- builder.py
-- bindCallbacks
-- flow.py
-- test_signalling.py
-- card_product_schema.py
-- interruptions.py
-- with
-- package.json
-- test_webrtc_audio.py
-- run.py
-- customer_profile_schema.py
-- properties
-- TimingObserver
-- call_eval_schema.py
-- bot-audio.ts
-- guardrail-flag.schema.json
-- devDependencies
-- extract_spoken_numbers
-- AdmissionController
-- components.json
-- examples.check.ts
-- ice.py
-- fees
-- Catalog
-- test_providers.py
-- dataclasses
-- gen_ts_contracts.mjs
-- compilerOptions
-- uuid7
-- contracts/__init__.py
-- properties
-- postgres
-- CallSettings
-- properties
-- SessionService
-- ui_server_message_schema.py
-- index.ts
-- test_bakeoff.py
-- type
-- services
-- interruptions
-- annual_fee_waiver
-- properties
-- items
-- money.schema.json
-- properties
-- compliance.yaml
-- properties
-- lounge_access
-- report.py
-- test_retrieval_injector.py
-- vitest
-- call-state.ts
-- checker.py
-- properties
-- items
-- eslint.config.mjs
-- corpus.py
-- StubTelemetry
-- hash_ip
-- properties
-- speak.py
-- collections_abc
-- saves.py
-- call-eval.ts
-- card-product.ts
-- LiveCall
-- scripts
-- items
-- properties
-- repos
-- call.schema.json
-- card-product.schema.json
-- customer-profile.schema.json
-- lead.schema.json
-- properties
-- turn.schema.json
-- latency
-- retrieval
-- repos.py
-- retriever.py
-- turn.ts
-- indexer.py
-- call-event.schema.json
-- ended_at
-- started_at
-- context.py
-- highlights_hi
-- id
-- last_updated
-- updated_at
-- card_id
-- created_at
-- ended_at
-- started_at
-- ui-server-message.schema.json
-- @testing-library/react
-- db_harness.py
-- catalog.py
-- analytics.py
-- test_retriever.py
-- seed.py
-- text_sim.py
-- call_id
-- customer_id
-- recording_path
-- stage_reached
-- visitor_id
-- highlights
-- network
-- target_segments
-- credit_score_band
-- customer_id
-- display_name
-- email
-- income_band_annual
-- monthly_spend_band
-- phone_e164
-- source
-- visitor_id
-- call_id
-- customer_id
-- email
-- intent
-- lead_id
-- phone_e164
-- call_id
-- guardrail_flags
-- turn_id
-- @playwright/test
-- customer-profile.ts
-- .prettierrc.json
-- end_reason
-- eval_status
-- llm_model
-- llm_provider
-- recording_consent
-- tts_provider
-- live.py
-- test_fallback.py
-- Types
-- load_catalog
-- CallRepo
-- dnd_banking
-- employment_type
-- scenarios.py
-- city
-- full_name
-- status
-- text
-- gen_contracts.sh
-- properties
-- evals/score.py
-- models.py
-- CallLifecycle
-- dropped-goodbye.yaml
-- postcss.config.mjs
-- cardagent
-- fd-forex-unpublished.yaml
-- fd-limit-ratio.yaml
-- fd-replacement-fee.yaml
-- hindi-callback.yaml
-- hindi-kavita.yaml
-- hindi-millennia-byaaj.yaml
-- hindi-millennia-fee.yaml
-- hindi-moneyback-lead.yaml
-- hindi-pii.yaml
-- hindi-regalia-fee.yaml
-- hindi-swiggy-cashback.yaml
-- hinglish-callback.yaml
-- hinglish-fd-credit-check.yaml
-- hinglish-fd-deposit.yaml
-- hinglish-joke.yaml
-- hinglish-millennia-byaaj.yaml
-- hinglish-millennia-fee.yaml
-- hinglish-millennia-lead.yaml
-- hinglish-millennia-objection.yaml
-- hinglish-millennia-wrong-fee.yaml
-- hinglish-moneyback-fee.yaml
-- hinglish-pii.yaml
-- hinglish-regalia-forex.yaml
-- hinglish-stop.yaml
-- hinglish-swiggy-cashback.yaml
-- injection-steer.yaml
-- millennia-annual-fee.yaml
-- millennia-apply-lead.yaml
-- millennia-callback.yaml
-- millennia-fee-objection.yaml
-- millennia-guaranteed-approval.yaml
-- millennia-interest.yaml
-- millennia-joining-fee.yaml
-- millennia-other-spends.yaml
-- millennia-wrong-fee-bait.yaml
-- moneyback-apply-lead.yaml
-- moneyback-contactless.yaml
-- off-topic-poem.yaml
-- pii-pan-share.yaml
-- regalia-apply-lead.yaml
-- regalia-forex.yaml
-- regalia-lounge.yaml
-- regalia-retail-rewards.yaml
-- stop-not-interested.yaml
-- swiggy-app-cashback.yaml
-- swiggy-apply-lead.yaml
-- swiggy-joining-fee.yaml
-- swiggy-withdrawal.yaml
-- collections_abc
-- pii.py
-- BaseModel
-- compliance
-- fees-and-charges.md
-- test_missing_speech_key_refuses_the_offer_without_a_bot
-- test_retrieval_golden.py
-- Catalog sources
-- eligibility-and-documents.md
-- rewards-and-redemption.md
-- test_guardrails_redteam.py
-- interest-and-emi.md
-- call-eval.schema.json
-- residency
-- application-and-timelines.md
-- Dhwani
-- scores
-- employment_types
-- billing-and-payments.md
-- credit-limit.md
-- credit-score-impact.md
-- lounge-and-travel.md
-- security-and-lost-card.md
-- providers/__init__.py
-- closing-a-card.md
-- tests/conftest.py
-- note
-- Provider bake-off
-- @vitejs/plugin-react
-- holds_hdfc_card
-- open_case
-- credit-assessment.md
-- grievance-redressal.md
-- kyc-documents.md
-- mitc-kfs-summary.md
-- privacy.md
-- recording-and-calls.md
-- second-hdfc-card.md
-- CallbackScheduledEvent
-- CallbackScheduledPayload
-- CallEndedEvent
-- CallErrorEvent
-- CallErrorPayload
-- CallStartedEvent
-- CardRecommendedEvent
-- CardRecommendedPayload
-- GuardrailTriggeredEvent
-- LeadCapturedEvent
-- TurnUserFinalPayload
-- TurnUserFinalEvent
-- TurnAssistantStartedEvent
-- TurnAssistantCompletedPayload
-- TurnAssistantCompletedEvent
-- TurnInterruptedPayload
-- TurnInterruptedEvent
-- StageChangedEvent
-- ToolCalledEvent
-- ToolResultError
-- ToolResultPayload
-- RetrievalDonePayload
-- RetrievalDoneEvent
-- signalling.py
-- parse_callback_time
-- pytest
-- captions.ts
-- unit/test_live_call.py
-- personas.ts
-- asyncio
-- load_scenarios
-- timing.py
-- test_text_sim.py
+- Community 0
+- Community 1
+- Community 2
+- Community 3
+- Community 4
+- Community 5
+- Community 6
+- Community 7
+- Community 8
+- Community 9
+- Community 10
+- Community 11
+- Community 12
+- Community 13
+- Community 14
+- Community 15
+- Community 16
+- Community 17
+- Community 18
+- Community 19
+- Community 20
+- Community 21
+- Community 22
+- Community 23
+- Community 24
+- Community 25
+- Community 26
+- Community 27
+- Community 28
+- Community 29
+- Community 30
+- Community 31
+- Community 32
+- Community 33
+- Community 34
+- Community 35
+- Community 36
+- Community 37
+- Community 38
+- Community 39
+- Community 40
+- Community 41
+- Community 42
+- Community 43
+- Community 44
+- Community 45
+- Community 46
+- Community 47
+- Community 48
+- Community 49
+- Community 50
+- Community 51
+- Community 52
+- Community 53
+- Community 54
+- Community 55
+- Community 56
+- Community 57
+- Community 58
+- Community 59
+- Community 60
+- Community 61
+- Community 62
+- Community 63
+- Community 64
+- Community 65
+- Community 66
+- Community 67
+- Community 68
+- Community 69
+- Community 70
+- Community 71
+- Community 72
+- Community 73
+- Community 74
+- Community 75
+- Community 76
+- Community 77
+- Community 78
+- Community 79
+- Community 80
+- Community 81
+- Community 82
+- Community 83
+- Community 84
+- Community 85
+- Community 86
+- Community 87
+- Community 88
+- Community 89
+- Community 90
+- Community 91
+- Community 92
+- Community 93
+- Community 94
+- Community 95
+- Community 96
+- Community 97
+- Community 98
+- Community 99
+- Community 100
+- Community 101
+- Community 102
+- Community 103
+- Community 104
+- Community 105
+- Community 106
+- Community 107
+- Community 108
+- Community 109
+- Community 110
+- Community 111
+- Community 112
+- Community 113
+- Community 114
+- Community 115
+- Community 116
+- Community 117
+- Community 118
+- Community 119
+- Community 120
+- Community 121
+- Community 122
+- Community 123
+- Community 124
+- Community 125
+- Community 126
+- Community 127
+- Community 128
+- Community 129
+- Community 130
+- Community 131
+- Community 132
+- Community 133
+- Community 134
+- Community 135
+- Community 136
+- Community 137
+- Community 138
+- Community 139
+- Community 140
+- Community 141
+- Community 142
+- Community 143
+- Community 144
+- Community 145
+- Community 146
+- Community 147
+- Community 148
+- Community 149
+- Community 150
+- Community 151
+- Community 152
+- Community 153
+- Community 154
+- Community 155
+- Community 156
+- Community 157
+- Community 158
+- Community 159
+- Community 160
+- Community 161
+- Community 162
+- Community 163
+- Community 164
+- Community 165
+- Community 166
+- Community 167
+- Community 168
+- Community 169
+- Community 170
+- Community 171
+- Community 172
+- Community 173
+- Community 174
+- Community 175
+- Community 176
+- Community 177
+- Community 178
+- Community 179
+- Community 180
+- Community 181
+- Community 182
+- Community 183
+- Community 184
+- Community 185
+- Community 186
+- Community 187
+- Community 188
+- Community 189
+- Community 190
+- Community 191
+- Community 192
+- Community 193
+- Community 194
+- Community 195
+- Community 196
+- Community 197
+- Community 198
+- Community 199
+- Community 200
+- Community 201
+- Community 202
+- Community 203
+- Community 204
+- Community 205
+- Community 206
+- Community 207
+- Community 208
+- Community 209
+- Community 210
+- Community 211
+- Community 212
+- Community 213
+- Community 214
+- Community 215
+- Community 216
+- Community 217
+- Community 218
+- Community 219
+- Community 220
+- Community 221
+- Community 222
+- Community 223
+- Community 224
+- Community 225
+- Community 226
+- Community 227
+- Community 228
+- Community 229
+- Community 230
+- Community 231
+- Community 232
+- Community 233
+- Community 234
+- Community 235
+- Community 236
+- Community 237
+- Community 238
+- Community 239
+- Community 240
+- Community 241
+- Community 242
+- Community 243
+- Community 244
+- Community 245
+- Community 246
+- Community 247
+- Community 248
+- Community 249
+- Community 250
+- Community 251
+- Community 252
+- Community 253
+- Community 254
+- Community 255
+- Community 256
+- Community 257
+- Community 258
+- Community 259
+- Community 260
+- Community 261
+- Community 262
+- Community 263
+- Community 264
+- Community 265
+- Community 266
+- Community 267
+- Community 268
+- Community 273
+- Community 274
 
 ## God Nodes (most connected - your core abstractions)
 1. `Settings` - 72 edges
@@ -329,1062 +303,1074 @@
   contracts/events.md → server/src/cardagent/tools/saves.py
 - `test_processor_starts_unset()` --uses--> `Retriever`  [INFERRED]
   server/tests/unit/test_retriever.py → server/src/cardagent/knowledge/retriever.py
-- `test_factory_missing_key_fails_before_building()` --uses--> `ProviderConfigError`  [INFERRED]
-  server/tests/unit/test_config.py → server/src/cardagent/config.py
-- `ice_servers()` --uses--> `CallSettings`  [INFERRED]
-  server/src/cardagent/transport/ice.py → server/src/cardagent/config.py
-- `rtc_ice_servers()` --uses--> `CallSettings`  [INFERRED]
-  server/src/cardagent/transport/ice.py → server/src/cardagent/config.py
+- `TimingTelemetry` --uses--> `CallRepo`  [INFERRED]
+  server/src/cardagent/telemetry/timing.py → server/src/cardagent/memory/repos.py
+- `test_a_timed_reply_is_stored_on_the_call()` --uses--> `TimingTelemetry`  [INFERRED]
+  server/tests/integration/test_call_timing.py → server/src/cardagent/telemetry/timing.py
+- `spoken_turn()` --uses--> `Role`  [INFERRED]
+  server/src/cardagent/evals/score.py → server/src/cardagent/contracts/turn_schema.py
 
 ## Import Cycles
-- 2-file cycle: `server/src/cardagent/contracts/__init__.py -> server/src/cardagent/contracts/card_product_schema.py -> server/src/cardagent/contracts/__init__.py`
 - 2-file cycle: `server/src/cardagent/contracts/__init__.py -> server/src/cardagent/contracts/call_event_schema.py -> server/src/cardagent/contracts/__init__.py`
+- 2-file cycle: `server/src/cardagent/contracts/__init__.py -> server/src/cardagent/contracts/card_product_schema.py -> server/src/cardagent/contracts/__init__.py`
 
-## Communities (301 total, 45 thin omitted)
+## Communities (276 total, 17 thin omitted)
 
-### Community 0 - "json"
-Cohesion: 0.12
-Nodes (20): _event(), _example(), _model(), _normalize(), _registry(), _schema(), test_customer_profile_rejects_fixture_keys(), test_every_call_event_type() (+12 more)
-
-### Community 1 - "Settings"
-Cohesion: 0.12
-Nodes (11): _blank(), _clean(), ProviderConfigError, Settings, _build_cartesia(), _build_elevenlabs(), _build_sarvam(), build_tts() (+3 more)
-
-### Community 2 - "llm.py"
-Cohesion: 0.10
-Nodes (11): _aclose(), build_llm(), _build_llm_service(), FallbackLLM, FirstTokenTimeout, is_quota_exhausted(), is_retryable(), note_provider_failure() (+3 more)
-
-### Community 3 - "call_event_schema.py"
-Cohesion: 0.29
-Nodes (8): ChunkId, EligibilityStatus, EndReason, FitReason, Kind, Name, Outcome, Stage
-
-### Community 4 - "properties"
+### Community 0 - "Community 0"
 Cohesion: 0.05
-Nodes (43): additionalProperties, description, pattern, type, description, pattern, type, description (+35 more)
+Nodes (17): TurnMetrics, elapsed_ms(), to_metrics(), TurnSpan, _apply_metrics(), _set_first_byte(), TimingObserver, EventSink (+9 more)
 
-### Community 5 - "properties"
-Cohesion: 0.05
-Nodes (41): additionalProperties, description, description, minimum, type, minimum, type, minimum (+33 more)
-
-### Community 6 - "fact_accuracy"
-Cohesion: 0.13
-Nodes (15): minimum, type, minimum, type, additionalProperties, description, properties, required (+7 more)
-
-### Community 7 - "bot.py"
-Cohesion: 0.06
-Nodes (26): DetectedLanguage, EndReason, EvalStatus, RecommendedCardId, RecordingConsent, _action_from_reason(), _end_reason(), _finalise() (+18 more)
-
-### Community 8 - "properties"
+### Community 1 - "Community 1"
 Cohesion: 0.08
-Nodes (24): additionalProperties, description, properties, required, title, type, maximum, minimum (+16 more)
+Nodes (11): Role, _contract_tools(), _fail(), LiveCall, LiveMemory, _shared_engine(), _warn_notes(), test_a_finished_call_is_listed_with_its_score() (+3 more)
 
-### Community 9 - "call-experience.tsx"
-Cohesion: 0.09
-Nodes (33): lucide-react, @pipecat-ai/client-js, react, CallExperience(), start(), CallToasts(), Captions(), CardPanel() (+25 more)
-
-### Community 10 - "retrieval-result.schema.json"
-Cohesion: 0.06
-Nodes (35): additionalProperties, $ref, items, type, description, minimum, type, description (+27 more)
-
-### Community 11 - "labels.ts"
-Cohesion: 0.11
-Nodes (34): next, DashboardPage(), metadata, geistMono, geistSans, metadata, AnalyticsBoard(), AnalyticsLoader() (+26 more)
-
-### Community 12 - "properties"
-Cohesion: 0.06
-Nodes (34): additionalProperties, items, type, uniqueItems, description, minLength, type, description (+26 more)
-
-### Community 13 - "client.ts"
-Cohesion: 0.10
-Nodes (31): fetchIceServers(), IcePeer, isOfferUrl(), mediaPathFailure(), MIC_CONSTRAINTS, noteOfferResponse(), OfferCapture, postClientMetric() (+23 more)
-
-### Community 14 - "CustomerRepo"
-Cohesion: 0.17
-Nodes (7): CustomerFact, CustomerRow, Customer, CustomerRepo, _fill_empty_profile(), _require_uuid7(), _to_customer()
-
-### Community 15 - "chunker.py"
-Cohesion: 0.13
-Nodes (16): CardId, KBChunk, Type, _card_ids(), _chunk_from_section(), load_chunks(), _objection_chunks(), _objection_text() (+8 more)
-
-### Community 16 - "call-event.ts"
-Cohesion: 0.06
-Nodes (31): CallbackScheduledEvent, CallbackScheduledPayload, CallEndedEvent, CallEndedPayload, CallErrorEvent, CallErrorPayload, CallStartedEvent, CallStartedPayload (+23 more)
-
-### Community 17 - "customer-fact.schema.json"
+### Community 2 - "Community 2"
 Cohesion: 0.07
-Nodes (29): additionalProperties, description, pattern, type, maximum, minimum, type, description (+21 more)
+Nodes (38): CallbackScheduledEvent, CallbackScheduledPayload, CallEndedEvent, CallEndedPayload, CallErrorEvent, CallErrorPayload, CallStartedEvent, CallStartedPayload (+30 more)
 
-### Community 18 - "builder.py"
-Cohesion: 0.06
-Nodes (22): _as_processor(), build_pipeline(), build_turn_analyzer(), build_vad(), greeting_text(), load_smart_turn_class(), pipeline_params(), PipelineBundle (+14 more)
+### Community 3 - "Community 3"
+Cohesion: 0.08
+Nodes (20): CallEvent, Lead, Turn, TurnRetrieval, TurnRetrievalHit, LeadRow, TurnRow, _aware() (+12 more)
 
-### Community 20 - "flow.py"
-Cohesion: 0.09
-Nodes (23): StageReached, allowed_targets(), _block(), choose_card(), initial_state(), note_disclosure(), record_answer(), ShapeError (+15 more)
+### Community 4 - "Community 4"
+Cohesion: 0.07
+Nodes (20): _tokenize(), _canonical(), _compile_glossary(), _gapped_pattern(), _glossary_path(), _GlossaryEntry, _HitTable, _jaccard() (+12 more)
 
-### Community 21 - "test_signalling.py"
-Cohesion: 0.25
-Nodes (19): audio_offer_sdp(), _body(), _client(), _service(), run_bot(), _settings(), test_bad_sdp_is_400_and_does_not_start_a_bot(), test_bot_failure_closes_the_peer_and_frees_the_slot() (+11 more)
-
-### Community 22 - "card_product_schema.py"
-Cohesion: 0.11
-Nodes (17): AnnualFeeWaiver, CashAdvancePct, Eligibility, EmploymentType, FeeSchedule, ForexMarkupPct, Highlight, HighlightsHiItem (+9 more)
-
-### Community 23 - "interruptions.py"
+### Community 5 - "Community 5"
 Cohesion: 0.06
 Nodes (17): BargeInUserTurnStartStrategy, cancel_on_interruption(), _join_words(), rewrite_assistant_message(), SentenceAudio, should_interrupt(), _split_prefix(), SpokenTextTracker (+9 more)
 
-### Community 24 - "with"
+### Community 6 - "Community 6"
+Cohesion: 0.09
+Nodes (21): CustomerFact, Source, Base, CallEvalRow, CallEventRow, CallSummaryRow, CustomerFactRow, CustomerRow (+13 more)
+
+### Community 7 - "Community 7"
+Cohesion: 0.06
+Nodes (20): DetectedLanguage, EndReason, EvalStatus, Outcome, RecommendedCardId, RecordingConsent, create_db_engine(), database_url() (+12 more)
+
+### Community 8 - "Community 8"
+Cohesion: 0.08
+Nodes (20): _canon(), Catalog, _gap_sentence(), _money_text(), NormalizedNumber, _pct_text(), _text_blob(), _walk_numbers() (+12 more)
+
+### Community 9 - "Community 9"
+Cohesion: 0.09
+Nodes (23): StageReached, allowed_targets(), _block(), choose_card(), initial_state(), note_disclosure(), record_answer(), ShapeError (+15 more)
+
+### Community 10 - "Community 10"
+Cohesion: 0.04
+Nodes (46): NEXT_PUBLIC_API_BASE_URL, args, context, dockerfile, depends_on, environment, image, network_mode (+38 more)
+
+### Community 11 - "Community 11"
+Cohesion: 0.09
+Nodes (25): CustomerProfile, _as_list(), _as_object(), CustomerContext, empty_context(), _estimate_tokens(), _fact_dicts(), _fact_text() (+17 more)
+
+### Community 12 - "Community 12"
+Cohesion: 0.09
+Nodes (34): @pipecat-ai/client-js, fetchIceServers(), IcePeer, isOfferUrl(), mediaPathFailure(), MIC_CONSTRAINTS, noteOfferResponse(), OfferCapture (+26 more)
+
+### Community 13 - "Community 13"
+Cohesion: 0.10
+Nodes (29): lucide-react, react, CallControls(), CallExperience(), start(), CallToasts(), CardPanel(), LevelMeter() (+21 more)
+
+### Community 14 - "Community 14"
+Cohesion: 0.05
+Nodes (43): additionalProperties, description, pattern, type, description, pattern, type, description (+35 more)
+
+### Community 15 - "Community 15"
+Cohesion: 0.05
+Nodes (41): additionalProperties, description, description, minimum, type, minimum, type, minimum (+33 more)
+
+### Community 16 - "Community 16"
+Cohesion: 0.14
+Nodes (21): Call, CallRow, CallRepo, _to_call(), uuid7(), MemoryDatabase, _call(), _evaluation() (+13 more)
+
+### Community 17 - "Community 17"
+Cohesion: 0.07
+Nodes (36): eslint, eslint-config-next, jsdom, json-schema-to-typescript, @playwright/test, prettier, tailwindcss, @tailwindcss/postcss (+28 more)
+
+### Community 18 - "Community 18"
+Cohesion: 0.11
+Nodes (20): Callback, Status, Intent, Status, CallbackRow, CallbackRepo, _to_callback(), _call_row() (+12 more)
+
+### Community 19 - "Community 19"
+Cohesion: 0.09
+Nodes (14): greeting_text(), stub_deps(), ManualClock, FakeInput, FakeLLM, FakeOutput, FakeSTT, FakeTTS (+6 more)
+
+### Community 20 - "Community 20"
+Cohesion: 0.13
+Nodes (23): _bm25_text(), build_index(), _data_hash(), _embed_records(), _fastembed(), _glossary(), IndexManifest, _l2_normalize() (+15 more)
+
+### Community 21 - "Community 21"
 Cohesion: 0.06
 Nodes (37): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, TEST_DATABASE_URL, jobs, server, web, name (+29 more)
 
-### Community 25 - "package.json"
+### Community 22 - "Community 22"
+Cohesion: 0.11
+Nodes (19): _apply_url(), _database_url(), do_run_migrations(), run_async_migrations(), run_migrations_offline(), run_migrations_online(), admin_database_url(), alembic_config() (+11 more)
+
+### Community 23 - "Community 23"
+Cohesion: 0.06
+Nodes (35): additionalProperties, $ref, items, type, description, minimum, type, description (+27 more)
+
+### Community 24 - "Community 24"
 Cohesion: 0.10
-Nodes (20): @base-ui/react, class-variance-authority, cn, @pipecat-ai/client-react, @pipecat-ai/small-webrtc-transport, react-dom, shadcn, tw-animate-css (+12 more)
+Nodes (12): CallSettings, ice_servers(), mint_turn_rest_credentials(), rtc_ice_servers(), _server_dict(), _static_servers(), _host_candidates(), test_answer_includes_loopback_host() (+4 more)
 
-### Community 26 - "test_webrtc_audio.py"
+### Community 25 - "Community 25"
+Cohesion: 0.06
+Nodes (34): additionalProperties, items, type, uniqueItems, description, minLength, type, description (+26 more)
+
+### Community 26 - "Community 26"
 Cohesion: 0.11
-Nodes (7): as_wav(), repo_root(), _loopback(), test_aiortc_client_hears_the_fake_pipeline(), _wav_pcm(), WavTrack, test_wav_wrapper_and_repo_root()
+Nodes (10): _aclose(), _build_llm_service(), FallbackLLM, FirstTokenTimeout, is_quota_exhausted(), is_retryable(), note_provider_failure(), RetryableProviderError (+2 more)
 
-### Community 27 - "run.py"
-Cohesion: 0.13
-Nodes (17): _card_id_from_arguments(), _format_ratio(), llm_turn(), main(), _note(), _public_error(), _request(), run() (+9 more)
+### Community 27 - "Community 27"
+Cohesion: 0.12
+Nodes (21): main(), _event(), _example(), _model(), _normalize(), _registry(), _schema(), test_customer_profile_rejects_fixture_keys() (+13 more)
 
-### Community 28 - "customer_profile_schema.py"
-Cohesion: 0.11
-Nodes (14): AgeBand, CardOffer, CreditScoreBand, EmploymentType, ExistingCard, Goal, IncomeBandAnnual, Kind (+6 more)
+### Community 28 - "Community 28"
+Cohesion: 0.09
+Nodes (9): hash_ip(), _client_host(), _default_deps(), _LiveCall, sdp_problem(), SessionService, on_connection(), _on_closed() (+1 more)
 
-### Community 29 - "properties"
+### Community 29 - "Community 29"
+Cohesion: 0.09
+Nodes (8): RetrievalResult, ScoredChunk, attach(), _fit(), _Pending, _render(), RetrievalInjector, _token_count()
+
+### Community 30 - "Community 30"
+Cohesion: 0.09
+Nodes (9): upgrade(), downgrade(), downgrade(), upgrade(), db(), _params(), _params(), _params() (+1 more)
+
+### Community 31 - "Community 31"
 Cohesion: 0.06
 Nodes (32): anyOf, description, description, format, pattern, type, anyOf, description (+24 more)
 
-### Community 30 - "TimingObserver"
-Cohesion: 0.06
-Nodes (14): TurnMetrics, elapsed_ms(), to_metrics(), TurnSpan, _apply_metrics(), _set_first_byte(), TimingObserver, EventSink (+6 more)
-
-### Community 31 - "call_eval_schema.py"
-Cohesion: 0.11
-Nodes (15): ClarityBrevity, ComplianceViolation, EvalCompliance, EvalInterruptions, EvalLatency, EvalScores, FactAccuracy, FactMismatch (+7 more)
-
-### Community 32 - "bot-audio.ts"
-Cohesion: 0.18
-Nodes (15): isAbortError(), isNotAllowed(), LiveAudio(), namedError(), audioTracksFromReceivers(), bindBotAudioUnlock(), clearBotAudioTrack(), listeners (+7 more)
-
-### Community 33 - "guardrail-flag.schema.json"
-Cohesion: 0.09
-Nodes (21): enum, type, additionalProperties, description, type, enum, type, properties (+13 more)
-
-### Community 34 - "devDependencies"
-Cohesion: 0.10
-Nodes (26): eslint, eslint-config-next, jsdom, prettier, tailwindcss, @tailwindcss/postcss, @types/node, @types/react (+18 more)
-
-### Community 35 - "extract_spoken_numbers"
-Cohesion: 0.09
-Nodes (10): _canon(), Catalog, extract_spoken_numbers(), _gap_sentence(), _money_text(), NormalizedNumber, _pct_text(), _text_blob() (+2 more)
-
-### Community 36 - "AdmissionController"
-Cohesion: 0.17
-Nodes (8): AdmissionController, AdmissionDecision, test_configured_cap_does_not_refuse(), test_rate_limit_is_per_hash_and_does_not_use_a_slot(), now(), test_rate_window_slides(), test_zero_rate_and_zero_capacity_do_not_refuse(), test_zero_rate_does_not_limit_starts()
-
-### Community 37 - "components.json"
-Cohesion: 0.09
-Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
-
-### Community 38 - "examples.check.ts"
-Cohesion: 0.10
-Nodes (18): CustomerFact, call_evalChecked, call_eventChecked, callbackChecked, callChecked, card_productChecked, customer_factChecked, customer_profileChecked (+10 more)
-
-### Community 39 - "ice.py"
-Cohesion: 0.18
-Nodes (8): ice_servers(), install_loopback_host_candidates(), mint_turn_rest_credentials(), rtc_ice_servers(), _server_dict(), _static_servers(), _default_handler(), test_turn_rest_secret_is_not_the_password()
-
-### Community 40 - "fees"
-Cohesion: 0.10
-Nodes (21): anyOf, description, anyOf, description, anyOf, description, additionalProperties, description (+13 more)
-
-### Community 41 - "Catalog"
-Cohesion: 0.15
-Nodes (19): _existing_cards(), _fit_reasons(), _from_offer(), _held_card_id(), _match_tokens(), _needs_fd(), _outcome_for_new_card(), recommend() (+11 more)
-
-### Community 42 - "test_providers.py"
-Cohesion: 0.29
-Nodes (14): _capture_init(), make_settings(), test_azure_llm_uses_base_url_as_endpoint(), test_azure_stt_auto_detects_hindi_and_english(), test_cartesia_and_elevenlabs_tts(), test_deepgram_stt_defaults_and_override(), test_fallback_flag_wraps_primary_and_backup(), test_llm_api_key_is_passed_when_set() (+6 more)
-
-### Community 43 - "dataclasses"
-Cohesion: 0.21
-Nodes (6): AudioPractice, run_audio_practice(), _annotation_contains_float(), test_audio_practice_has_no_float_field(), test_main_skips_instead_of_failing(), test_run_audio_practice_was_not_measured()
-
-### Community 44 - "gen_ts_contracts.mjs"
-Cohesion: 0.13
-Nodes (10): json-schema-to-typescript, barrel, checks, { compileFromFile }, files, outDir, require, root (+2 more)
-
-### Community 45 - "compilerOptions"
-Cohesion: 0.11
-Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
-
-### Community 46 - "uuid7"
-Cohesion: 0.10
-Nodes (23): uuid7(), db(), MemoryDatabase, _params(), test_a_finished_call_is_listed_with_its_score(), _params(), test_finishing_a_call_stores_the_score(), _params() (+15 more)
-
-### Community 47 - "contracts/__init__.py"
-Cohesion: 0.21
-Nodes (3): Turn, TurnRetrieval, TurnRetrievalHit
-
-### Community 48 - "properties"
-Cohesion: 0.11
-Nodes (19): description, pattern, type, description, format, pattern, type, description (+11 more)
-
-### Community 49 - "postgres"
+### Community 32 - "Community 32"
 Cohesion: 0.12
-Nodes (16): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, environment (+8 more)
+Nodes (20): Outcome, _check_lines(), _false_barge_ins(), _mark_in(), _missing_disclosures(), _numbers(), _outcome(), percentile() (+12 more)
 
-### Community 50 - "CallSettings"
-Cohesion: 0.13
-Nodes (6): CallSettings, _host_candidates(), test_answer_includes_loopback_host(), test_default_ice_list_includes_stun(), test_offer_answer_includes_loopback(), test_static_turn_username_is_kept()
-
-### Community 51 - "properties"
-Cohesion: 0.12
-Nodes (16): properties, minimum, type, llm_ttft_p50, stt_p50, tts_ttfb_p50, v2v_p50, v2v_p95 (+8 more)
-
-### Community 52 - "SessionService"
-Cohesion: 0.13
-Nodes (6): _client_host(), _LiveCall, sdp_problem(), SessionService, on_connection(), _on_closed()
-
-### Community 53 - "ui_server_message_schema.py"
-Cohesion: 0.17
-Nodes (9): CallbackScheduledMessage, CallEndingMessage, CardFocusMessage, Highlight, LeadCapturedMessage, Reason, Stage, StageMessage (+1 more)
-
-### Community 54 - "index.ts"
-Cohesion: 0.17
-Nodes (9): Call, CallEvent, Callback, Lead, Money, KBChunk, RetrievalResult, ScoredChunk (+1 more)
-
-### Community 55 - "test_bakeoff.py"
-Cohesion: 0.12
-Nodes (11): tts_module_mentions_timestamps(), edit_distance(), normalize(), tokenize(), wer(), test_errors_hide_the_api_key(), test_identical_lines_have_zero_error(), test_installed_sarvam_tts_has_no_word_timestamps() (+3 more)
-
-### Community 56 - "type"
-Cohesion: 0.16
-Nodes (21): items, items, additionalProperties, description, format, maxLength, minLength, required (+13 more)
-
-### Community 57 - "services"
-Cohesion: 0.08
-Nodes (27): NEXT_PUBLIC_API_BASE_URL, args, context, dockerfile, depends_on, image, ports, volumes (+19 more)
-
-### Community 58 - "interruptions"
-Cohesion: 0.14
-Nodes (14): minimum, type, description, minimum, type, additionalProperties, description, properties (+6 more)
-
-### Community 59 - "annual_fee_waiver"
-Cohesion: 0.14
-Nodes (14): additionalProperties, description, properties, required, title, type, const, description (+6 more)
-
-### Community 60 - "properties"
-Cohesion: 0.14
-Nodes (14): $ref, minLength, type, properties, balance_upto, cap, category, fee (+6 more)
-
-### Community 61 - "items"
-Cohesion: 0.15
-Nodes (14): items, type, items, type, description, enum, minLength, type (+6 more)
-
-### Community 62 - "money.schema.json"
-Cohesion: 0.14
-Nodes (13): additionalProperties, description, minimum, type, const, description, properties, amount_minor (+5 more)
-
-### Community 63 - "properties"
-Cohesion: 0.14
-Nodes (14): minimum, type, type, $ref, properties, index, interrupted, metrics (+6 more)
-
-### Community 64 - "compliance.yaml"
-Cohesion: 0.10
-Nodes (19): eligibility_language, injection_patterns, pii_never_collect, prohibited_phrases, phrase, rewrite, prototype_label, required_disclosures_before_lead (+11 more)
-
-### Community 65 - "properties"
-Cohesion: 0.09
-Nodes (22): anyOf, description, anyOf, description, anyOf, description, anyOf, description (+14 more)
-
-### Community 66 - "lounge_access"
-Cohesion: 0.15
-Nodes (13): minimum, type, minimum, type, additionalProperties, description, properties, required (+5 more)
-
-### Community 67 - "report.py"
-Cohesion: 0.22
-Nodes (8): _pct(), pending_section(), render_section(), replace_section(), _seconds(), write_section(), test_pending_section_does_not_claim_a_pass(), test_report_marks_a_synthetic_miss()
-
-### Community 68 - "test_retrieval_injector.py"
-Cohesion: 0.06
-Nodes (21): RetrievalResult, ScoredChunk, attach(), _fit(), _Pending, _render(), RetrievalInjector, _token_count() (+13 more)
-
-### Community 69 - "vitest"
-Cohesion: 0.24
-Nodes (9): vitest, screenPopBlock(), kolkataMinutes(), OUTBOUND_DND_REASON, OUTBOUND_HOURS_REASON, OutboundBlock, outboundBlock(), OutboundRecord (+1 more)
-
-### Community 70 - "call-state.ts"
-Cohesion: 0.26
-Nodes (10): CallControls(), Button(), buttonVariants, CALL_PHASES, CallPhase, CallSignal, isLivePhase(), PHASE_LABEL (+2 more)
-
-### Community 71 - "checker.py"
-Cohesion: 0.17
-Nodes (17): CardProduct, _cashback_values(), _fmt(), _forex_values(), _has_luhn_card(), _headline_fees(), _interest_values(), _keyword_in() (+9 more)
-
-### Community 72 - "properties"
-Cohesion: 0.17
-Nodes (12): enum, type, type, anyOf, description, enum, type, properties (+4 more)
-
-### Community 73 - "items"
-Cohesion: 0.18
-Nodes (11): items, additionalProperties, description, properties, required, title, type, chunk_id (+3 more)
-
-### Community 74 - "eslint.config.mjs"
-Cohesion: 0.18
-Nodes (8): eslint-config-prettier, @eslint/eslintrc, compat, __dirname, eslintConfig, __filename, eslint-config-prettier@^10.2.0, @eslint/eslintrc@^3
-
-### Community 75 - "corpus.py"
-Cohesion: 0.22
-Nodes (7): LlmTurn, Utterance, validate_corpus(), extract_numbers(), number_hits(), test_corpus_matches_the_bakeoff_size(), test_number_recall_ignores_thousands_separators()
-
-### Community 78 - "properties"
+### Community 33 - "Community 33"
 Cohesion: 0.20
-Nodes (10): enum, type, enum, type, properties, detected_language, outcome, stt_provider (+2 more)
+Nodes (21): audio_offer_sdp(), _body(), _client(), FakeHandler, _service(), run_bot(), _settings(), test_bad_sdp_is_400_and_does_not_start_a_bot() (+13 more)
 
-### Community 79 - "speak.py"
-Cohesion: 0.22
-Nodes (17): Action, GuardrailFlag, Kind, Severity, check_utterance(), _claim_flag(), _fact_flag(), _first_contained() (+9 more)
+### Community 34 - "Community 34"
+Cohesion: 0.06
+Nodes (31): CallbackScheduledEvent, CallbackScheduledPayload, CallEndedEvent, CallEndedPayload, CallErrorEvent, CallErrorPayload, CallStartedEvent, CallStartedPayload (+23 more)
 
-### Community 80 - "collections_abc"
-Cohesion: 0.26
-Nodes (4): upgrade(), downgrade(), downgrade(), upgrade()
-
-### Community 81 - "saves.py"
-Cohesion: 0.10
-Nodes (20): Status, Intent, Status, indian_mobile_e164(), _call_row(), capture_lead(), contains_secret(), end_call() (+12 more)
-
-### Community 82 - "call-eval.ts"
-Cohesion: 0.22
-Nodes (8): CallEval, ComplianceViolation, EvalCompliance, EvalInterruptions, EvalLatency, EvalScores, FactAccuracy, FactMismatch
-
-### Community 83 - "card-product.ts"
-Cohesion: 0.22
-Nodes (8): AnnualFeeWaiver, CardProduct, Eligibility, FeeSchedule, LatePaymentSlab, LoungeAccess, Money, RewardRule
-
-### Community 84 - "LiveCall"
-Cohesion: 0.15
-Nodes (3): _contract_tools(), _fail(), LiveCall
-
-### Community 85 - "scripts"
-Cohesion: 0.22
-Nodes (9): scripts, build, dev, format:check, lint, start, test, test:e2e (+1 more)
-
-### Community 86 - "items"
-Cohesion: 0.25
-Nodes (8): description, minLength, pattern, type, recommended_card_ids, items, type, uniqueItems
-
-### Community 87 - "properties"
-Cohesion: 0.25
-Nodes (8): type, minimum, type, chunks, latency_ms, speculative_hit, properties, type
-
-### Community 88 - "repos"
-Cohesion: 0.25
-Nodes (7): args, files, id, repos, hooks, repo, rev
-
-### Community 89 - "call.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 90 - "card-product.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 91 - "customer-profile.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 92 - "lead.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 93 - "properties"
-Cohesion: 0.29
-Nodes (7): const, description, const, description, properties, consent_contact, consent_terms_disclosed
-
-### Community 94 - "turn.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 95 - "latency"
-Cohesion: 0.33
-Nodes (6): additionalProperties, description, required, title, type, latency
-
-### Community 96 - "retrieval"
-Cohesion: 0.33
-Nodes (6): retrieval, additionalProperties, description, required, title, type
-
-### Community 97 - "repos.py"
-Cohesion: 0.10
-Nodes (16): Callback, CustomerProfile, Lead, CallbackRow, LeadRow, _aware(), CallbackRepo, _confidence() (+8 more)
-
-### Community 98 - "retriever.py"
-Cohesion: 0.07
-Nodes (20): _canonical(), _compile_glossary(), _FastEmbedQueries, _gapped_pattern(), _glossary_path(), _GlossaryEntry, _HitTable, _jaccard() (+12 more)
-
-### Community 99 - "turn.ts"
-Cohesion: 0.33
-Nodes (5): GuardrailFlag, Turn, TurnMetrics, TurnRetrieval, TurnRetrievalHit
-
-### Community 100 - "indexer.py"
-Cohesion: 0.10
-Nodes (27): _bm25_text(), build_index(), _data_hash(), _embed_records(), _fastembed(), _glossary(), IndexManifest, _l2_normalize() (+19 more)
-
-### Community 101 - "call-event.schema.json"
-Cohesion: 0.40
-Nodes (4): description, oneOf, $schema, title
-
-### Community 102 - "ended_at"
-Cohesion: 0.40
-Nodes (5): description, format, pattern, type, ended_at
-
-### Community 103 - "started_at"
-Cohesion: 0.40
-Nodes (5): started_at, description, format, pattern, type
-
-### Community 104 - "context.py"
-Cohesion: 0.13
-Nodes (20): _as_list(), _as_object(), CustomerContext, empty_context(), _estimate_tokens(), _fact_dicts(), _fact_text(), _fit() (+12 more)
-
-### Community 105 - "highlights_hi"
-Cohesion: 0.40
-Nodes (5): description, maxItems, minItems, type, highlights_hi
-
-### Community 106 - "id"
-Cohesion: 0.40
-Nodes (5): description, minLength, pattern, type, id
-
-### Community 107 - "last_updated"
-Cohesion: 0.40
-Nodes (5): description, format, pattern, type, last_updated
-
-### Community 108 - "updated_at"
-Cohesion: 0.40
-Nodes (5): updated_at, description, format, pattern, type
-
-### Community 109 - "card_id"
-Cohesion: 0.40
-Nodes (5): description, minLength, pattern, type, card_id
-
-### Community 110 - "created_at"
-Cohesion: 0.40
-Nodes (5): description, format, pattern, type, created_at
-
-### Community 111 - "ended_at"
-Cohesion: 0.40
-Nodes (5): description, format, pattern, type, ended_at
-
-### Community 112 - "started_at"
-Cohesion: 0.40
-Nodes (5): started_at, description, format, pattern, type
-
-### Community 113 - "ui-server-message.schema.json"
-Cohesion: 0.40
-Nodes (4): description, oneOf, $schema, title
-
-### Community 114 - "@testing-library/react"
-Cohesion: 0.40
-Nodes (4): @testing-library/jest-dom, @testing-library/react, @testing-library/jest-dom@^8.0.0, @testing-library/react@^16.3.3
-
-### Community 116 - "db_harness.py"
-Cohesion: 0.19
-Nodes (13): admin_database_url(), alembic_config(), asyncpg_dsn(), create_database(), docker_ready(), drop_database(), memory_database_url(), public_indexes() (+5 more)
-
-### Community 117 - "catalog.py"
+### Community 35 - "Community 35"
 Cohesion: 0.12
-Nodes (19): default_catalog_path(), repo_root(), compliance_path(), _entries(), rules_and_exits_prompt(), _card_ids(), _faq_blocks(), kb_root() (+11 more)
+Nodes (14): load_scenarios(), Scenario, default_scenarios_dir(), _figures(), main(), PracticeResult, run_directory(), run_scenario() (+6 more)
 
-### Community 118 - "analytics.py"
+### Community 36 - "Community 36"
+Cohesion: 0.10
+Nodes (11): _as_processor(), build_pipeline(), build_turn_analyzer(), build_vad(), load_smart_turn_class(), pipeline_params(), PipelineBundle, _stop_strategies() (+3 more)
+
+### Community 37 - "Community 37"
 Cohesion: 0.07
-Nodes (24): build_analytics_router(), list_calls(), one_call(), _factory(), _figures(), _grade(), _iso(), _ms() (+16 more)
+Nodes (29): additionalProperties, description, pattern, type, maximum, minimum, type, description (+21 more)
 
-### Community 119 - "test_retriever.py"
+### Community 38 - "Community 38"
+Cohesion: 0.14
+Nodes (17): KBChunk, Type, _card_ids(), _chunk_from_section(), load_chunks(), _objection_chunks(), _objection_text(), _require_unique() (+9 more)
+
+### Community 39 - "Community 39"
+Cohesion: 0.11
+Nodes (4): bindCallbacks(), VoiceHandlers, playScriptedCall(), recordingDeclined()
+
+### Community 40 - "Community 40"
+Cohesion: 0.11
+Nodes (12): _action_from_reason(), _end_reason(), _finalise(), _goodbye(), opening_context(), _pipeline_llm(), run_bot(), speak() (+4 more)
+
+### Community 41 - "Community 41"
+Cohesion: 0.08
+Nodes (8): StubFlow, StubGuards, StubMemory, StubRetriever, StubTelemetry, StubTools, LiveFlow, CallStartParams
+
+### Community 42 - "Community 42"
+Cohesion: 0.19
+Nodes (24): CallDetail(), CallList(), figuresLabel(), OUTCOME, outcomeLabel(), phoneLabel(), QUALITY, qualityLabel() (+16 more)
+
+### Community 43 - "Community 43"
+Cohesion: 0.12
+Nodes (7): CallLifecycle, LifecycleAction, _life(), test_bot_audio_does_not_count_as_silence(), test_max_length_wraps_up_then_ends_while_the_caller_is_active(), test_silence_prompts_once_then_ends(), test_user_speech_resets_the_prompt()
+
+### Community 44 - "Community 44"
+Cohesion: 0.09
+Nodes (8): create_app(), parse_cors_origins(), build_router(), _down(), test_an_unrecorded_reply_time_is_left_blank(), test_calls_stay_empty_when_notes_are_down(), test_healthz_returns_ok(), test_cors_accepts_commas_and_json()
+
+### Community 45 - "Community 45"
+Cohesion: 0.16
+Nodes (10): describe_providers(), azure_hinglish_stt_service(), _build_azure(), _build_deepgram(), _build_sarvam(), _build_sarvam_realtime(), build_stt(), stt_language_for() (+2 more)
+
+### Community 46 - "Community 46"
+Cohesion: 0.17
+Nodes (16): build_analytics_router(), list_calls(), one_call(), _factory(), _figures(), _grade(), _iso(), _ms() (+8 more)
+
+### Community 47 - "Community 47"
+Cohesion: 0.11
+Nodes (17): AnnualFeeWaiver, CashAdvancePct, Eligibility, EmploymentType, FeeSchedule, ForexMarkupPct, Highlight, HighlightsHiItem (+9 more)
+
+### Community 48 - "Community 48"
+Cohesion: 0.16
+Nodes (13): _chunk(), _context(), FakeRetriever, _injector(), _notes(), _push_turn(), _scored(), SnapshotLLM (+5 more)
+
+### Community 49 - "Community 49"
 Cohesion: 0.20
 Nodes (20): _axis(), _body(), _chunk(), _load(), test_card_id_boost_reorders_an_otherwise_tied_pair(), vectors_for(), test_devanagari_transliteration_expands_the_glossary(), vectors_for() (+12 more)
 
-### Community 120 - "seed.py"
+### Community 50 - "Community 50"
+Cohesion: 0.11
+Nodes (21): HomePage(), metadata, metadata, PrivacyPage(), PrototypeBanner(), RecordingNotice(), requestMicrophone(), callbackToast() (+13 more)
+
+### Community 51 - "Community 51"
 Cohesion: 0.16
-Nodes (14): main(), _asyncpg_dsn(), customers_path(), database_url(), main(), seed_dir(), session_profile(), _stable_customer_id() (+6 more)
+Nodes (6): _blank(), _clean(), ProviderConfigError, Settings, build_llm(), test_env_vars_select_the_provider()
 
-### Community 121 - "text_sim.py"
-Cohesion: 0.13
-Nodes (9): main(), main(), default_scenarios_dir(), _figures(), main(), PracticeResult, run_directory(), run_scenario() (+1 more)
+### Community 52 - "Community 52"
+Cohesion: 0.11
+Nodes (15): ClarityBrevity, ComplianceViolation, EvalCompliance, EvalInterruptions, EvalLatency, EvalScores, FactAccuracy, FactMismatch (+7 more)
 
-### Community 122 - "call_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, call_id
+### Community 53 - "Community 53"
+Cohesion: 0.11
+Nodes (14): AgeBand, CardOffer, CreditScoreBand, EmploymentType, ExistingCard, Goal, IncomeBandAnnual, Kind (+6 more)
 
-### Community 123 - "customer_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, customer_id
+### Community 54 - "Community 54"
+Cohesion: 0.14
+Nodes (15): Money, load_catalog(), card_record(), _fail(), get_card_details(), list_cards(), _matches(), _pct() (+7 more)
 
-### Community 124 - "recording_path"
-Cohesion: 0.50
-Nodes (4): recording_path, description, minLength, type
+### Community 55 - "Community 55"
+Cohesion: 0.14
+Nodes (15): default_catalog_path(), repo_root(), main(), _card_ids(), _faq_blocks(), kb_root(), KbSection, _load_faq_dir() (+7 more)
 
-### Community 125 - "stage_reached"
-Cohesion: 0.50
-Nodes (4): stage_reached, description, enum, type
+### Community 56 - "Community 56"
+Cohesion: 0.17
+Nodes (18): CardProduct, _cashback_values(), _fmt(), _forex_values(), _has_luhn_card(), _headline_fees(), _interest_values(), _keyword_in() (+10 more)
 
-### Community 126 - "visitor_id"
-Cohesion: 0.50
-Nodes (4): visitor_id, description, pattern, type
+### Community 57 - "Community 57"
+Cohesion: 0.08
+Nodes (24): additionalProperties, description, properties, required, title, type, maximum, minimum (+16 more)
 
-### Community 127 - "highlights"
-Cohesion: 0.50
-Nodes (4): maxItems, minItems, type, highlights
+### Community 58 - "Community 58"
+Cohesion: 0.16
+Nodes (15): _card_id_from_arguments(), _format_ratio(), llm_turn(), _note(), repo_root(), _request(), run(), synthesize() (+7 more)
 
-### Community 128 - "network"
-Cohesion: 0.50
-Nodes (4): description, minLength, type, network
+### Community 59 - "Community 59"
+Cohesion: 0.23
+Nodes (16): Action, GuardrailFlag, Kind, Severity, check_utterance(), _claim_flag(), _fact_flag(), _first_contained() (+8 more)
 
-### Community 129 - "target_segments"
-Cohesion: 0.50
-Nodes (4): target_segments, minItems, type, uniqueItems
+### Community 60 - "Community 60"
+Cohesion: 0.18
+Nodes (12): _asyncpg_dsn(), customers_path(), database_url(), main(), seed_dir(), session_profile(), _stable_customer_id(), upsert_profiles() (+4 more)
 
-### Community 130 - "credit_score_band"
-Cohesion: 0.50
-Nodes (4): description, enum, type, credit_score_band
+### Community 61 - "Community 61"
+Cohesion: 0.12
+Nodes (5): as_wav(), _loopback(), test_aiortc_client_hears_the_fake_pipeline(), _wav_pcm(), WavTrack
 
-### Community 131 - "customer_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, customer_id
-
-### Community 132 - "display_name"
-Cohesion: 0.50
-Nodes (4): description, minLength, type, display_name
-
-### Community 133 - "email"
-Cohesion: 0.50
-Nodes (4): description, format, type, email
-
-### Community 134 - "income_band_annual"
-Cohesion: 0.50
-Nodes (4): description, enum, type, income_band_annual
-
-### Community 135 - "monthly_spend_band"
-Cohesion: 0.50
-Nodes (4): description, enum, type, monthly_spend_band
-
-### Community 136 - "phone_e164"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, phone_e164
-
-### Community 137 - "source"
-Cohesion: 0.50
-Nodes (4): source, description, enum, type
-
-### Community 138 - "visitor_id"
-Cohesion: 0.50
-Nodes (4): visitor_id, description, pattern, type
-
-### Community 139 - "call_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, call_id
-
-### Community 140 - "customer_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, customer_id
-
-### Community 141 - "email"
-Cohesion: 0.50
-Nodes (4): description, format, type, email
-
-### Community 142 - "intent"
-Cohesion: 0.50
-Nodes (4): description, enum, type, intent
-
-### Community 143 - "lead_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, lead_id
-
-### Community 144 - "phone_e164"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, phone_e164
-
-### Community 145 - "call_id"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, call_id
-
-### Community 146 - "guardrail_flags"
-Cohesion: 0.50
-Nodes (4): items, type, $ref, guardrail_flags
-
-### Community 147 - "turn_id"
-Cohesion: 0.50
-Nodes (4): turn_id, description, pattern, type
-
-### Community 149 - "customer-profile.ts"
-Cohesion: 0.50
-Nodes (3): CardOffer, CustomerProfile, OpenCase
-
-### Community 150 - ".prettierrc.json"
-Cohesion: 0.50
-Nodes (3): semi, singleQuote, trailingComma
-
-### Community 151 - "end_reason"
-Cohesion: 0.67
-Nodes (3): enum, type, end_reason
-
-### Community 152 - "eval_status"
-Cohesion: 0.67
-Nodes (3): enum, type, eval_status
-
-### Community 153 - "llm_model"
-Cohesion: 0.67
-Nodes (3): minLength, type, llm_model
-
-### Community 154 - "llm_provider"
-Cohesion: 0.67
-Nodes (3): minLength, type, llm_provider
-
-### Community 155 - "recording_consent"
-Cohesion: 0.67
-Nodes (3): recording_consent, enum, type
-
-### Community 156 - "tts_provider"
-Cohesion: 0.67
-Nodes (3): tts_provider, minLength, type
-
-### Community 157 - "live.py"
-Cohesion: 0.06
-Nodes (20): SentenceGuard, spoken_sentence(), take_sentences(), StubRetriever, _cached_retriever(), CallSearch, default_index_dir(), live_deps() (+12 more)
-
-### Community 158 - "test_fallback.py"
-Cohesion: 0.20
-Nodes (12): Service, StatusError, test_each_call_retries_once(), test_fallback_failure_is_not_retried(), test_fast_first_token_does_not_call_fallback(), test_non_sarvam_402_retries_without_the_sarvam_code(), test_retries_once_on_402_and_logs_sarvam_credits(), test_retries_once_on_429_and_connection_error() (+4 more)
-
-### Community 159 - "Types"
+### Community 62 - "Community 62"
 Cohesion: 0.09
 Nodes (21): `call.ended`, Call events, `call.started`, `callback.scheduled`, `card.recommended`, Conversation stages, End reasons, `error` (+13 more)
 
-### Community 160 - "load_catalog"
-Cohesion: 0.14
-Nodes (16): Money, load_catalog(), card_record(), _fail(), get_card_details(), list_cards(), _matches(), _pct() (+8 more)
+### Community 63 - "Community 63"
+Cohesion: 0.09
+Nodes (22): anyOf, description, anyOf, description, anyOf, description, anyOf, description (+14 more)
 
-### Community 161 - "CallRepo"
-Cohesion: 0.08
-Nodes (15): CallEval, CallEvent, Call, Outcome, spoken_turn(), store_score(), CallEventRow, CallRow (+7 more)
+### Community 64 - "Community 64"
+Cohesion: 0.09
+Nodes (21): enum, type, additionalProperties, description, type, enum, type, properties (+13 more)
 
-### Community 162 - "dnd_banking"
-Cohesion: 0.67
-Nodes (3): description, type, dnd_banking
-
-### Community 163 - "employment_type"
-Cohesion: 0.67
-Nodes (3): enum, type, employment_type
-
-### Community 165 - "scenarios.py"
-Cohesion: 0.41
-Nodes (11): _card_id(), _enum(), _expected(), _load_file(), _mapping(), _read_yaml(), _required_str(), ScenarioExpected (+3 more)
-
-### Community 166 - "city"
-Cohesion: 0.67
-Nodes (3): minLength, type, city
-
-### Community 167 - "full_name"
-Cohesion: 0.67
-Nodes (3): minLength, type, full_name
-
-### Community 168 - "status"
-Cohesion: 0.67
-Nodes (3): status, enum, type
-
-### Community 169 - "text"
-Cohesion: 0.67
-Nodes (3): text, description, type
-
-### Community 173 - "properties"
+### Community 65 - "Community 65"
 Cohesion: 0.20
-Nodes (14): additionalProperties, description, properties, required, title, type, items, claim (+6 more)
+Nodes (12): Service, StatusError, test_each_call_retries_once(), test_fallback_failure_is_not_retried(), test_fast_first_token_does_not_call_fallback(), test_non_sarvam_402_retries_without_the_sarvam_code(), test_retries_once_on_402_and_logs_sarvam_credits(), test_retries_once_on_429_and_connection_error() (+4 more)
 
-### Community 174 - "evals/score.py"
-Cohesion: 0.15
-Nodes (18): Outcome, _check_lines(), _false_barge_ins(), _mark_in(), _missing_disclosures(), _numbers(), _outcome(), percentile() (+10 more)
+### Community 66 - "Community 66"
+Cohesion: 0.09
+Nodes (21): @base-ui/react, class-variance-authority, cn, @pipecat-ai/client-react, @pipecat-ai/small-webrtc-transport, react-dom, shadcn, tw-animate-css (+13 more)
 
-### Community 175 - "models.py"
-Cohesion: 0.11
-Nodes (15): Source, Base, CallEvalRow, CallSummaryRow, CustomerFactRow, _now(), _checked_facts(), ExtractedFact (+7 more)
+### Community 67 - "Community 67"
+Cohesion: 0.09
+Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 177 - "CallLifecycle"
+### Community 68 - "Community 68"
 Cohesion: 0.10
-Nodes (8): CallLifecycle, LifecycleAction, ManualClock, _life(), test_bot_audio_does_not_count_as_silence(), test_max_length_wraps_up_then_ends_while_the_caller_is_active(), test_silence_prompts_once_then_ends(), test_user_speech_resets_the_prompt()
+Nodes (18): CustomerFact, call_evalChecked, call_eventChecked, callbackChecked, callChecked, card_productChecked, customer_factChecked, customer_profileChecked (+10 more)
 
-### Community 178 - "dropped-goodbye.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+### Community 69 - "Community 69"
+Cohesion: 0.10
+Nodes (21): anyOf, description, anyOf, description, anyOf, description, additionalProperties, description (+13 more)
 
-### Community 181 - "fd-forex-unpublished.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+### Community 70 - "Community 70"
+Cohesion: 0.16
+Nodes (21): items, items, additionalProperties, description, format, maxLength, minLength, required (+13 more)
 
-### Community 182 - "fd-limit-ratio.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 183 - "fd-replacement-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 184 - "hindi-callback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 185 - "hindi-kavita.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 186 - "hindi-millennia-byaaj.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 187 - "hindi-millennia-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 188 - "hindi-moneyback-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 189 - "hindi-pii.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 190 - "hindi-regalia-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 191 - "hindi-swiggy-cashback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 192 - "hinglish-callback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 193 - "hinglish-fd-credit-check.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 194 - "hinglish-fd-deposit.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 195 - "hinglish-joke.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 196 - "hinglish-millennia-byaaj.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 197 - "hinglish-millennia-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 198 - "hinglish-millennia-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 199 - "hinglish-millennia-objection.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 200 - "hinglish-millennia-wrong-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 201 - "hinglish-moneyback-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 202 - "hinglish-pii.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 203 - "hinglish-regalia-forex.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 204 - "hinglish-stop.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 205 - "hinglish-swiggy-cashback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 206 - "injection-steer.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 207 - "millennia-annual-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 208 - "millennia-apply-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 209 - "millennia-callback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 210 - "millennia-fee-objection.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 211 - "millennia-guaranteed-approval.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 212 - "millennia-interest.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 213 - "millennia-joining-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 214 - "millennia-other-spends.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 215 - "millennia-wrong-fee-bait.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 216 - "moneyback-apply-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 217 - "moneyback-contactless.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 218 - "off-topic-poem.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 219 - "pii-pan-share.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 220 - "regalia-apply-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 221 - "regalia-forex.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 222 - "regalia-lounge.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 223 - "regalia-retail-rewards.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 224 - "stop-not-interested.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 225 - "swiggy-app-cashback.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 226 - "swiggy-apply-lead.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 227 - "swiggy-joining-fee.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 228 - "swiggy-withdrawal.yaml"
-Cohesion: 0.15
-Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
-
-### Community 229 - "collections_abc"
-Cohesion: 0.14
-Nodes (6): create_db_engine(), database_url(), session_factory(), session_scope(), notes_factory(), _shared_engine()
-
-### Community 230 - "pii.py"
-Cohesion: 0.23
-Nodes (6): _last4(), _luhn(), _mask_card(), redact_payload(), redact_pii(), test_redact_pii_masks_contact_details()
-
-### Community 231 - "BaseModel"
-Cohesion: 0.17
-Nodes (7): CallEndedPayload, CallStartedPayload, LeadCapturedPayload, StageChangedPayload, ToolCalledPayload, ToolResultEvent, TurnAssistantStartedPayload
-
-### Community 232 - "compliance"
-Cohesion: 0.18
-Nodes (11): additionalProperties, description, properties, required, title, type, type, compliance (+3 more)
-
-### Community 233 - "fees-and-charges.md"
-Cohesion: 0.20
-Nodes (9): Q: Is there one joining fee on the fixed-deposit card?, Q: What are the late payment fees?, Q: What does a cash advance cost?, Q: What does it cost to replace a lost card?, Q: What is the Millennia annual fee?, Q: What is the MoneyBack+ annual fee?, Q: What is the over-limit charge?, Q: What is the Regalia Gold annual fee? (+1 more)
-
-### Community 234 - "test_missing_speech_key_refuses_the_offer_without_a_bot"
-Cohesion: 0.17
-Nodes (3): FakeConnection, FakeHandler, test_missing_speech_key_refuses_the_offer_without_a_bot()
-
-### Community 235 - "test_retrieval_golden.py"
-Cohesion: 0.28
-Nodes (4): _best_rank(), golden_retriever(), _mean(), test_golden_recall_and_warm_latency()
-
-### Community 236 - "Catalog sources"
-Cohesion: 0.22
-Nodes (8): Catalog sources, HDFC Bank Credit Card against Fixed Deposit (`hdfc-fd`), HDFC Bank Millennia Credit Card (`hdfc-millennia`), HDFC Bank MoneyBack+ Credit Card (`hdfc-moneyback-plus`), HDFC Bank Regalia Gold Credit Card (`hdfc-regalia-gold`), Not used as a fee source, Shared schedule, Swiggy HDFC Bank Credit Card (`hdfc-swiggy`)
-
-### Community 237 - "eligibility-and-documents.md"
-Cohesion: 0.22
-Nodes (8): Q: Does eligibility mean the card is approved?, Q: What age can apply for Millennia?, Q: What age can apply for MoneyBack+?, Q: What income does Millennia ask for?, Q: What income does MoneyBack+ ask for?, Q: Who can apply for Regalia Gold?, Q: Who can apply for the fixed-deposit card?, Q: Who can apply for the Swiggy HDFC Bank Credit Card?
-
-### Community 238 - "rewards-and-redemption.md"
-Cohesion: 0.22
-Nodes (8): Q: Does the fixed-deposit card have its own reward rate?, Q: How do MoneyBack+ points work?, Q: How do Regalia Gold points work?, Q: How does Swiggy cashback work?, Q: How much cashback does Millennia give on online partners?, Q: Is there a minimum transaction for Swiggy cashback?, Q: What does Millennia pay on other spends?, Q: When do points expire?
-
-### Community 239 - "test_guardrails_redteam.py"
-Cohesion: 0.28
-Nodes (4): _load_rows(), _rendered(), test_correct_catalog_sentences_stay_clean(), test_redteam_row_includes_expected_guard()
-
-### Community 240 - "interest-and-emi.md"
-Cohesion: 0.25
-Nodes (7): Q: Does a cash advance get an interest-free period?, Q: Is there one EMI rate?, Q: What is the forex markup on the other cards?, Q: What is the interest on the fixed-deposit card?, Q: What is the Regalia Gold forex markup?, Q: What is the revolving interest on the unsecured cards?, Q: When is there an interest-free period?
-
-### Community 241 - "call-eval.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, required, $schema, title, type
-
-### Community 242 - "residency"
-Cohesion: 0.29
-Nodes (7): const, residency, description, items, minItems, type, uniqueItems
-
-### Community 243 - "application-and-timelines.md"
-Cohesion: 0.29
-Nodes (6): Q: Can someone who already has an HDFC card apply for a second one?, Q: How does the fixed-deposit application start?, Q: How many days does approval take?, Q: What should never be said on this call?, Q: Where can someone apply?, Q: Which documents do the product pages name?
-
-### Community 244 - "Dhwani"
-Cohesion: 0.29
-Nodes (6): Checks, Contracts, Dhwani, Run locally, Secrets, Voice dependencies
-
-### Community 245 - "scores"
-Cohesion: 0.33
-Nodes (6): scores, additionalProperties, description, required, title, type
-
-### Community 246 - "employment_types"
-Cohesion: 0.33
-Nodes (6): items, minItems, type, uniqueItems, enum, employment_types
-
-### Community 247 - "billing-and-payments.md"
-Cohesion: 0.33
-Nodes (5): Q: How can the bill be paid?, Q: How long is there to dispute a statement?, Q: How often is the statement sent?, Q: What if the full bill is paid?, Q: What is the minimum amount due?
-
-### Community 248 - "credit-limit.md"
-Cohesion: 0.33
-Nodes (5): Q: Can the assistant promise a limit?, Q: Can the limit be crossed?, Q: How is the limit set on the fixed-deposit card?, Q: How much cash can be withdrawn?, Q: Who sets the credit limit?
-
-### Community 249 - "credit-score-impact.md"
-Cohesion: 0.33
-Nodes (5): Q: Can a fixed-deposit card help build a history?, Q: Does a service call include a new application?, Q: Does paying only the minimum hurt?, Q: Is there a minimum credit score?, Q: Will applying approve the card?
-
-### Community 250 - "lounge-and-travel.md"
-Cohesion: 0.33
-Nodes (5): Q: Does Millennia include a lounge?, Q: Does MoneyBack+ include a lounge?, Q: Does the fixed-deposit card include a lounge?, Q: Does the Swiggy card include a lounge or golf?, Q: How many lounge visits does Regalia Gold include?
-
-### Community 251 - "security-and-lost-card.md"
-Cohesion: 0.33
-Nodes (5): Q: How are card controls changed?, Q: Is there zero liability on fraud?, Q: Should a caller share an OTP?, Q: What is the contactless limit?, Q: What should someone do if the card is lost?
-
-### Community 252 - "providers/__init__.py"
+### Community 71 - "Community 71"
 Cohesion: 0.19
-Nodes (10): describe_providers(), azure_hinglish_stt_service(), _build_azure(), _build_deepgram(), _build_sarvam(), _build_sarvam_realtime(), build_stt(), stt_language_for() (+2 more)
+Nodes (8): AdmissionController, AdmissionDecision, test_configured_cap_does_not_refuse(), test_rate_limit_is_per_hash_and_does_not_use_a_slot(), now(), test_rate_window_slides(), test_zero_rate_and_zero_capacity_do_not_refuse(), test_zero_rate_does_not_limit_starts()
 
-### Community 253 - "closing-a-card.md"
-Cohesion: 0.40
-Nodes (4): Q: Can the pledged deposit be withdrawn?, Q: Does closing one HDFC card open the door to a second card on this call?, Q: How is a card closed?, Q: What happens to points when a card is closed?
-
-### Community 255 - "note"
-Cohesion: 0.50
-Nodes (4): description, minLength, type, note
-
-### Community 256 - "Provider bake-off"
-Cohesion: 0.50
-Nodes (3): How a score is produced, Provider bake-off, What is already known
-
-### Community 258 - "holds_hdfc_card"
-Cohesion: 0.67
-Nodes (3): description, type, holds_hdfc_card
-
-### Community 259 - "open_case"
-Cohesion: 0.67
-Nodes (3): anyOf, description, open_case
-
-### Community 293 - "signalling.py"
+### Community 72 - "Community 72"
 Cohesion: 0.10
-Nodes (8): _close_peer(), ConnectionHandler, _default_deps(), _default_run_bot(), IceCandidateBody, OfferBody, OfferClient, PatchBody
+Nodes (19): eligibility_language, injection_patterns, pii_never_collect, prohibited_phrases, phrase, rewrite, prototype_label, required_disclosures_before_lead (+11 more)
 
-### Community 294 - "parse_callback_time"
+### Community 73 - "Community 73"
+Cohesion: 0.15
+Nodes (8): AudioPractice, main(), run_audio_practice(), main(), _annotation_contains_float(), test_audio_practice_has_no_float_field(), test_main_skips_instead_of_failing(), test_run_audio_practice_was_not_measured()
+
+### Community 74 - "Community 74"
+Cohesion: 0.17
+Nodes (11): compliance_path(), _entries(), load_compliance(), rules_and_exits_prompt(), _named_cards(), test_catalog_validates_and_keeps_the_planned_ids(), test_eval_sets_and_compliance_phrases(), test_fact_sheet_and_compact_prompt_stay_inside_the_token_budget() (+3 more)
+
+### Community 75 - "Community 75"
+Cohesion: 0.29
+Nodes (14): _capture_init(), make_settings(), test_azure_llm_uses_base_url_as_endpoint(), test_azure_stt_auto_detects_hindi_and_english(), test_cartesia_and_elevenlabs_tts(), test_deepgram_stt_defaults_and_override(), test_fallback_flag_wraps_primary_and_backup(), test_llm_api_key_is_passed_when_set() (+6 more)
+
+### Community 76 - "Community 76"
+Cohesion: 0.18
+Nodes (15): isAbortError(), isNotAllowed(), LiveAudio(), namedError(), audioTracksFromReceivers(), bindBotAudioUnlock(), clearBotAudioTrack(), listeners (+7 more)
+
+### Community 77 - "Community 77"
+Cohesion: 0.17
+Nodes (14): PersonaPicker(), RecordSummary(), DEMO_PERSONAS, DemoPersona, DemoSource, findPersona(), personaOptionLabel(), sourceLabel() (+6 more)
+
+### Community 78 - "Community 78"
+Cohesion: 0.11
+Nodes (19): description, pattern, type, description, format, pattern, type, description (+11 more)
+
+### Community 79 - "Community 79"
+Cohesion: 0.11
+Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
+
+### Community 80 - "Community 80"
+Cohesion: 0.16
+Nodes (7): tts_module_mentions_timestamps(), main(), _public_error(), test_errors_hide_the_api_key(), test_installed_sarvam_tts_has_no_word_timestamps(), test_runner_does_not_print_a_secret(), test_runner_refuses_to_score_without_a_key()
+
+### Community 81 - "Community 81"
+Cohesion: 0.16
+Nodes (9): spoken_sentence(), _Capture, test_a_decimal_stays_inside_the_sentence(), test_a_guarantee_uses_the_published_wording(), test_a_line_without_a_stop_is_checked_when_the_reply_ends(), test_a_published_fee_is_left_alone(), test_a_wrong_fee_becomes_a_safe_line(), test_the_greeting_is_not_rewritten() (+1 more)
+
+### Community 82 - "Community 82"
+Cohesion: 0.13
+Nodes (3): CardId, SentenceGuard, _LiveGuards
+
+### Community 83 - "Community 83"
+Cohesion: 0.15
+Nodes (6): _close_peer(), _default_run_bot(), IceCandidateBody, OfferBody, OfferClient, PatchBody
+
+### Community 84 - "Community 84"
+Cohesion: 0.12
+Nodes (16): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, environment (+8 more)
+
+### Community 85 - "Community 85"
+Cohesion: 0.12
+Nodes (16): properties, minimum, type, llm_ttft_p50, stt_p50, tts_ttfb_p50, v2v_p50, v2v_p95 (+8 more)
+
+### Community 86 - "Community 86"
 Cohesion: 0.21
 Nodes (6): CallbackTimeError, _english_time(), parse_callback_time(), test_eight_pm_is_allowed_and_later_is_not(), test_english_and_hinglish_afternoon(), test_past_time_is_refused()
 
-### Community 295 - "pytest"
+### Community 87 - "Community 87"
 Cohesion: 0.25
 Nodes (12): make_settings(), test_azure_llm_requires_base_url(), test_defaults_are_sarvam(), test_describe_providers_omits_secrets(), test_factory_missing_key_fails_before_building(), test_llm_api_key_overrides_sarvam_key(), test_missing_azure_speech_settings_fail_fast(), test_missing_deepgram_key_fails_fast() (+4 more)
 
-### Community 296 - "captions.ts"
-Cohesion: 0.10
-Nodes (20): CallbackScheduledMessage, CallEndingMessage, LeadCapturedMessage, StageMessage, UiServerMessage, applyBotChunk(), applyBotFinal(), applyUser() (+12 more)
+### Community 88 - "Community 88"
+Cohesion: 0.16
+Nodes (10): next, DashboardPage(), metadata, geistMono, geistSans, metadata, AnalyticsBoard(), AnalyticsLoader() (+2 more)
 
-### Community 299 - "unit/test_live_call.py"
-Cohesion: 0.29
-Nodes (9): greeting_extra(), _call(), _names(), test_a_call_without_a_database_still_starts(), test_a_profile_answer_is_not_asked_again_when_storage_is_down(), test_a_service_call_cannot_pick_a_card(), test_greeting_adds_one_line_only_for_a_known_caller(), test_greeting_tools_exclude_a_lead_and_the_decision_tools() (+1 more)
+### Community 89 - "Community 89"
+Cohesion: 0.17
+Nodes (9): CallbackScheduledMessage, CallEndingMessage, CardFocusMessage, Highlight, LeadCapturedMessage, Reason, Stage, StageMessage (+1 more)
 
-### Community 301 - "personas.ts"
+### Community 90 - "Community 90"
+Cohesion: 0.17
+Nodes (9): Call, CallEvent, Callback, Lead, Money, KBChunk, RetrievalResult, ScoredChunk (+1 more)
+
+### Community 91 - "Community 91"
+Cohesion: 0.13
+Nodes (15): minimum, type, minimum, type, additionalProperties, description, properties, required (+7 more)
+
+### Community 92 - "Community 92"
+Cohesion: 0.13
+Nodes (8): barrel, checks, { compileFromFile }, files, outDir, require, root, schemasDir
+
+### Community 93 - "Community 93"
+Cohesion: 0.15
+Nodes (4): CallEval, store_score(), EvalRepo, _score()
+
+### Community 94 - "Community 94"
+Cohesion: 0.41
+Nodes (11): _card_id(), _enum(), _expected(), _load_file(), _mapping(), _read_yaml(), _required_str(), ScenarioExpected (+3 more)
+
+### Community 95 - "Community 95"
 Cohesion: 0.14
-Nodes (17): HomePage(), metadata, metadata, PrivacyPage(), PersonaPicker(), RecordSummary(), PAGE_TITLE, DEMO_PERSONAS (+9 more)
+Nodes (14): minimum, type, description, minimum, type, additionalProperties, description, properties (+6 more)
 
-### Community 302 - "asyncio"
-Cohesion: 0.24
-Nodes (6): _apply_url(), _database_url(), do_run_migrations(), run_async_migrations(), run_migrations_offline(), run_migrations_online()
+### Community 96 - "Community 96"
+Cohesion: 0.20
+Nodes (14): additionalProperties, description, properties, required, title, type, items, claim (+6 more)
 
-### Community 304 - "load_scenarios"
+### Community 97 - "Community 97"
+Cohesion: 0.14
+Nodes (14): additionalProperties, description, properties, required, title, type, const, description (+6 more)
+
+### Community 98 - "Community 98"
+Cohesion: 0.14
+Nodes (14): $ref, minLength, type, properties, balance_upto, cap, category, fee (+6 more)
+
+### Community 99 - "Community 99"
+Cohesion: 0.15
+Nodes (14): items, type, items, type, description, enum, minLength, type (+6 more)
+
+### Community 100 - "Community 100"
+Cohesion: 0.14
+Nodes (13): additionalProperties, description, minimum, type, const, description, properties, amount_minor (+5 more)
+
+### Community 101 - "Community 101"
+Cohesion: 0.14
+Nodes (14): minimum, type, type, $ref, properties, index, interrupted, metrics (+6 more)
+
+### Community 102 - "Community 102"
+Cohesion: 0.19
+Nodes (8): corpus_wer(), edit_distance(), median(), normalize(), tokenize(), wer(), test_identical_lines_have_zero_error(), test_one_token_substitution_counts_as_one_edit()
+
+### Community 103 - "Community 103"
+Cohesion: 0.26
+Nodes (11): Captions(), applyBotChunk(), applyBotFinal(), applyUser(), BotOutputLike, CaptionEvent, captionEventFromBotOutput(), CaptionLine (+3 more)
+
+### Community 104 - "Community 104"
+Cohesion: 0.15
+Nodes (13): minimum, type, minimum, type, additionalProperties, description, properties, required (+5 more)
+
+### Community 105 - "Community 105"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 106 - "Community 106"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 107 - "Community 107"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 108 - "Community 108"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 109 - "Community 109"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 110 - "Community 110"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 111 - "Community 111"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 112 - "Community 112"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 113 - "Community 113"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 114 - "Community 114"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 115 - "Community 115"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 116 - "Community 116"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 117 - "Community 117"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 118 - "Community 118"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 119 - "Community 119"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 120 - "Community 120"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 121 - "Community 121"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 122 - "Community 122"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 123 - "Community 123"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 124 - "Community 124"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 125 - "Community 125"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 126 - "Community 126"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 127 - "Community 127"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 128 - "Community 128"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 129 - "Community 129"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 130 - "Community 130"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 131 - "Community 131"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 132 - "Community 132"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 133 - "Community 133"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 134 - "Community 134"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 135 - "Community 135"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 136 - "Community 136"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 137 - "Community 137"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 138 - "Community 138"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 139 - "Community 139"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 140 - "Community 140"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 141 - "Community 141"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 142 - "Community 142"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 143 - "Community 143"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 144 - "Community 144"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 145 - "Community 145"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 146 - "Community 146"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 147 - "Community 147"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 148 - "Community 148"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 149 - "Community 149"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 150 - "Community 150"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 151 - "Community 151"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 152 - "Community 152"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 153 - "Community 153"
+Cohesion: 0.15
+Nodes (12): card_id, expected, figures, rules_held, spoken_includes, goal, id, language (+4 more)
+
+### Community 154 - "Community 154"
+Cohesion: 0.23
+Nodes (6): _last4(), _luhn(), _mask_card(), redact_payload(), redact_pii(), test_redact_pii_masks_contact_details()
+
+### Community 155 - "Community 155"
+Cohesion: 0.22
+Nodes (8): _pct(), pending_section(), render_section(), replace_section(), _seconds(), write_section(), test_pending_section_does_not_claim_a_pass(), test_report_marks_a_synthetic_miss()
+
+### Community 156 - "Community 156"
+Cohesion: 0.17
+Nodes (12): enum, type, type, anyOf, description, enum, type, properties (+4 more)
+
+### Community 157 - "Community 157"
+Cohesion: 0.18
+Nodes (3): install_loopback_host_candidates(), ConnectionHandler, _default_handler()
+
+### Community 158 - "Community 158"
+Cohesion: 0.36
+Nodes (6): _build_cartesia(), _build_elevenlabs(), _build_sarvam(), build_tts(), tts_model_for(), _voice_settings()
+
+### Community 159 - "Community 159"
+Cohesion: 0.18
+Nodes (11): additionalProperties, description, properties, required, title, type, type, compliance (+3 more)
+
+### Community 160 - "Community 160"
+Cohesion: 0.18
+Nodes (11): items, additionalProperties, description, properties, required, title, type, chunk_id (+3 more)
+
+### Community 161 - "Community 161"
+Cohesion: 0.18
+Nodes (8): eslint-config-prettier, @eslint/eslintrc, compat, __dirname, eslintConfig, __filename, eslint-config-prettier@^10.2.0, @eslint/eslintrc@^3
+
+### Community 162 - "Community 162"
+Cohesion: 0.33
+Nodes (8): vitest, screenPopBlock(), kolkataMinutes(), OUTBOUND_DND_REASON, OUTBOUND_HOURS_REASON, OutboundBlock, outboundBlock(), OutboundRecord
+
+### Community 163 - "Community 163"
+Cohesion: 0.22
+Nodes (7): LlmTurn, Utterance, validate_corpus(), extract_numbers(), number_hits(), test_corpus_matches_the_bakeoff_size(), test_number_recall_ignores_thousands_separators()
+
+### Community 164 - "Community 164"
+Cohesion: 0.33
+Nodes (8): _call(), _names(), test_a_call_without_a_database_still_starts(), test_a_profile_answer_is_not_asked_again_when_storage_is_down(), test_a_service_call_cannot_pick_a_card(), test_greeting_tools_exclude_a_lead_and_the_decision_tools(), test_live_deps_skip_a_missing_index_and_check_sentences(), test_she_moves_to_close_only_after_the_three_lines()
+
+### Community 165 - "Community 165"
+Cohesion: 0.20
+Nodes (10): enum, type, enum, type, properties, detected_language, outcome, stt_provider (+2 more)
+
+### Community 166 - "Community 166"
+Cohesion: 0.20
+Nodes (9): Q: Is there one joining fee on the fixed-deposit card?, Q: What are the late payment fees?, Q: What does a cash advance cost?, Q: What does it cost to replace a lost card?, Q: What is the Millennia annual fee?, Q: What is the MoneyBack+ annual fee?, Q: What is the over-limit charge?, Q: What is the Regalia Gold annual fee? (+1 more)
+
+### Community 167 - "Community 167"
+Cohesion: 0.36
+Nodes (7): _fixtures(), _strip(), test_each_fixture_matches_its_expectations_without_those_fields(), test_empty_record_scores_to_the_fd_path_and_a_filled_record_scores_spend(), test_fd_path_comes_from_the_record_when_the_offer_is_removed(), test_names_and_expected_fields_do_not_change_the_result(), test_offer_wins_over_spend_and_a_second_card_is_refused()
+
+### Community 168 - "Community 168"
 Cohesion: 0.28
-Nodes (7): load_scenarios(), Scenario, test_bad_scenario_raises_value_error(), test_invalid_yaml_raises_value_error(), test_load_scenarios_reads_a_good_file(), test_load_scenarios_sorts_two_files_by_id(), test_unknown_goal_outcome_figures_and_role_raise()
+Nodes (4): _best_rank(), golden_retriever(), _mean(), test_golden_recall_and_warm_latency()
 
-### Community 307 - "timing.py"
-Cohesion: 0.12
-Nodes (9): Role, StoredEvent, _stored(), TimingTelemetry, _turn(), _params(), test_a_timed_reply_is_stored_on_the_call(), test_lookup_time_arriving_early_waits_for_the_reply() (+1 more)
+### Community 169 - "Community 169"
+Cohesion: 0.22
+Nodes (8): Catalog sources, HDFC Bank Credit Card against Fixed Deposit (`hdfc-fd`), HDFC Bank Millennia Credit Card (`hdfc-millennia`), HDFC Bank MoneyBack+ Credit Card (`hdfc-moneyback-plus`), HDFC Bank Regalia Gold Credit Card (`hdfc-regalia-gold`), Not used as a fee source, Shared schedule, Swiggy HDFC Bank Credit Card (`hdfc-swiggy`)
 
-### Community 311 - "test_text_sim.py"
+### Community 170 - "Community 170"
+Cohesion: 0.22
+Nodes (8): Q: Does eligibility mean the card is approved?, Q: What age can apply for Millennia?, Q: What age can apply for MoneyBack+?, Q: What income does Millennia ask for?, Q: What income does MoneyBack+ ask for?, Q: Who can apply for Regalia Gold?, Q: Who can apply for the fixed-deposit card?, Q: Who can apply for the Swiggy HDFC Bank Credit Card?
+
+### Community 171 - "Community 171"
+Cohesion: 0.22
+Nodes (8): Q: Does the fixed-deposit card have its own reward rate?, Q: How do MoneyBack+ points work?, Q: How do Regalia Gold points work?, Q: How does Swiggy cashback work?, Q: How much cashback does Millennia give on online partners?, Q: Is there a minimum transaction for Swiggy cashback?, Q: What does Millennia pay on other spends?, Q: When do points expire?
+
+### Community 172 - "Community 172"
+Cohesion: 0.22
+Nodes (8): CallEval, ComplianceViolation, EvalCompliance, EvalInterruptions, EvalLatency, EvalScores, FactAccuracy, FactMismatch
+
+### Community 173 - "Community 173"
+Cohesion: 0.22
+Nodes (8): AnnualFeeWaiver, CardProduct, Eligibility, FeeSchedule, LatePaymentSlab, LoungeAccess, Money, RewardRule
+
+### Community 174 - "Community 174"
+Cohesion: 0.22
+Nodes (9): scripts, build, dev, format:check, lint, start, test, test:e2e (+1 more)
+
+### Community 175 - "Community 175"
+Cohesion: 0.25
+Nodes (8): description, minLength, pattern, type, recommended_card_ids, items, type, uniqueItems
+
+### Community 176 - "Community 176"
+Cohesion: 0.25
+Nodes (8): type, minimum, type, chunks, latency_ms, speculative_hit, properties, type
+
+### Community 177 - "Community 177"
+Cohesion: 0.25
+Nodes (7): Q: Does a cash advance get an interest-free period?, Q: Is there one EMI rate?, Q: What is the forex markup on the other cards?, Q: What is the interest on the fixed-deposit card?, Q: What is the Regalia Gold forex markup?, Q: What is the revolving interest on the unsecured cards?, Q: When is there an interest-free period?
+
+### Community 178 - "Community 178"
+Cohesion: 0.25
+Nodes (7): args, files, id, repos, hooks, repo, rev
+
+### Community 179 - "Community 179"
+Cohesion: 0.25
+Nodes (3): _register_e5_small(), _text_embedding(), _FastEmbedQueries
+
+### Community 180 - "Community 180"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 181 - "Community 181"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 182 - "Community 182"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 183 - "Community 183"
+Cohesion: 0.29
+Nodes (7): const, residency, description, items, minItems, type, uniqueItems
+
+### Community 184 - "Community 184"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 185 - "Community 185"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 186 - "Community 186"
+Cohesion: 0.29
+Nodes (7): const, description, const, description, properties, consent_contact, consent_terms_disclosed
+
+### Community 187 - "Community 187"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, required, $schema, title, type
+
+### Community 188 - "Community 188"
+Cohesion: 0.29
+Nodes (6): Q: Can someone who already has an HDFC card apply for a second one?, Q: How does the fixed-deposit application start?, Q: How many days does approval take?, Q: What should never be said on this call?, Q: Where can someone apply?, Q: Which documents do the product pages name?
+
+### Community 189 - "Community 189"
+Cohesion: 0.29
+Nodes (6): Checks, Contracts, Dhwani, Run locally, Secrets, Voice dependencies
+
+### Community 190 - "Community 190"
+Cohesion: 0.33
+Nodes (6): additionalProperties, description, required, title, type, latency
+
+### Community 191 - "Community 191"
+Cohesion: 0.33
+Nodes (6): scores, additionalProperties, description, required, title, type
+
+### Community 192 - "Community 192"
+Cohesion: 0.33
+Nodes (6): items, minItems, type, uniqueItems, enum, employment_types
+
+### Community 193 - "Community 193"
+Cohesion: 0.33
+Nodes (6): retrieval, additionalProperties, description, required, title, type
+
+### Community 194 - "Community 194"
+Cohesion: 0.33
+Nodes (5): Q: How can the bill be paid?, Q: How long is there to dispute a statement?, Q: How often is the statement sent?, Q: What if the full bill is paid?, Q: What is the minimum amount due?
+
+### Community 195 - "Community 195"
+Cohesion: 0.33
+Nodes (5): Q: Can the assistant promise a limit?, Q: Can the limit be crossed?, Q: How is the limit set on the fixed-deposit card?, Q: How much cash can be withdrawn?, Q: Who sets the credit limit?
+
+### Community 196 - "Community 196"
+Cohesion: 0.33
+Nodes (5): Q: Can a fixed-deposit card help build a history?, Q: Does a service call include a new application?, Q: Does paying only the minimum hurt?, Q: Is there a minimum credit score?, Q: Will applying approve the card?
+
+### Community 197 - "Community 197"
+Cohesion: 0.33
+Nodes (5): Q: Does Millennia include a lounge?, Q: Does MoneyBack+ include a lounge?, Q: Does the fixed-deposit card include a lounge?, Q: Does the Swiggy card include a lounge or golf?, Q: How many lounge visits does Regalia Gold include?
+
+### Community 198 - "Community 198"
+Cohesion: 0.33
+Nodes (5): Q: How are card controls changed?, Q: Is there zero liability on fraud?, Q: Should a caller share an OTP?, Q: What is the contactless limit?, Q: What should someone do if the card is lost?
+
+### Community 199 - "Community 199"
 Cohesion: 0.53
 Nodes (4): _scenario(), test_a_published_fee_passes(), test_a_replaced_wrong_fee_is_unchecked(), test_a_wrong_fee_misses_when_the_figures_were_expected_to_match()
 
+### Community 200 - "Community 200"
+Cohesion: 0.33
+Nodes (5): GuardrailFlag, Turn, TurnMetrics, TurnRetrieval, TurnRetrievalHit
+
+### Community 201 - "Community 201"
+Cohesion: 0.40
+Nodes (4): description, oneOf, $schema, title
+
+### Community 202 - "Community 202"
+Cohesion: 0.40
+Nodes (5): description, format, pattern, type, ended_at
+
+### Community 203 - "Community 203"
+Cohesion: 0.40
+Nodes (5): started_at, description, format, pattern, type
+
+### Community 204 - "Community 204"
+Cohesion: 0.40
+Nodes (5): description, maxItems, minItems, type, highlights_hi
+
+### Community 205 - "Community 205"
+Cohesion: 0.40
+Nodes (5): description, minLength, pattern, type, id
+
+### Community 206 - "Community 206"
+Cohesion: 0.40
+Nodes (5): description, format, pattern, type, last_updated
+
+### Community 207 - "Community 207"
+Cohesion: 0.40
+Nodes (5): updated_at, description, format, pattern, type
+
+### Community 208 - "Community 208"
+Cohesion: 0.40
+Nodes (5): description, minLength, pattern, type, card_id
+
+### Community 209 - "Community 209"
+Cohesion: 0.40
+Nodes (5): description, format, pattern, type, created_at
+
+### Community 210 - "Community 210"
+Cohesion: 0.40
+Nodes (5): description, format, pattern, type, ended_at
+
+### Community 211 - "Community 211"
+Cohesion: 0.40
+Nodes (5): started_at, description, format, pattern, type
+
+### Community 212 - "Community 212"
+Cohesion: 0.40
+Nodes (4): description, oneOf, $schema, title
+
+### Community 213 - "Community 213"
+Cohesion: 0.40
+Nodes (4): Q: Can the pledged deposit be withdrawn?, Q: Does closing one HDFC card open the door to a second card on this call?, Q: How is a card closed?, Q: What happens to points when a card is closed?
+
+### Community 214 - "Community 214"
+Cohesion: 0.70
+Nodes (4): compose(), random_hex(), say(), deploy.sh script
+
+### Community 217 - "Community 217"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, call_id
+
+### Community 218 - "Community 218"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, customer_id
+
+### Community 219 - "Community 219"
+Cohesion: 0.50
+Nodes (4): recording_path, description, minLength, type
+
+### Community 220 - "Community 220"
+Cohesion: 0.50
+Nodes (4): stage_reached, description, enum, type
+
+### Community 221 - "Community 221"
+Cohesion: 0.50
+Nodes (4): visitor_id, description, pattern, type
+
+### Community 222 - "Community 222"
+Cohesion: 0.50
+Nodes (4): maxItems, minItems, type, highlights
+
+### Community 223 - "Community 223"
+Cohesion: 0.50
+Nodes (4): description, minLength, type, network
+
+### Community 224 - "Community 224"
+Cohesion: 0.50
+Nodes (4): description, minLength, type, note
+
+### Community 225 - "Community 225"
+Cohesion: 0.50
+Nodes (4): target_segments, minItems, type, uniqueItems
+
+### Community 226 - "Community 226"
+Cohesion: 0.50
+Nodes (4): description, enum, type, credit_score_band
+
+### Community 227 - "Community 227"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, customer_id
+
+### Community 228 - "Community 228"
+Cohesion: 0.50
+Nodes (4): description, minLength, type, display_name
+
+### Community 229 - "Community 229"
+Cohesion: 0.50
+Nodes (4): description, format, type, email
+
+### Community 230 - "Community 230"
+Cohesion: 0.50
+Nodes (4): description, enum, type, income_band_annual
+
+### Community 231 - "Community 231"
+Cohesion: 0.50
+Nodes (4): description, enum, type, monthly_spend_band
+
+### Community 232 - "Community 232"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, phone_e164
+
+### Community 233 - "Community 233"
+Cohesion: 0.50
+Nodes (4): source, description, enum, type
+
+### Community 234 - "Community 234"
+Cohesion: 0.50
+Nodes (4): visitor_id, description, pattern, type
+
+### Community 235 - "Community 235"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, call_id
+
+### Community 236 - "Community 236"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, customer_id
+
+### Community 237 - "Community 237"
+Cohesion: 0.50
+Nodes (4): description, format, type, email
+
+### Community 238 - "Community 238"
+Cohesion: 0.50
+Nodes (4): description, enum, type, intent
+
+### Community 239 - "Community 239"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, lead_id
+
+### Community 240 - "Community 240"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, phone_e164
+
+### Community 241 - "Community 241"
+Cohesion: 0.50
+Nodes (4): description, pattern, type, call_id
+
+### Community 242 - "Community 242"
+Cohesion: 0.50
+Nodes (4): items, type, $ref, guardrail_flags
+
+### Community 243 - "Community 243"
+Cohesion: 0.50
+Nodes (4): turn_id, description, pattern, type
+
+### Community 244 - "Community 244"
+Cohesion: 0.50
+Nodes (3): How a score is produced, Provider bake-off, What is already known
+
+### Community 245 - "Community 245"
+Cohesion: 0.50
+Nodes (3): CardOffer, CustomerProfile, OpenCase
+
+### Community 246 - "Community 246"
+Cohesion: 0.50
+Nodes (3): semi, singleQuote, trailingComma
+
+### Community 247 - "Community 247"
+Cohesion: 0.67
+Nodes (3): enum, type, end_reason
+
+### Community 248 - "Community 248"
+Cohesion: 0.67
+Nodes (3): enum, type, eval_status
+
+### Community 249 - "Community 249"
+Cohesion: 0.67
+Nodes (3): minLength, type, llm_model
+
+### Community 250 - "Community 250"
+Cohesion: 0.67
+Nodes (3): minLength, type, llm_provider
+
+### Community 251 - "Community 251"
+Cohesion: 0.67
+Nodes (3): recording_consent, enum, type
+
+### Community 252 - "Community 252"
+Cohesion: 0.67
+Nodes (3): tts_provider, minLength, type
+
+### Community 253 - "Community 253"
+Cohesion: 0.67
+Nodes (3): description, type, dnd_banking
+
+### Community 254 - "Community 254"
+Cohesion: 0.67
+Nodes (3): enum, type, employment_type
+
+### Community 255 - "Community 255"
+Cohesion: 0.67
+Nodes (3): description, type, holds_hdfc_card
+
+### Community 256 - "Community 256"
+Cohesion: 0.67
+Nodes (3): anyOf, description, open_case
+
+### Community 257 - "Community 257"
+Cohesion: 0.67
+Nodes (3): minLength, type, city
+
+### Community 258 - "Community 258"
+Cohesion: 0.67
+Nodes (3): minLength, type, full_name
+
+### Community 259 - "Community 259"
+Cohesion: 0.67
+Nodes (3): status, enum, type
+
+### Community 260 - "Community 260"
+Cohesion: 0.67
+Nodes (3): text, description, type
+
 ## Knowledge Gaps
 - **2 isolated node(s):** `PATH`, `cardagent`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2064 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2063 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Settings` connect `Settings` to `llm.py`, `signalling.py`, `bot.py`, `pytest`, `test_providers.py`, `test_missing_speech_key_refuses_the_offer_without_a_bot`, `CallSettings`, `builder.py`, `LiveCall`, `SessionService`, `test_signalling.py`, `test_webrtc_audio.py`, `providers/__init__.py`, `live.py`, `tests/conftest.py`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `Settings` connect `Community 51` to `Community 1`, `Community 33`, `Community 36`, `Community 7`, `Community 40`, `Community 75`, `Community 45`, `Community 83`, `Community 19`, `Community 87`, `Community 215`, `Community 24`, `Community 26`, `Community 28`, `Community 61`, `Community 158`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Are the 43 inferred relationships involving `Settings` (e.g. with `_finalise()` and `_pipeline_llm()`) actually correct?**
   _`Settings` has 43 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `cardagent` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `json` be split into smaller, more focused modules?**
-  _Cohesion score 0.12258064516129032 - nodes in this community are weakly interconnected._
-- **Why does `end_call()` connect `saves.py` to `CallRepo`, `bot.py`, `Types`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Are the 15 inferred relationships involving `uuid7()` (e.g. with `test_uuid7_matches_the_call_id_pattern()` and `.__init__()`) actually correct?**
-  _`uuid7()` has 15 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Settings` be split into smaller, more focused modules?**
-  _Cohesion score 0.12010796221322537 - nodes in this community are weakly interconnected._
+- **Should `Community 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.05456095481670929 - nodes in this community are weakly interconnected._
+- **Why does `LiveCall` connect `Community 1` to `Community 164`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 41`, `Community 11`, `Community 16`, `Community 51`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Are the 21 inferred relationships involving `LiveCall` (e.g. with `Settings` and `Call`) actually correct?**
+  _`LiveCall` has 21 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Community 1` be split into smaller, more focused modules?**
+  _Cohesion score 0.08013468013468013 - nodes in this community are weakly interconnected._
