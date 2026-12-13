@@ -12,6 +12,8 @@ export type CallFailure =
   | { kind: "rate_limited" }
   | { kind: "capacity" }
   | { kind: "unreachable" }
+  | { kind: "voice_unconfigured" }
+  | { kind: "media_path"; local: boolean; turn: boolean }
   | { kind: "service"; detail: string };
 
 export class CallStartError extends Error {
@@ -36,6 +38,16 @@ export function failureMessage(failure: CallFailure): string {
       return "Dhwani is speaking with as many people as she can right now. Please try again shortly.";
     case "unreachable":
       return "Dhwani couldn't reach the call service. Check your connection and try again.";
+    case "voice_unconfigured":
+      return "This voice process stopped before it could hear you, because its speech key is unset. Your hello never becomes a caption. In the terminal that runs make dev, export SARVAM_API_KEY, then open http://localhost:3000 on that machine.";
+    case "media_path":
+      if (failure.local) {
+        return "The call's data channel never opened, so your hello cannot show as a caption. This page is on the same machine as the voice process, and that path still did not connect.";
+      }
+      if (failure.turn) {
+        return "This browser never opened a data channel to the voice process, so your hello cannot show as a caption. The path stayed on Connecting until it gave up.";
+      }
+      return "This browser never opened a data channel to the voice process, so your hello cannot show as a caption. No TURN relay is configured, and captions need that channel. A spoken call is export SARVAM_API_KEY in the same terminal as make dev, then http://localhost:3000 on that machine.";
     case "service":
       return failure.detail;
   }

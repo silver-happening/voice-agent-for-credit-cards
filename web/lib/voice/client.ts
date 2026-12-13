@@ -7,15 +7,17 @@ import {
   isMicDenied,
   isNoMicrophone,
   readServiceError,
+  type CallFailure,
 } from "./messages";
+import { iceListHasTurn, isLocalCallHost, mediaPathGaveUp } from "./media-path";
 import {
   apiBase,
   browserClientInfo,
   offerRequestData,
   readIceServers,
   readOfferLimit,
+  readVoiceUnavailable,
   shapeOfferBody,
-  type OfferLimit,
 } from "./offer";
 import {
   clearBotAudioTrack,
@@ -39,8 +41,68 @@ export type VoiceSession = {
 
 type OfferCapture = {
   callId: string | null;
-  limit: OfferLimit | null;
+  failure: CallFailure | null;
 };
+
+type IcePeer = {
+  pc: RTCPeerConnection | null;
+};
+
+function mediaPathFailure(servers: RTCIceServer[]): CallFailure {
+  const host = typeof window === "undefined" ? "" : window.location.hostname;
+  return {
+    kind: "media_path",
+    local: isLocalCallHost(host),
+    turn: iceListHasTurn(servers),
+  };
+}
+
+function watchMediaPath(peer: IcePeer, failure: CallFailure) {
+  let ice: string | null = null;
+  const started = Date.now();
+  let rejectPromise: (error: CallStartError) => void = () => undefined;
+  const promise = new Promise<never>((_, reject) => {
+    rejectPromise = reject;
+  });
+  void promise.catch(() => undefined);
+  let listened: RTCPeerConnection | null = null;
+  let onIce: (() => void) | null = null;
+
+  const sample = () => peer.pc?.iceConnectionState ?? ice;
+
+  const consider = () => {
+    ice = sample();
+    if (mediaPathGaveUp(ice, Date.now() - started)) {
+      rejectPromise(new CallStartError(failure));
+    }
+  };
+
+  const arm = (pc: RTCPeerConnection) => {
+    if (listened === pc) return;
+    if (listened && onIce) {
+      listened.removeEventListener("iceconnectionstatechange", onIce);
+    }
+    listened = pc;
+    onIce = () => consider();
+    pc.addEventListener("iceconnectionstatechange", onIce);
+  };
+
+  const timer = setInterval(() => {
+    if (peer.pc) arm(peer.pc);
+    consider();
+  }, 250);
+
+  return {
+    promise,
+    gaveUp: () => mediaPathGaveUp(sample(), Date.now() - started),
+    stop: () => {
+      clearInterval(timer);
+      if (listened && onIce) {
+        listened.removeEventListener("iceconnectionstatechange", onIce);
+      }
+    },
+  };
+}
 
 export async function requestMicrophone(): Promise<void> {
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -85,6 +147,8 @@ export async function startVoiceCall(input: {
   const { SmallWebRTCTransport } =
     await import("@pipecat-ai/small-webrtc-transport");
   const transport = new SmallWebRTCTransport();
+  // `pc` is on the transport instance. The published types leave it off.
+  const peer = transport as unknown as IcePeer;
   const client = new PipecatClient({
     transport,
     enableMic: true,
@@ -92,27 +156,39 @@ export async function startVoiceCall(input: {
     callbacks: bindCallbacks(input.handlers),
   });
 
+  let media: ReturnType<typeof watchMediaPath> | null = null;
+  let pathFailure: CallFailure = {
+    kind: "media_path",
+    local: false,
+    turn: false,
+  };
   try {
     const iceServers = await fetchIceServers();
     transport.iceServers = iceServers;
-    const capture: OfferCapture = { callId: null, limit: null };
+    pathFailure = mediaPathFailure(iceServers);
+    const mediaWatch = watchMediaPath(peer, pathFailure);
+    media = mediaWatch;
+    const capture: OfferCapture = { callId: null, failure: null };
     await withOfferShaping(capture, () =>
-      client.connect({
-        webrtcRequestParams: {
-          endpoint: `${apiBase()}/api/offer`,
-          requestData: offerRequestData({
-            visitorId: input.visitorId,
-            phoneE164: input.phoneE164,
-            personaId: input.personaId,
-            client: browserClientInfo(),
-          }),
-        },
-        iceConfig: { iceServers },
-      }),
+      Promise.race([
+        client.connect({
+          webrtcRequestParams: {
+            endpoint: `${apiBase()}/api/offer`,
+            requestData: offerRequestData({
+              visitorId: input.visitorId,
+              phoneE164: input.phoneE164,
+              personaId: input.personaId,
+              client: browserClientInfo(),
+            }),
+          },
+          iceConfig: { iceServers },
+        }),
+        mediaWatch.promise,
+      ]),
     );
-    if (capture.limit) {
+    if (capture.failure) {
       await client.disconnect().catch(() => undefined);
-      throw new CallStartError({ kind: capture.limit });
+      throw new CallStartError(capture.failure);
     }
     const stopAudioWatch = watchPeerAudio(transport);
     return {
@@ -126,8 +202,11 @@ export async function startVoiceCall(input: {
   } catch (error) {
     await client.disconnect().catch(() => undefined);
     if (error instanceof CallStartError) throw error;
+    if (media?.gaveUp()) throw new CallStartError(pathFailure);
     const failure = failureFromUnknown(error, null);
     throw new CallStartError(failure);
+  } finally {
+    media?.stop();
   }
 }
 
@@ -183,7 +262,7 @@ async function withOfferShaping(
   try {
     await run();
   } catch (error) {
-    if (capture.limit) throw new CallStartError({ kind: capture.limit });
+    if (capture.failure) throw new CallStartError(capture.failure);
     throw error;
   } finally {
     globalThis.fetch = original;
@@ -232,10 +311,19 @@ async function noteOfferResponse(
       .clone()
       .json()
       .catch(() => null);
-    capture.limit = readOfferLimit(body) ?? "capacity";
+    capture.failure = { kind: readOfferLimit(body) ?? "capacity" };
     return;
   }
-  if (!response.ok) return;
+  if (!response.ok) {
+    const body = await response
+      .clone()
+      .json()
+      .catch(() => null);
+    if (readVoiceUnavailable(body)) {
+      capture.failure = { kind: "voice_unconfigured" };
+    }
+    return;
+  }
   const body = await response
     .clone()
     .json()
