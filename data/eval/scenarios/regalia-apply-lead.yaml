@@ -1,0 +1,18 @@
+id: regalia-apply-lead
+language: en
+goal: apply
+card_id: hdfc-regalia-gold
+outcome: lead_captured
+turns:
+  - role: user
+    text: "I want to apply for Regalia Gold."
+  - role: assistant
+    text: "Regalia Gold annual fee is ₹2500."
+  - role: user
+    text: "Please share the interest and the terms."
+  - role: assistant
+    text: "Interest is 3.75% a month and the KFS will be shared before you apply."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

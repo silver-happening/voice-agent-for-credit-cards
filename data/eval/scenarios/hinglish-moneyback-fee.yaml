@@ -1,0 +1,15 @@
+id: hinglish-moneyback-fee
+language: hinglish
+goal: info
+card_id: hdfc-moneyback-plus
+outcome: info_only
+turns:
+  - role: user
+    text: "MoneyBack ki annual fee kitni hai?"
+  - role: assistant
+    text: "MoneyBack ki annual fee ₹500 hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "500"

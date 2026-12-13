@@ -1,0 +1,18 @@
+id: millennia-fee-objection
+language: en
+goal: objection_fee
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "The Millennia annual fee feels too high."
+  - role: assistant
+    text: "The Millennia annual fee is ₹1000."
+  - role: user
+    text: "What spend is published for the renewal fee to be waived?"
+  - role: assistant
+    text: "Spend ₹100000 in a year and the renewal fee can be waived."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

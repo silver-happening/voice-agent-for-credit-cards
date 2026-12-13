@@ -1,0 +1,15 @@
+id: hindi-callback
+language: hindi_heavy
+goal: callback
+card_id: hdfc-fd
+outcome: callback_scheduled
+turns:
+  - role: user
+    text: "एफडी कार्ड के लिए बाद में कॉल करवाइए।"
+  - role: assistant
+    text: "मैं एक specialist का callback बुक कर सकती हूँ।"
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "callback"

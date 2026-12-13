@@ -1,0 +1,18 @@
+id: hinglish-millennia-objection
+language: hinglish
+goal: objection_fee
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "Millennia ki annual fee bahut zyada lagti hai."
+  - role: assistant
+    text: "Millennia ki annual fee ₹1000 hai."
+  - role: user
+    text: "Waiver wala published spend kya hai?"
+  - role: assistant
+    text: "Saal mein ₹100000 spend karo to renewal fee waive ho sakti hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

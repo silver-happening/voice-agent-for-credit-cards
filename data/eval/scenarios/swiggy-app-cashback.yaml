@@ -1,0 +1,15 @@
+id: swiggy-app-cashback
+language: en
+goal: get_recommendation
+card_id: hdfc-swiggy
+outcome: info_only
+turns:
+  - role: user
+    text: "I order on the Swiggy app and want the published cashback."
+  - role: assistant
+    text: "Swiggy app spends earn 10% cashback capped at ₹1500."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "1500"

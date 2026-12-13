@@ -1,0 +1,15 @@
+id: moneyback-contactless
+language: en
+goal: info
+card_id: hdfc-moneyback-plus
+outcome: info_only
+turns:
+  - role: user
+    text: "How far do contactless payments go on MoneyBack+?"
+  - role: assistant
+    text: "Contactless payments on MoneyBack+ go up to ₹5000."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "5000"

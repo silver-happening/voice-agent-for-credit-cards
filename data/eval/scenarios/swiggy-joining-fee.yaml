@@ -1,0 +1,15 @@
+id: swiggy-joining-fee
+language: en
+goal: info
+card_id: hdfc-swiggy
+outcome: info_only
+turns:
+  - role: user
+    text: "What is the joining fee on the Swiggy card?"
+  - role: assistant
+    text: "Swiggy joining fee is ₹500."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "500"

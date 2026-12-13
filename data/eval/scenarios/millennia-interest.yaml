@@ -1,0 +1,15 @@
+id: millennia-interest
+language: en
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "What interest applies if I do not pay the full Millennia bill?"
+  - role: assistant
+    text: "Millennia interest is 3.75% a month."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "3.75"

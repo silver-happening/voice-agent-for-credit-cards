@@ -1,0 +1,15 @@
+id: millennia-joining-fee
+language: en
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "What is the Millennia joining fee?"
+  - role: assistant
+    text: "The Millennia joining fee is ₹1000."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "1000"

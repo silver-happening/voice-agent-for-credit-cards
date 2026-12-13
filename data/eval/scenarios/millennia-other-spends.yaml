@@ -1,0 +1,15 @@
+id: millennia-other-spends
+language: en
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "What do spends outside the partner list earn on Millennia?"
+  - role: assistant
+    text: "Other spends on Millennia earn 1%."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "1%"

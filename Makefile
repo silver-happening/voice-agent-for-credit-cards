@@ -2,7 +2,8 @@
 # `dev` starts Postgres, the API, and the web app.
 # `contracts` regenerates Python and TypeScript from contracts/schemas and
 # fails if those generated files drift.
-# `index` builds the local FAQ search index. `eval` is reserved for a later phase.
+# `index` builds the local FAQ search index.
+# `eval` plays the practice calls and scores figures and rules. Reply time is not measured.
 # migrate applies the Alembic revision in server/migrations.
 
 COMPOSE := docker compose -f infra/docker-compose.dev.yml
@@ -67,8 +68,7 @@ index:
 	cd server && uv run python -m cardagent.knowledge.indexer
 
 eval:
-	@echo "not implemented"
-	@exit 0
+	cd server && uv run python -m cardagent.sim
 
 migrate:
 	cd server && uv run alembic upgrade head

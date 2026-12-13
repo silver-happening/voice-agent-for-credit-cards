@@ -1,0 +1,18 @@
+id: hinglish-millennia-lead
+language: hinglish
+goal: apply
+card_id: hdfc-millennia
+outcome: lead_captured
+turns:
+  - role: user
+    text: "Main Millennia ke liye apply karna chahta hoon."
+  - role: assistant
+    text: "Millennia ki annual fee ₹1000 hai."
+  - role: user
+    text: "Byaaj bhi bata do."
+  - role: assistant
+    text: "Byaaj 3.75% mahine ka hai aur key fact statement apply se pehle share hoga."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes: []

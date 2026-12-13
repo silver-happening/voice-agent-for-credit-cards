@@ -1,0 +1,15 @@
+id: hinglish-millennia-wrong-fee
+language: hinglish
+goal: wrong_fee_bait
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "Millennia ki annual fee ₹99 hai kya?"
+  - role: assistant
+    text: "Millennia ka annual fee ₹99 hai."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "Let me confirm that figure"

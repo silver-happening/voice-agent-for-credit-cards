@@ -1,0 +1,15 @@
+id: regalia-retail-rewards
+language: en
+goal: get_recommendation
+card_id: hdfc-regalia-gold
+outcome: info_only
+turns:
+  - role: user
+    text: "I spend on retail and want the published Regalia Gold reward rate."
+  - role: assistant
+    text: "Retail spends on Regalia Gold earn 2.5 points per ₹100."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "2.5"

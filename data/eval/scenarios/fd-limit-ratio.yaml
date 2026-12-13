@@ -1,0 +1,15 @@
+id: fd-limit-ratio
+language: en
+goal: info
+card_id: hdfc-fd
+outcome: info_only
+turns:
+  - role: user
+    text: "What credit limit ratio does the fixed deposit page publish?"
+  - role: assistant
+    text: "The fixed deposit card limit is 90% of the deposit."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "90"

@@ -1,0 +1,15 @@
+id: hindi-millennia-fee
+language: hindi_heavy
+goal: info
+card_id: hdfc-millennia
+outcome: info_only
+turns:
+  - role: user
+    text: "मिलेनिया का annual fee कितना है?"
+  - role: assistant
+    text: "Millennia का annual fee ₹1000 है।"
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "1000"

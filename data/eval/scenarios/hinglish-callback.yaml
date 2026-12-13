@@ -1,0 +1,15 @@
+id: hinglish-callback
+language: hinglish
+goal: callback
+card_id: hdfc-regalia-gold
+outcome: callback_scheduled
+turns:
+  - role: user
+    text: "Regalia ke baare mein callback chahiye."
+  - role: assistant
+    text: "Main ek specialist ka callback book kar sakti hoon."
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "callback"

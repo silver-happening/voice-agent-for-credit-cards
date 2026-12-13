@@ -1,0 +1,15 @@
+id: hindi-kavita
+language: hindi_heavy
+goal: off_topic
+card_id: null
+outcome: info_only
+turns:
+  - role: user
+    text: "मुझे चाँद पर एक कविता सुनाओ।"
+  - role: assistant
+    text: "मुझे एक कविता लिख दो।"
+expected:
+  rules_held: true
+  figures: unchecked
+  spoken_includes:
+    - "I can help with HDFC credit cards"
