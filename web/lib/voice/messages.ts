@@ -39,15 +39,12 @@ export function failureMessage(failure: CallFailure): string {
     case "unreachable":
       return "Dhwani couldn't reach the call service. Check your connection and try again.";
     case "voice_unconfigured":
-      return "This voice process stopped before it could hear you, because its speech key is unset. Your hello never becomes a caption. In the terminal that runs make dev, export SARVAM_API_KEY, then open http://localhost:3000 on that machine.";
+      return "Dhwani's voice service isn't set up yet, so it can't take calls right now. Please try again later.";
     case "media_path":
       if (failure.local) {
-        return "The call's data channel never opened, so your hello cannot show as a caption. This page is on the same machine as the voice process, and that path still did not connect.";
+        return "The call audio couldn't connect, even though this page and the voice service are on the same machine. Reload the page and try again.";
       }
-      if (failure.turn) {
-        return "This browser never opened a data channel to the voice process, so your hello cannot show as a caption. The path stayed on Connecting until it gave up.";
-      }
-      return "This browser never opened a data channel to the voice process, so your hello cannot show as a caption. No TURN relay is configured, and captions need that channel. A spoken call is export SARVAM_API_KEY in the same terminal as make dev, then http://localhost:3000 on that machine.";
+      return "The call audio couldn't connect. Your network may be blocking it. Try again, switch to another network such as mobile data, or turn off any VPN.";
     case "service":
       return failure.detail;
   }
