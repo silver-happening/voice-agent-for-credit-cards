@@ -88,8 +88,7 @@ POSTGRES_USER=dhwani
 POSTGRES_PASSWORD=$(random_hex)
 POSTGRES_DB=cardagent
 IP_HASH_SALT=$(random_hex)
-# Keep strangers from running up the Sarvam bill. Raise these if needed.
-MAX_CONCURRENT_CALLS=3
+# Keep strangers from running up the Sarvam bill. Raise it if needed.
 RATE_LIMIT_PER_IP_PER_HOUR=10
 EOF
   echo "Saved $ENV_FILE"
