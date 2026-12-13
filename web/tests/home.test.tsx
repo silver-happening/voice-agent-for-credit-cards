@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 import HomePage from "../app/(call)/page";
 import PrivacyPage from "../app/privacy/page";
@@ -23,6 +27,11 @@ describe("pages", () => {
       "/privacy",
     );
     expect(screen.getByRole("button", { name: "Start call" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("link", { name: "Analytics" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
     fireEvent.change(screen.getByLabelText("Mobile number"), {
       target: { value: "9876543210" },
     });
@@ -40,11 +49,12 @@ describe("pages", () => {
     ).toHaveAttribute("href", "/");
   });
 
-  it("renders the dashboard placeholder", () => {
+  it("renders the analytics page", () => {
     render(<DashboardPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Dashboard" }),
+      screen.getByRole("heading", { name: "Analytics" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/how long the replies took/)).toBeInTheDocument();
   });
 });
