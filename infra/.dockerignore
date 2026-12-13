@@ -1,0 +1,26 @@
+# Exclusions for the server image. Build context is the repository root.
+# Docker reads <context>/.dockerignore, or infra/Dockerfile.server.dockerignore
+# beside this Dockerfile. It does not read infra/.dockerignore. The Dockerfile
+# copies server source, data, and contracts by path, so these patterns are the
+# list to use if the context-root ignore file is added later.
+
+.git
+.github
+.cursor
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/.next
+**/node_modules
+**/*.pem
+**/*.key
+graphify-out
+web
+docs
+server/tests
+data/bakeoff

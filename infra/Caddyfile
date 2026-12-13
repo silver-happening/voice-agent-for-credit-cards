@@ -1,0 +1,11 @@
+# One public site. /api* is the voice server. Every other path is the web app
+# (the call page and the analytics menu).
+
+{$SITE_ADDRESS::80} {
+	handle /api* {
+		reverse_proxy server:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
