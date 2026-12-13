@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from cardagent.config import CallSettings, Settings
 from cardagent.memory.phone import indian_mobile_e164
 from cardagent.transport.admission import AdmissionController
-from cardagent.transport.ice import ice_servers, rtc_ice_servers
+from cardagent.transport.ice import ice_servers, install_loopback_host_candidates, rtc_ice_servers
 from cardagent.transport.ids import hash_ip, is_uuid7, uuid7
 
 logger = structlog.get_logger("cardagent.transport")
@@ -407,6 +407,7 @@ def _default_handler(settings: CallSettings) -> ConnectionHandler:
         SmallWebRTCRequestHandler,
     )
 
+    install_loopback_host_candidates()
     return SmallWebRTCRequestHandler(
         ice_servers=rtc_ice_servers(settings) or None,
         connection_mode=ConnectionMode.MULTIPLE,
