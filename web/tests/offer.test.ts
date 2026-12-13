@@ -100,7 +100,7 @@ describe("offer body", () => {
 
   it("uses the same host for the public link", () => {
     expect(resolveApiBase({ configured: undefined, production: false })).toBe(
-      "http://localhost:8000",
+      "",
     );
     expect(resolveApiBase({ configured: undefined, production: true })).toBe(
       "",

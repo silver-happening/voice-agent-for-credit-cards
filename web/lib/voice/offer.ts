@@ -87,7 +87,8 @@ export function resolveApiBase(input: {
 }): string {
   const configured = input.configured?.trim();
   if (configured) return configured.replace(/\/$/, "");
-  if (!input.production) return "http://localhost:8000";
+  // Same host as the call page. In `next dev`, Next rewrites /api to the
+  // voice process. The production public link does the same through Caddy.
   return "";
 }
 

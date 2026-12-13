@@ -18,11 +18,18 @@ from cardagent.config import DEFAULT_ICE_SERVERS_JSON, CallSettings
 TURN_TTL_SECS = 3600
 
 
+LOCAL_CALL_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://[::1]:3000",
+]
+
+
 def parse_cors_origins(value: str) -> list[str]:
     """Comma-separated origins, or a JSON list."""
     text = value.strip()
     if not text:
-        return ["http://localhost:3000"]
+        return list(LOCAL_CALL_ORIGINS)
     if text.startswith("["):
         parsed = json.loads(text)
         if not isinstance(parsed, list) or not all(isinstance(item, str) for item in parsed):
