@@ -14,7 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { FAQS } from "./faqs";
+import { FaqPanel } from "./faq-panel";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Call", icon: Phone },
@@ -30,7 +30,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [collapsed, setCollapsed] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
-  const [openQuestion, setOpenQuestion] = useState(0);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(COLLAPSED_KEY);
@@ -73,83 +72,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
           </button>
         </div>
-        <nav aria-label="Main" className="flex flex-col gap-1.5">
-          {NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href ||
-                  (item.href !== "/dashboard" &&
-                    pathname.startsWith(`${item.href}/`));
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                title={item.label}
-                aria-current={active ? "page" : undefined}
-                className={navClass(active, expanded)}
-              >
-                <Icon aria-hidden="true" className="size-5 flex-none" />
-                {expanded ? <span>{item.label}</span> : null}
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            title="FAQs"
-            aria-expanded={expanded && faqOpen}
-            aria-controls="sidebar-faqs"
-            onClick={() => {
-              if (collapsed) {
-                setAndSave(false);
-                setFaqOpen(true);
-              } else {
-                setFaqOpen((open) => !open);
-              }
-            }}
-            className={`${navClass(false, expanded)} ${expanded && faqOpen ? "bg-[#f1eee9]" : ""}`}
-          >
-            <CircleHelp aria-hidden="true" className="size-5 flex-none" />
-            {expanded ? <span>FAQs</span> : null}
-          </button>
-        </nav>
         {expanded && faqOpen ? (
-          <div
-            id="sidebar-faqs"
-            className="rise-in flex min-h-0 flex-col gap-1.5 overflow-y-auto py-1 pr-0.5 pl-2"
-          >
-            {FAQS.map((faq, index) => {
-              const open = openQuestion === index;
-              return (
-                <div
-                  key={faq.question}
-                  className="overflow-hidden rounded-2xl border border-[#ece9e4] bg-white"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenQuestion(open ? -1 : index)}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
+          <FaqPanel onBack={() => setFaqOpen(false)} />
+        ) : (
+          <>
+            <nav aria-label="Main" className="flex flex-col gap-1.5">
+              {NAV.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      (item.href !== "/dashboard" &&
+                        pathname.startsWith(`${item.href}/`));
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.label}
+                    aria-current={active ? "page" : undefined}
+                    className={navClass(active, expanded)}
                   >
-                    <span>{faq.question}</span>
-                    <span
-                      aria-hidden="true"
-                      className="text-lg leading-none text-[#6b6b73]"
-                    >
-                      {open ? "–" : "+"}
-                    </span>
-                  </button>
-                  {open ? (
-                    <p className="px-3.5 pb-3.5 text-sm leading-relaxed text-[#3d3d45]">
-                      {faq.answer}
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
+                    <Icon aria-hidden="true" className="size-5 flex-none" />
+                    {expanded ? <span>{item.label}</span> : null}
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                title="FAQs"
+                onClick={() => {
+                  if (collapsed) setAndSave(false);
+                  setFaqOpen(true);
+                }}
+                className={navClass(false, expanded)}
+              >
+                <CircleHelp aria-hidden="true" className="size-5 flex-none" />
+                {expanded ? <span>FAQs</span> : null}
+              </button>
+            </nav>
+          </>
+        )}
         <div className="flex-1" />
         {expanded ? (
           <Link
