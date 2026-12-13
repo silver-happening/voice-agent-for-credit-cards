@@ -641,6 +641,13 @@ class CallRepo:
         await self._session.flush()
         return _to_turn(row)
 
+    async def turns(self, call_id: str) -> list[Turn]:
+        """The turns of one call, in order."""
+        _require_uuid7(call_id, "call_id")
+        stmt = select(TurnRow).where(TurnRow.call_id == call_id).order_by(TurnRow.turn_index)
+        rows = list(await self._session.scalars(stmt))
+        return [_to_turn(row) for row in rows]
+
     async def add_events(self, batch: Sequence[CallEvent | StoredEvent]) -> int:
         """Insert a batch of events."""
         if not batch:
