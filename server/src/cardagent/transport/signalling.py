@@ -26,6 +26,11 @@ from cardagent.transport.ids import hash_ip, is_uuid7, uuid7
 
 logger = structlog.get_logger("cardagent.transport")
 
+# A call that never reaches connected still holds a concurrency slot. ICE can
+# sit in checking without entering the state Pipecat times out, so the slot
+# used to last until the process restarted. Drop it on this deadline instead.
+UNHEARD_CALL_SECS = 25.0
+
 RunBot = Callable[..., Awaitable[None]]
 SettingsFactory = Callable[[], Settings]
 DepsFactory = Callable[[], Any]
@@ -308,9 +313,30 @@ class SessionService:
             remote_ip_hash=params.remote_ip_hash,
         )
 
+        @connection.event_handler("connected")  # type: ignore[untyped-decorator]
+        async def _on_connected(_connection: Any) -> None:
+            live.heard = True
+
         @connection.event_handler("closed")  # type: ignore[untyped-decorator]
         async def _on_closed(_connection: Any) -> None:
             await self._stop(connection.pc_id)
+
+        live.unheard = asyncio.create_task(
+            self._drop_if_unheard(connection.pc_id),
+            name=f"{params.call_id}-unheard",
+        )
+
+    async def _drop_if_unheard(self, pc_id: str) -> None:
+        """Free a slot when the browser never opens the audio path."""
+        try:
+            await asyncio.sleep(UNHEARD_CALL_SECS)
+        except asyncio.CancelledError:
+            return
+        live = self._calls.get(pc_id)
+        if live is None or live.heard or live.stopping:
+            return
+        logger.info("call never connected", call_id=live.params.call_id)
+        await self._stop(pc_id)
 
     async def _run_guarded(self, connection: Any, params: CallStartParams) -> None:
         try:
@@ -329,6 +355,11 @@ class SessionService:
         if live is None or live.stopping:
             return
         live.stopping = True
+        watcher = live.unheard
+        if watcher is not None and watcher is not asyncio.current_task() and not watcher.done():
+            watcher.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await watcher
         if not live.released:
             live.released = True
             self.admission.release()
@@ -366,6 +397,8 @@ class _LiveCall:
     connection: Any
     released: bool = False
     stopping: bool = False
+    heard: bool = False
+    unheard: asyncio.Task[None] | None = None
 
 
 def _default_handler(settings: CallSettings) -> ConnectionHandler:

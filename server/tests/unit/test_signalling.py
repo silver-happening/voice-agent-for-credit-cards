@@ -10,6 +10,7 @@ from aiortc import RTCPeerConnection
 
 from cardagent.app import create_app
 from cardagent.config import CallSettings, Settings
+from cardagent.transport import signalling
 from cardagent.transport.admission import AdmissionController
 from cardagent.transport.ids import uuid7
 from cardagent.transport.signalling import SessionService
@@ -246,6 +247,43 @@ async def test_trickle_patch_and_unknown_peer() -> None:
     assert handler.patches[0].pc_id == pc_id
     assert handler.patches[0].candidates[0].sdp_mid == "0"
     assert missing.status_code == 404
+    await service.shutdown()
+
+
+async def test_unheard_call_frees_the_slot(monkeypatch: Any) -> None:
+    monkeypatch.setattr(signalling, "UNHEARD_CALL_SECS", 0.01)
+    service, handler, _started, cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    assert response.status_code == 200
+    pc_id = response.json()["pc_id"]
+    connection = handler.connections[pc_id]
+    for _ in range(50):
+        if service.admission.in_use == 0 and connection.closes >= 1:
+            break
+        await asyncio.sleep(0.01)
+    assert service.admission.in_use == 0
+    assert connection.closes >= 1
+    assert cancelled == [response.json()["call_id"]]
+    assert service._calls == {}
+    await service.shutdown()
+
+
+async def test_connected_call_keeps_its_slot(monkeypatch: Any) -> None:
+    monkeypatch.setattr(signalling, "UNHEARD_CALL_SECS", 0.05)
+    service, handler, _started, cancelled = _service()
+    sdp = await audio_offer_sdp()
+    async with await _client(service) as client:
+        response = await client.post("/api/offer", json=_body(sdp, uuid7()))
+    await asyncio.sleep(0)
+    connection = handler.connections[response.json()["pc_id"]]
+    for fn in list(connection.handlers.get("connected", [])):
+        await fn(connection)
+    await asyncio.sleep(0.08)
+    assert service.admission.in_use == 1
+    assert connection.closes == 0
+    assert cancelled == []
     await service.shutdown()
 
 
