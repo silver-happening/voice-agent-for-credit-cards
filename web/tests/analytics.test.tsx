@@ -91,7 +91,7 @@ describe("analytics views", () => {
 
     expect(
       screen.getByRole("link", { name: /\+91 98765 43210/ }),
-    ).toHaveAttribute("href", `/dashboard?call=${call.call_id}`);
+    ).toHaveAttribute("href", `/dashboard/calls?call=${call.call_id}`);
     expect(screen.getByText("Replies took 700 ms")).toBeInTheDocument();
     expect(screen.getByText("0 of 1 matched the card")).toBeInTheDocument();
     expect(screen.getByText("A rule was broken")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("analytics views", () => {
     expect(screen.getByText("Dhwani")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All calls" })).toHaveAttribute(
       "href",
-      "/dashboard",
+      "/dashboard/calls",
     );
   });
 

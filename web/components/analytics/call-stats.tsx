@@ -66,9 +66,11 @@ export function CallStats({ calls }: { calls: FinishedCall[] }) {
 
 function Tile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border px-3 py-2">
+    <div className="rounded-2xl bg-white px-4 py-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+      <dd className="font-display text-[34px] leading-tight tabular-nums">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -84,7 +86,7 @@ function Breakdown({
 }) {
   const top = Math.max(1, ...rows.map(([, count]) => count));
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-4">
       <h3 className="text-sm font-medium">{title}</h3>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty ?? "No data."}</p>
@@ -97,7 +99,7 @@ function Breakdown({
             >
               <span className="truncate">{label}</span>
               <span
-                className="h-2 rounded bg-foreground/70"
+                className="h-2.5 rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#97a3ea]"
                 style={{ width: `${(count / top) * 100}%` }}
                 aria-hidden
               />

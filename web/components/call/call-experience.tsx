@@ -1,6 +1,7 @@
 "use client";
 
 import type { PipecatClient } from "@pipecat-ai/client-js";
+import { Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { CardFocusMessage } from "@/lib/contracts/ui-server-message";
@@ -32,23 +33,21 @@ import {
   DEMO_PERSONAS,
   findPersona,
   loadPersonas,
+  personaType,
   type DemoPersona,
 } from "@/lib/voice/personas";
 import { apiBase } from "@/lib/voice/offer";
 import { indianMobileE164 } from "@/lib/voice/phone";
 import { readOrCreateVisitorId } from "@/lib/voice/visitor";
 
-import { CallControls } from "./call-controls";
+import { CallOrb, orbWords } from "./call-orb";
 import { CallToasts } from "./call-toasts";
 import { Captions } from "./captions";
 import { CardPanel } from "./card-panel";
-import { LevelMeter } from "./level-meter";
 import LiveAudio from "./live-audio";
-import { PersonaPicker } from "./persona-picker";
-import { PrototypeBanner } from "./prototype-banner";
+import { PersonaFan } from "./persona-fan";
 import { RecordingIndicator } from "./recording-indicator";
-import { RecordingNotice } from "./recording-notice";
-import { SiteMenu } from "./site-menu";
+import { StartDialog } from "./start-dialog";
 
 const CHECKING_WINDOW =
   "Checking whether this outbound call is inside 10:00–19:00 India time.";
@@ -74,6 +73,8 @@ export function CallExperience({
   const [clock, setClock] = useState<Date | null>(fixedNow ?? null);
   const [client, setClient] = useState<PipecatClient | null>(null);
   const [phone, setPhone] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [transcriptHidden, setTranscriptHidden] = useState(false);
 
   const captionId = useRef(0);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
@@ -194,7 +195,8 @@ export function CallExperience({
   };
 
   const lockedPhone = persona?.phone_e164 ?? null;
-  const shownPhone = lockedPhone ?? phone;
+  // The field sits after a fixed +91, so a stored number shows its 10 digits.
+  const shownPhone = lockedPhone ? lockedPhone.replace(/^\+91/, "") : phone;
   const phoneE164 = indianMobileE164(shownPhone);
 
   async function start() {
@@ -209,6 +211,7 @@ export function CallExperience({
     setLevel(0);
     setMuted(false);
     setCaptions([]);
+    setTranscriptHidden(false);
     captionId.current = 0;
     stoppedAt.current = null;
     turnIndex.current = 0;
@@ -251,112 +254,152 @@ export function CallExperience({
   }
 
   const live = isLivePhase(phase);
+  const [statusWord, statusHint] = orbWords(phase);
+  const transcriptOpen =
+    !transcriptHidden && (live || (phase !== "idle" && captions.length > 0));
+  const endCall = () => handlers.current.onSignal({ type: "ended" });
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <PrototypeBanner />
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-5 px-4 py-6">
-        <header className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-muted-foreground">
-            HDFC Bank credit cards
+    <div className="relative flex min-h-dvh flex-1">
+      <main className="dhwani-glow relative flex min-w-0 flex-1 flex-col">
+        <header className="flex min-h-16 items-center justify-end gap-3 px-7 py-4">
+          <p role="status" className="sr-only">
+            Call status: {PHASE_LABEL[phase]}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-4xl font-semibold tracking-tight">Dhwani</h1>
-            <div className="flex items-center gap-2">
-              <SiteMenu />
+          {live || recordingOff ? (
+            <div className="rounded-full bg-white px-3.5 py-2">
               <RecordingIndicator
                 active={live && !recordingOff}
                 declined={recordingOff && live}
               />
             </div>
-          </div>
-          <p role="status">
-            <span className="sr-only">Call status: </span>
-            {PHASE_LABEL[phase]}
-          </p>
-          {stage ? (
-            <p className="text-sm text-muted-foreground">
-              Stage: {stage.replaceAll("_", " ")}
-            </p>
           ) : null}
         </header>
-        <RecordingNotice />
-        {personasEnabled ? (
-          <aside
-            aria-label="Choose a caller to impersonate"
-            className="lg:fixed lg:right-4 lg:bottom-4 lg:z-20 lg:max-h-[85vh] lg:w-96 lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-background lg:p-4 lg:shadow-lg"
-          >
-            <PersonaPicker
-              personas={personas}
-              personaId={personaId}
-              persona={persona}
-              blockReason={block.reason}
-              onChange={setPersonaId}
-            />
-          </aside>
-        ) : null}
-        <CallToasts messages={toasts} />
-        <CardPanel card={card} />
-        <Captions lines={captions} />
-        {failure ? (
-          <p role="alert" className="text-sm text-destructive">
-            {failureMessage(failure)}
-          </p>
-        ) : null}
+        <section className="flex flex-1 flex-col items-center justify-center gap-7 px-6 pb-28 text-center">
+          {live ? (
+            <div className="rise-in flex flex-col items-center gap-7">
+              <CallOrb phase={phase} level={muted ? 0 : level} />
+              <div>
+                <p className="font-display text-[40px] leading-tight">
+                  {statusWord}
+                </p>
+                <p className="mt-2 text-[15px] text-[#3d3d45]">
+                  {muted ? "You are muted" : statusHint}
+                </p>
+                {stage ? (
+                  <p className="mt-1 text-xs text-[#5b5b63]">
+                    Stage: {stage.replaceAll("_", " ")}
+                  </p>
+                ) : null}
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  aria-pressed={muted}
+                  disabled={phase === "connecting"}
+                  onClick={toggleMute}
+                  className="min-h-12 rounded-full bg-white/90 px-7 text-base font-medium transition-transform hover:-translate-y-px disabled:opacity-50"
+                >
+                  {muted ? "Unmute" : "Mute"}
+                </button>
+                <button
+                  type="button"
+                  onClick={endCall}
+                  className="min-h-12 rounded-full bg-[#2a2c33] px-7 text-base font-medium text-white transition-transform hover:-translate-y-px"
+                >
+                  End call
+                </button>
+              </div>
+              <CallToasts messages={toasts} />
+            </div>
+          ) : (
+            <div className="rise-in flex max-w-[620px] flex-col items-center gap-5">
+              <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-[68px]">
+                Talk to Dhwani
+              </h1>
+              <p className="max-w-[460px] text-lg leading-relaxed text-[#2d2d35]">
+                Ask about HDFC Bank credit cards in Hindi, Hinglish or English.
+                Dhwani listens, answers and can pass you to a person.
+              </p>
+              <button
+                type="button"
+                onClick={() => setDialogOpen(true)}
+                className="start-call mt-4 flex items-center gap-3 rounded-full bg-[#2a2c33] px-[46px] py-[22px] text-[19px] font-medium text-white"
+              >
+                <Phone aria-hidden="true" className="size-[22px]" />
+                Start call
+              </button>
+              {phase === "ended" ? (
+                <p className="text-sm text-[#3d3d45]">Call ended.</p>
+              ) : null}
+              {failure ? (
+                <p role="alert" className="max-w-md text-sm text-[#b3261e]">
+                  {failureMessage(failure)}
+                </p>
+              ) : null}
+            </div>
+          )}
+          {transcriptOpen ? (
+            <div className="w-full max-w-md text-left lg:hidden">
+              <CardPanel card={card} />
+              <Captions lines={captions} />
+            </div>
+          ) : null}
+        </section>
       </main>
-      <div className="sticky bottom-0 border-t bg-background px-4 py-3 lg:pr-[26rem]">
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
-          <label
-            className="flex flex-col gap-1.5 text-sm font-medium"
-            htmlFor="caller-phone"
-          >
-            Mobile number
-            <input
-              id="caller-phone"
-              name="phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel"
-              required
-              placeholder="98765 43210"
-              value={shownPhone}
-              disabled={live}
-              readOnly={lockedPhone != null}
-              aria-invalid={shownPhone.length > 0 && phoneE164 == null}
-              aria-describedby="caller-phone-hint"
-              onChange={(event) => setPhone(event.target.value)}
-              className="min-h-11 rounded-lg border bg-background px-3 text-base font-normal read-only:bg-muted read-only:text-muted-foreground"
-            />
-          </label>
-          <p id="caller-phone-hint" className="text-sm text-muted-foreground">
-            {lockedPhone
-              ? "This number is on the customer's record, so it is filled in."
-              : phone.length > 0 && phoneE164 == null
-                ? "Enter a 10-digit Indian mobile number."
-                : "Dhwani uses this number to recognise you next time."}
-          </p>
-          <LevelMeter level={muted ? 0 : level} />
-          <CallControls
-            phase={phase}
-            startDisabled={block.blocked || phoneE164 == null}
-            startDescribedBy={
-              [
-                block.blocked ? "start-block-reason" : null,
-                phoneE164 == null ? "caller-phone-hint" : null,
-              ]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
-            muted={muted}
-            onStart={() => {
-              unlockBotAudio();
-              void start();
-            }}
-            onEnd={() => handlers.current.onSignal({ type: "ended" })}
-            onToggleMute={toggleMute}
-          />
+      <aside
+        aria-label="Transcript"
+        aria-hidden={!transcriptOpen}
+        className="sticky top-0 hidden h-dvh flex-none overflow-hidden border-l border-[#ece9e4] bg-white transition-[width] duration-500 lg:block"
+        style={{ width: transcriptOpen ? 380 : 0 }}
+      >
+        <div className="flex h-full w-[380px] flex-col">
+          <div className="flex items-center justify-between px-[22px] pt-5 pb-3">
+            <h2 className="font-display text-3xl">Transcript</h2>
+            {live ? (
+              <span className="text-xs text-[#5b5b63]">Live</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setTranscriptHidden(true)}
+                className="text-xs text-[#3d3d45] underline underline-offset-4"
+              >
+                Hide
+              </button>
+            )}
+          </div>
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-[22px] pt-2 pb-6">
+            <CardPanel card={card} />
+            {transcriptOpen ? <Captions lines={captions} /> : null}
+          </div>
         </div>
-      </div>
+      </aside>
+      {personasEnabled ? (
+        <PersonaFan
+          personas={personas}
+          personaId={personaId}
+          disabled={live}
+          rightOffset={transcriptOpen ? 380 : 0}
+          onChange={setPersonaId}
+        />
+      ) : null}
+      {dialogOpen ? (
+        <StartDialog
+          phone={shownPhone}
+          lockedPhone={lockedPhone != null}
+          phoneValid={phoneE164 != null}
+          callerType={personasEnabled ? personaType(persona) : null}
+          persona={persona}
+          blockReason={block.reason}
+          onPhone={setPhone}
+          onClose={() => setDialogOpen(false)}
+          onStart={() => {
+            setDialogOpen(false);
+            unlockBotAudio();
+            void start();
+          }}
+        />
+      ) : null}
       <LiveAudio />
     </div>
   );

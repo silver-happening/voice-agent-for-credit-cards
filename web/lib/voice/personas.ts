@@ -63,3 +63,35 @@ export function findPersona(
 ): DemoPersona | null {
   return list.find((persona) => persona.persona_id === personaId) ?? null;
 }
+
+const PERSONA_TYPES: Record<string, string> = {
+  "online-shopper": "Online shopper",
+  "frequent-traveller": "Frequent traveller",
+  "fee-objection": "Fee-conscious",
+  "returning-caller": "Returning caller",
+  "thin-file-gig": "Thin credit file",
+  student: "Student",
+  "already-has-cards": "Has other cards",
+  "interest-and-score": "Credit score worries",
+  "privacy-no-time": "Privacy-minded",
+  "retired-low-spend": "Retired, low spend",
+  homemaker: "Homemaker",
+  "bad-experience": "Unhappy past customer",
+  "faq-only": "Just has questions",
+  "cold-new-caller": "Unknown caller",
+  "nri-web-lead": "NRI lead",
+  "senior-hindi": "Senior Hindi speaker",
+  "business-owner": "Business owner",
+  "impatient-short": "In a hurry",
+  "holds-card-asks-second": "Wants second card",
+};
+
+/** What kind of caller this is, in three words or fewer. Never the person's name. */
+export function personaType(persona: DemoPersona | null): string {
+  if (!persona) return "New visitor";
+  const known = PERSONA_TYPES[persona.persona_id];
+  if (known) return known;
+  const words = persona.persona_id.split(/[-_]+/).filter(Boolean).slice(0, 3);
+  const text = words.join(" ");
+  return text ? text[0].toUpperCase() + text.slice(1) : "Caller";
+}

@@ -37,7 +37,7 @@ export function CallDetail({
   return (
     <article className="flex flex-col gap-6">
       <p className="text-sm">
-        <Link className="underline underline-offset-4" href="/dashboard">
+        <Link className="underline underline-offset-4" href="/dashboard/calls">
           All calls
         </Link>
       </p>

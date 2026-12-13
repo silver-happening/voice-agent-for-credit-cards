@@ -112,7 +112,7 @@ export function HandoffQueue() {
               <p className="mt-2 text-sm">
                 <Link
                   className="underline underline-offset-4"
-                  href={`/dashboard?call=${item.call_id}`}
+                  href={`/dashboard/calls?call=${item.call_id}`}
                 >
                   See the call
                 </Link>

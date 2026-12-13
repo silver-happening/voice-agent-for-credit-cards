@@ -10,20 +10,22 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 px-6 py-16">
-      <h1 className="text-4xl font-semibold tracking-tight">Privacy</h1>
-      <p className="text-lg leading-relaxed">{RECORDING_NOTICE}</p>
-      <p className="leading-relaxed text-muted-foreground">
-        If you ask Dhwani to stop recording, recording stops and the audio
-        buffered so far is deleted. Do not share a card number, CVV, OTP,
-        password, Aadhaar number, or full PAN on this call.
-      </p>
-      <p className="text-sm leading-relaxed">{PROTOTYPE_BANNER}</p>
-      <p className="text-sm">
-        <Link className="underline underline-offset-4" href="/">
-          Back to the call
-        </Link>
-      </p>
+    <main className="dhwani-glow min-h-dvh">
+      <div className="mx-auto flex max-w-2xl flex-col gap-4 px-6 py-16">
+        <h1 className="font-display text-5xl">Privacy</h1>
+        <p className="text-lg leading-relaxed">{RECORDING_NOTICE}</p>
+        <p className="leading-relaxed text-muted-foreground">
+          If you ask Dhwani to stop recording, recording stops and the audio
+          buffered so far is deleted. Do not share a card number, CVV, OTP,
+          password, Aadhaar number, or full PAN on this call.
+        </p>
+        <p className="text-sm leading-relaxed">{PROTOTYPE_BANNER}</p>
+        <p className="text-sm">
+          <Link className="underline underline-offset-4" href="/">
+            Back to the call
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
