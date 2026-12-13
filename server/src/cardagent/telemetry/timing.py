@@ -18,6 +18,18 @@ from cardagent.transport.ids import uuid7
 
 logger = structlog.get_logger("cardagent.telemetry")
 
+# Events kept as the call journey, in the order they happened.
+JOURNAL_EVENTS = frozenset(
+    {
+        "stage.changed",
+        "tool.called",
+        "tool.result",
+        "retrieval.done",
+        "turn.interrupted",
+        "handoff.created",
+    }
+)
+
 Factory = async_sessionmaker[AsyncSession]
 
 
@@ -39,7 +51,7 @@ class TimingTelemetry:
         self.observer.call_id = call_id
         self._factory = factory
 
-    def emit(self, name: str, **payload: Any) -> None:
+    def emit(self, name: str, /, **payload: Any) -> None:
         if name == "retrieval.done":
             latency = payload.get("latency_ms")
             if isinstance(latency, int | float) and not isinstance(latency, bool):
@@ -49,6 +61,22 @@ class TimingTelemetry:
             if isinstance(latency, int | float) and not isinstance(latency, bool):
                 self.observer.note_guard(float(latency))
         self.events.append({"name": name, **payload})
+        if name in JOURNAL_EVENTS:
+            self._journal(name, payload)
+        elif name == "guard.checked":
+            for flag in payload.get("flags") or []:
+                if isinstance(flag, dict):
+                    self._journal("guardrail.triggered", flag)
+
+    def _journal(self, name: str, payload: dict[str, Any]) -> None:
+        self.sink.put(
+            {
+                "kind": "journal",
+                "type": name,
+                "ts": datetime.now(UTC),
+                "payload": dict(payload),
+            }
+        )
 
     async def start(self) -> None:
         if self._task is not None:
@@ -72,6 +100,7 @@ class TimingTelemetry:
 
     async def _write(self, batch: list[dict[str, Any]]) -> None:
         turns = [item for item in batch if item.get("kind") == "turn"]
+        journal = [item for item in batch if item.get("kind") == "journal"]
         self.turns.extend(turns)
         if self._factory is None or not self._call_id:
             return
@@ -82,6 +111,19 @@ class TimingTelemetry:
                 for item in turns:
                     await repo.add_turn(_turn(self._call_id, item, now))
                     await repo.add_events([_stored(self._call_id, item, now)])
+                if journal:
+                    await repo.add_events(
+                        [
+                            StoredEvent(
+                                id=uuid7(),
+                                call_id=self._call_id,
+                                ts=item["ts"],
+                                type=str(item["type"]),
+                                payload=item["payload"],
+                            )
+                            for item in journal
+                        ]
+                    )
                 await session.commit()
         except Exception:
             if not self._warned:

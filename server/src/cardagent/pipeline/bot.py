@@ -102,6 +102,13 @@ def opening_context(
     return content, greeting, schemas
 
 
+def greeting_frame(text: str) -> TTSSpeakFrame:
+    """The opening line. The caller's first "hello" must not cut it off."""
+    frame = TTSSpeakFrame(text=text, append_to_context=True)
+    frame.interruptible = False
+    return frame
+
+
 async def run_bot(
     connection: Any,
     params: CallStartParams,
@@ -180,7 +187,7 @@ async def run_bot(
     async def _on_connected(_transport: Any, _client: Any) -> None:
         # Greeting is pre-written text. It is not an LLM turn.
         logger.info("greeting", call_id=params.call_id)
-        await worker.queue_frames([TTSSpeakFrame(text=greeting, append_to_context=True)])
+        await worker.queue_frames([greeting_frame(greeting)])
 
     flow_factory = getattr(deps, "flow_factory", None)
     if flow_factory is not None and hasattr(flow_factory, "build"):

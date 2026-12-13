@@ -103,10 +103,13 @@ async def read_call(session: AsyncSession, call_id: str) -> dict[str, Any] | Non
     turns = await session.scalars(
         select(TurnRow).where(TurnRow.call_id == call_id).order_by(TurnRow.turn_index)
     )
+    from cardagent.api.handoffs import read_handoffs
+
     return {
         "call": _summary(call, phone, name, document),
         "turns": [_turn(turn) for turn in turns],
         "score": _score(document),
+        "handoffs": await read_handoffs(session, call_id=call_id),
     }
 
 

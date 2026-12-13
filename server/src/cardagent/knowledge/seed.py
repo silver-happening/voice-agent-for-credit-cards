@@ -123,46 +123,19 @@ def validate_seed(
     return typed_rows
 
 
-def _asyncpg_dsn(url: str) -> str:
-    if url.startswith("postgresql+asyncpg://"):
-        return "postgresql://" + url[len("postgresql+asyncpg://") :]
-    return url
-
-
 async def upsert_profiles(rows: list[dict[str, Any]], url: str) -> int:
-    import asyncpg
+    """Write the seed rows to the ``personas`` table."""
+    from cardagent.memory.db import create_db_engine, session_factory
+    from cardagent.memory.personas import upsert_personas
 
-    connection = await asyncpg.connect(_asyncpg_dsn(url), timeout=2)
+    engine = create_db_engine(url)
     try:
-        await connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS seed_session_profiles (
-                persona_id text PRIMARY KEY,
-                session_profile jsonb NOT NULL,
-                prior_summaries jsonb NOT NULL,
-                loaded_at timestamptz NOT NULL DEFAULT now()
-            )
-            """
-        )
-        for row in rows:
-            profile = session_profile(row)
-            prior = row.get("prior_summaries") or []
-            await connection.execute(
-                """
-                INSERT INTO seed_session_profiles (persona_id, session_profile, prior_summaries)
-                VALUES ($1, $2::jsonb, $3::jsonb)
-                ON CONFLICT (persona_id) DO UPDATE
-                SET session_profile = EXCLUDED.session_profile,
-                    prior_summaries = EXCLUDED.prior_summaries,
-                    loaded_at = now()
-                """,
-                str(row["persona_id"]),
-                profile.model_dump_json(),
-                json.dumps(prior),
-            )
+        async with session_factory(engine)() as session:
+            count = await upsert_personas(session, rows)
+            await session.commit()
+            return count
     finally:
-        await connection.close()
-    return len(rows)
+        await engine.dispose()
 
 
 def load_objections(path: Path | None = None) -> list[dict[str, Any]]:

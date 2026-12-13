@@ -54,6 +54,7 @@ TOOL_NAMES = [
     "schedule_callback",
     "set_consent",
     "end_call",
+    "forward_request",
 ]
 
 CUSTOMER = "01936b8e-7c1a-7d2e-8b3c-4d5e6f708192"
@@ -255,6 +256,11 @@ def test_tool_argument_examples() -> None:
         },
         "set_consent": {"recording": False},
         "end_call": {"reason": "agent_end"},
+        "forward_request": {
+            "kind": "credit_limit",
+            "summary": "Asked what limit to expect.",
+            "consent_contact": True,
+        },
     }
     assert set(calls) == set(TOOL_NAMES)
     for name, arguments in calls.items():

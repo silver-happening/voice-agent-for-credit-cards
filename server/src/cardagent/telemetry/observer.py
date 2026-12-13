@@ -10,6 +10,7 @@ from pipecat.frames.frames import (
     MetricsFrame,
     TranscriptionFrame,
     UserStoppedSpeakingFrame,
+    VADUserStoppedSpeakingFrame,
 )
 from pipecat.metrics.metrics import (
     LLMUsageMetricsData,
@@ -37,6 +38,8 @@ class TimingObserver(BaseObserver):
         self._index = -1
         self._pending_retrieval: float | None = None
         self._pending_guard: float | None = None
+        self._speech_end_ns: int | None = None
+        self._early_transcript_ns: int | None = None
 
     async def on_push_frame(self, data: FramePushed) -> None:
         if not data.first_push:
@@ -45,10 +48,23 @@ class TimingObserver(BaseObserver):
 
     async def note(self, frame: Frame, timestamp_ns: int) -> None:
         """Apply one frame. ``timestamp_ns`` is the pipeline clock."""
+        if isinstance(frame, VADUserStoppedSpeakingFrame):
+            self._speech_end_ns = timestamp_ns - int(frame.stop_secs * 1_000_000_000)
+            self._early_transcript_ns = None
+            return
+        if isinstance(frame, TranscriptionFrame) and self._span is None:
+            # The text can arrive before the turn is declared over.
+            self._early_transcript_ns = timestamp_ns
         if isinstance(frame, UserStoppedSpeakingFrame):
             await self._finish()
             self._index += 1
-            self._span = TurnSpan(user_stopped_ns=timestamp_ns)
+            self._span = TurnSpan(
+                user_stopped_ns=timestamp_ns,
+                speech_ended_ns=self._speech_end_ns,
+                transcript_ns=self._early_transcript_ns,
+            )
+            self._speech_end_ns = None
+            self._early_transcript_ns = None
             if self._pending_retrieval is not None:
                 self._span.retrieval_ms = self._pending_retrieval
                 self._pending_retrieval = None

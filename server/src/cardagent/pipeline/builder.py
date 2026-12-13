@@ -57,6 +57,17 @@ def system_prompt(catalog: Catalog) -> str:
         "CVV, or OTP. Do not sell a second card to someone who already holds an HDFC "
         "credit card. Answer a service request without a sales pitch. Known profile "
         "fields are already on the screen, so do not ask for them again.\n\n"
+        "Passing a request on: some things cannot be finished on this call. Use "
+        "forward_request for a credit limit question, an eligibility check you cannot "
+        "decide, an upgrade or second-card request, a service request, a complaint, a "
+        "figure that is not published, a fee waiver, a request for a person, or a "
+        "privacy request. A card application uses capture_lead and a callback uses "
+        "schedule_callback. You already have the caller's phone number: never ask for "
+        "it and never read it back. You may ask for an email so the list of documents "
+        "can be sent. Ask whether it is fine to be contacted before you forward. Never "
+        "state or hint at a credit limit, an approval, or a date. After you forward, "
+        "say in one sentence that a specialist will contact them, then ask if there is "
+        "anything else. Forward each request once.\n\n"
     )
     return intro + rules_and_exits_prompt() + catalog.compact_prompt()
 

@@ -1,16 +1,17 @@
 import {
-  DEMO_PERSONAS,
   personaOptionLabel,
   sourceLabel,
   type DemoPersona,
 } from "@/lib/voice/personas";
 
 export function PersonaPicker({
+  personas,
   personaId,
   persona,
   blockReason,
   onChange,
 }: {
+  personas: DemoPersona[];
   personaId: string;
   persona: DemoPersona | null;
   blockReason: string | null;
@@ -30,7 +31,7 @@ export function PersonaPicker({
           onChange={(event) => onChange(event.target.value)}
         >
           <option value="">New visitor</option>
-          {DEMO_PERSONAS.map((option) => (
+          {personas.map((option) => (
             <option key={option.persona_id} value={option.persona_id}>
               {personaOptionLabel(option)}
             </option>

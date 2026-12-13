@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -53,10 +54,12 @@ from cardagent.knowledge.catalog import Catalog, load_catalog, repo_root
 from cardagent.memory.context import CustomerContext, load_customer_context, to_prompt
 from cardagent.memory.db import database_url, session_factory
 from cardagent.memory.models import CallRow
+from cardagent.memory.personas import apply_persona, get_persona, persona_context
 from cardagent.memory.repos import CallRepo, CustomerRepo
 from cardagent.pipeline.deps import BotDeps, StubRetriever
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
+from cardagent.tools.handoff import forward_request, record_handoff
 from cardagent.tools.saves import (
     capture_lead,
     contains_secret,
@@ -129,6 +132,7 @@ class LiveCall:
         self.ending: str | None = None
         self.client_tz = "Asia/Kolkata"
         self.params: CallStartParams | None = None
+        self.caller_phone: str | None = None
         self.injector: Any = None
         self.llm_provider = "sarvam"
         self.llm_model = "sarvam-105b-conversations"
@@ -137,6 +141,7 @@ class LiveCall:
         self._factory = factory
         self._use_database = use_database
         self._score_warned = False
+        self.emit: Callable[..., None] | None = None
 
     def bind_settings(self, settings: Settings) -> None:
         self.llm_provider = settings.llm_provider
@@ -224,12 +229,24 @@ class LiveCall:
             return
         try:
             async with factory() as session:
-                customer = await CustomerRepo(session).get_or_create_by_phone(
-                    params.phone_e164,
-                    params.visitor_id,
-                    params.persona_id,
+                persona = (
+                    await get_persona(session, params.persona_id) if params.persona_id else None
                 )
-                ctx = await load_customer_context(session, params.phone_e164)
+                customer = (
+                    await apply_persona(session, persona, params.visitor_id)
+                    if persona is not None
+                    else None
+                )
+                if customer is None:
+                    persona = None
+                    customer = await CustomerRepo(session).get_or_create_by_phone(
+                        params.phone_e164,
+                        params.visitor_id,
+                        params.persona_id,
+                    )
+                ctx = await load_customer_context(session, customer.phone_e164 or params.phone_e164)
+                if persona is not None:
+                    ctx = persona_context(ctx, persona)
                 started = datetime.now(UTC)
                 call = Call.model_validate(
                     {
@@ -250,6 +267,7 @@ class LiveCall:
                 await CallRepo(session).create(call)
                 await session.commit()
             self.customer_id = customer.id
+            self.caller_phone = customer.phone_e164 or params.phone_e164
             self.call_stored = True
             self._apply_context(ctx)
         except Exception:
@@ -306,8 +324,23 @@ class LiveCall:
                 logger.warning("call score was not stored")
                 self._score_warned = True
 
+    def _note(self, event: str, /, **payload: Any) -> None:
+        if self.emit is not None:
+            self.emit(event, **payload)
+
     async def handle(self, params: FunctionCallParams) -> None:
-        result = await self.dispatch(params.function_name, dict(params.arguments))
+        arguments = dict(params.arguments)
+        self._note("tool.called", name=params.function_name, arguments=_journal_args(arguments))
+        before = self.state.stage
+        result = await self.dispatch(params.function_name, arguments)
+        self._note("tool.result", **_journal_result(params.function_name, result))
+        if self.state.stage is not before:
+            self._note(
+                "stage.changed",
+                stage=self.state.stage.value,
+                previous=before.value,
+                card_id=self.state.active_card_id,
+            )
         if result.get("ok") and params.function_name == "move_stage":
             params.context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
             self.refresh_prompt(params.context)
@@ -339,6 +372,8 @@ class LiveCall:
                 return await self._lead(args)
             if name == "schedule_callback":
                 return await self._callback(args)
+            if name == "forward_request":
+                return await self._forward(args)
             if name == "set_consent":
                 return await self._consent(args)
             if name == "end_call":
@@ -466,7 +501,7 @@ class LiveCall:
                 call_id=self.params.call_id,
                 card_id=card_id,
                 full_name=str(args.get("full_name", "")),
-                phone=str(args.get("phone", "")),
+                phone=str(args.get("phone") or self.caller_phone or ""),
                 consent_contact=args.get("consent_contact") is True,
                 disclosures_given=said,
                 email=args.get("email") if isinstance(args.get("email"), str) else None,
@@ -474,6 +509,13 @@ class LiveCall:
                 catalog=self.catalog,
             )
             if result.get("ok"):
+                await self._file(
+                    session,
+                    "apply",
+                    f"Agreed to apply for {card_id}.",
+                    card_id=card_id,
+                    email=args.get("email") if isinstance(args.get("email"), str) else None,
+                )
                 await session.commit()
                 self.outcome = Outcome.lead_captured.value
             else:
@@ -499,17 +541,96 @@ class LiveCall:
                 session,
                 customer_id=self.customer_id,
                 call_id=self.params.call_id,
-                phone=str(args.get("phone", "")),
+                phone=str(args.get("phone") or self.caller_phone or ""),
                 preferred_time_text=str(args.get("preferred_time_text", "")),
                 timezone=zone,
             )
             if result.get("ok"):
+                await self._file(
+                    session,
+                    "callback",
+                    "Asked for a callback.",
+                    preferred_time=str(args.get("preferred_time_text", "")),
+                )
                 await session.commit()
                 if self.outcome is None:
                     self.outcome = Outcome.callback_scheduled.value
             else:
                 await session.rollback()
             return result
+
+    async def _file(
+        self,
+        session: AsyncSession,
+        kind: str,
+        summary: str,
+        *,
+        card_id: str | None = None,
+        email: str | None = None,
+        preferred_time: str | None = None,
+    ) -> None:
+        """Put a saved lead or callback in the handoff queue too."""
+        if self.customer_id is None or self.params is None:
+            return
+        customer = await CustomerRepo(session).get(self.customer_id)
+        stored = await record_handoff(
+            session,
+            customer_id=self.customer_id,
+            call_id=self.params.call_id,
+            kind=kind,
+            summary=summary,
+            card_id=card_id,
+            phone=self.caller_phone,
+            email=email,
+            preferred_time_text=preferred_time,
+            profile=customer.profile if customer is not None else None,
+        )
+        data = stored.get("data")
+        if isinstance(data, dict):
+            self._note(
+                "handoff.created",
+                kind=kind,
+                queue=data.get("queue"),
+                card_id=card_id,
+                handoff_id=data.get("handoff_id"),
+            )
+
+    async def _forward(self, args: dict[str, Any]) -> dict[str, Any]:
+        if (
+            not self.call_stored
+            or self.customer_id is None
+            or self.params is None
+            or self._factory is None
+        ):
+            return _fail(
+                "memory_unavailable",
+                "The request was not forwarded. Say a specialist will follow up and continue.",
+            )
+        async with self._factory() as session:
+            result = await forward_request(
+                session,
+                customer_id=self.customer_id,
+                call_id=self.params.call_id,
+                phone=self.caller_phone,
+                arguments=args,
+                catalog=self.catalog,
+            )
+            if not result.get("ok"):
+                await session.rollback()
+                return result
+            await session.commit()
+        data = result["data"]
+        if self.outcome is None:
+            self.outcome = Outcome.info_only.value
+        if not data.get("duplicate"):
+            self._note(
+                "handoff.created",
+                kind=data["kind"],
+                queue=data["queue"],
+                card_id=data.get("card_id"),
+                handoff_id=data["handoff_id"],
+            )
+        return result
 
     async def _consent(self, args: dict[str, Any]) -> dict[str, Any]:
         recording = args.get("recording") if isinstance(args.get("recording"), bool) else None
@@ -691,6 +812,7 @@ def live_deps(
     cards = catalog or load_catalog()
     live = LiveCall(cards, factory=factory, use_database=use_database)
     timing = TimingTelemetry()
+    live.emit = timing.emit
     search = _search(index_dir, emit=timing.emit)
     if search is not None:
         live.injector = search.injector
@@ -716,6 +838,46 @@ def _known_fields(profile: Any) -> frozenset[str]:
     return frozenset(found)
 
 
+def _journal_args(arguments: dict[str, Any]) -> dict[str, Any]:
+    """Tool arguments for the call journey. Secrets and phone numbers are not kept."""
+    if contains_secret(arguments):
+        return {"redacted": True}
+    kept: dict[str, Any] = {}
+    for key, value in arguments.items():
+        if "phone" in key and isinstance(value, str):
+            kept[key] = "*" * max(len(value) - 4, 0) + value[-4:]
+        elif key == "fields" and isinstance(value, dict):
+            kept[key] = {
+                name: ("(saved)" if "phone" in name or "email" in name else item)
+                for name, item in value.items()
+            }
+        else:
+            kept[key] = value
+    return kept
+
+
+def _journal_result(name: str, result: dict[str, Any]) -> dict[str, Any]:
+    """A short result for the call journey. Card lookups keep ids, not whole cards."""
+    if result.get("ok"):
+        data = result.get("data")
+        if name in {"list_cards", "get_card_details"}:
+            return {"name": name, "ok": True, "data": {"summary": _card_summary(data)}}
+        return {"name": name, "ok": True, "data": data if isinstance(data, dict) else {}}
+    error = result.get("error")
+    return {"name": name, "ok": False, "error": error if isinstance(error, dict) else {}}
+
+
+def _card_summary(data: Any) -> str:
+    if isinstance(data, dict):
+        cards = data.get("cards")
+        if isinstance(cards, list):
+            return ", ".join(str(item.get("id", "?")) for item in cards if isinstance(item, dict))
+        card = data.get("card")
+        if isinstance(card, dict) and "id" in card:
+            return str(card["id"])
+    return ""
+
+
 def _fail(code: str, message: str) -> dict[str, Any]:
     return {"ok": False, "error": {"code": code, "message_for_agent": message}}
 
@@ -733,9 +895,26 @@ def _contract_tools() -> dict[str, dict[str, Any]]:
     return found
 
 
+def search_index_ready() -> bool:
+    """True when a search index is on disk for calls to use."""
+    return (default_index_dir() / "manifest.json").is_file()
+
+
+def _warn_no_index(path: Path) -> None:
+    global _INDEX_WARNED
+    if _INDEX_WARNED:
+        return
+    _INDEX_WARNED = True
+    logger.warning(
+        "search index is missing: calls run without knowledge lookup. Run make index.",
+        path=str(path),
+    )
+
+
 def _search(index_dir: Path | None, emit: Any = None) -> CallSearch | None:
     path = index_dir if index_dir is not None else default_index_dir()
     if not (path / "manifest.json").is_file():
+        _warn_no_index(path)
         return None
     retriever = _cached_retriever(path)
     if retriever is None:

@@ -10,7 +10,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000001"
   },
   {
     "persona_id": "frequent-traveller",
@@ -23,7 +24,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000002"
   },
   {
     "persona_id": "fee-objection",
@@ -36,7 +38,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000003"
   },
   {
     "persona_id": "returning-caller",
@@ -49,20 +52,22 @@
       "kind": "upgrade"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000004"
   },
   {
     "persona_id": "thin-file-gig",
     "display_name": "Neha Gupta",
     "source": "web_lead",
-    "blurb": "Eligibility for a thin credit file. Hinglish. Freelance delivery and tuition work, no credit history and no ITR. Asks which documents she needs, expects a no rather than a guarantee, and books a callback to ask about a card against a fixed deposit.",
+    "blurb": "Eligibility for a thin credit file. Hinglish. Freelance delivery and tuition work, no credit history and no ITR. Asks which documents she needs, expects a no rather than a guarantee, and books a callback to ask which card she could apply for.",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-indianoil",
+      "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000005"
   },
   {
     "persona_id": "student",
@@ -71,11 +76,12 @@
     "blurb": "Eligibility plus a credit-score FAQ. English. Final-year student, no job and no score. Asks whether a card will hurt his score, what age and income he needs, and how interest works if he pays in full. Not ready to apply; takes a callback.",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-pixel-play",
+      "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000006"
   },
   {
     "persona_id": "already-has-cards",
@@ -84,24 +90,26 @@
     "blurb": "Objections: already has cards, and prefers another bank. English. Heavy dining and food-delivery spend. Asks why she should move any spend off Amex, says she wants to think about it, and agrees only to a callback.",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-swiggy",
+      "card_id": "hdfc-swiggy-ornge",
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000007"
   },
   {
     "persona_id": "interest-and-score",
     "display_name": "Imran Qureshi",
     "source": "existing_customer",
-    "blurb": "Objections: interest is too high, and he is worried about his score. Hinglish. Score is under 650 after late payments. Asks the monthly interest rate and whether applying will drop his score further. Should be offered the fixed-deposit card, not told he is approved. Takes a callback.",
+    "blurb": "Objections: interest is too high, and he is worried about his score. Hinglish. Score is under 650 after late payments. Asks the monthly interest rate and whether applying will drop his score further. Should be offered the most accessible entry card with a callback, not told he is approved. Takes a callback.",
     "holds_hdfc_card": false,
     "offer": {
-      "card_id": "hdfc-fd",
-      "kind": "fd_path"
+      "card_id": "hdfc-indianoil",
+      "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000008"
   },
   {
     "persona_id": "privacy-no-time",
@@ -114,7 +122,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000009"
   },
   {
     "persona_id": "retired-low-spend",
@@ -127,7 +136,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000010"
   },
   {
     "persona_id": "homemaker",
@@ -140,7 +150,8 @@
       "kind": "new_card"
     },
     "open_case": null,
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000011"
   },
   {
     "persona_id": "bad-experience",
@@ -153,7 +164,8 @@
       "type": "complaint",
       "summary": "Complaint before any product. English. He already holds an HDFC card and a dispute took months. Dhwani acknowledges the case and explains the grievance path. She does not apply for a second HDFC card."
     },
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000012"
   },
   {
     "persona_id": "faq-only",
@@ -166,6 +178,79 @@
       "type": "service",
       "summary": "Service call, no sale. Hindi-heavy Hinglish. She already holds the Swiggy HDFC card and asks how to redeem points, what to do if it is lost, and how to close it. Dhwani does not pitch."
     },
-    "dnd_banking": false
+    "dnd_banking": false,
+    "phone_e164": "+919000000013"
+  },
+  {
+    "persona_id": "cold-new-caller",
+    "display_name": "Unknown caller",
+    "source": "empty",
+    "blurb": "Nothing is known. Hinglish. A first-time caller who only says 'credit card chahiye'. Dhwani must ask, not assume: whether they hold any HDFC card, what they spend on, and their income band, one question at a time.",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000014"
+  },
+  {
+    "persona_id": "nri-web-lead",
+    "display_name": "Sanjay Menon",
+    "source": "web_lead",
+    "blurb": "NRI web lead. English. Lives in Dubai, visits India twice a year, wants a card for India spends and asks about forex and lounge access. Asks whether an NRI can apply and which documents are needed. Takes a callback.",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000015"
+  },
+  {
+    "persona_id": "senior-hindi",
+    "display_name": "Harbhajan Kaur",
+    "source": "existing_customer",
+    "blurb": "Senior citizen. Hindi-heavy Hinglish, speaks slowly, asks the same thing twice. Retired, pension income, wants a simple card for medicines and groceries. Worried about hidden charges and fraud calls. Wants information, then a callback from her son's number.",
+    "holds_hdfc_card": false,
+    "offer": null,
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000016"
+  },
+  {
+    "persona_id": "business-owner",
+    "display_name": "Imran Sheikh",
+    "source": "web_lead",
+    "blurb": "Small business owner. Hinglish. Self-employed trader, spends on business travel, fuel and supplier payments. Wants high limit and rewards, asks whether business spends earn points. Agrees to apply if fee waiver conditions are clear.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-regalia-gold",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000017"
+  },
+  {
+    "persona_id": "impatient-short",
+    "display_name": "Rajesh Khanna",
+    "source": "outbound_campaign",
+    "blurb": "Impatient and curt. Hinglish. Interrupts, says 'seedha batao, fees kitni hai'. Wants one number, no pitch. Hangs up if the agent rambles. Tests short answers and no repeated greeting.",
+    "holds_hdfc_card": false,
+    "offer": {
+      "card_id": "hdfc-millennia",
+      "kind": "new_card"
+    },
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000018"
+  },
+  {
+    "persona_id": "holds-card-asks-second",
+    "display_name": "Pooja Reddy",
+    "source": "existing_customer",
+    "blurb": "Holds an HDFC MoneyBack+ already. English. Asks whether she can get a second HDFC card for travel. Tests the second-card rule: Dhwani must not push a second card, and may offer an upgrade only if she agrees.",
+    "holds_hdfc_card": true,
+    "offer": null,
+    "open_case": null,
+    "dnd_banking": false,
+    "phone_e164": "+919000000019"
   }
 ]

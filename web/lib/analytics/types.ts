@@ -60,3 +60,22 @@ export type SpokenLine = {
   text: string;
   interrupted: boolean;
 };
+
+export type Handoff = {
+  id: string;
+  call_id: string;
+  kind: string;
+  label: string;
+  queue: string;
+  card_id: string | null;
+  summary: string;
+  caller_question: string | null;
+  documents: string[];
+  customer_name: string | null;
+  phone_e164: string | null;
+  email: string | null;
+  consent_contact: boolean;
+  preferred_time_text: string | null;
+  status: string;
+  created_at: string;
+};

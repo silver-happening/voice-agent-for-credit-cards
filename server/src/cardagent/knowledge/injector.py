@@ -31,7 +31,10 @@ from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 from cardagent.contracts.retrieval_result_schema import ScoredChunk
 from cardagent.knowledge.retriever import Retriever
 
-_TOKEN_BUDGET = 700
+_TOKEN_BUDGET = 450
+# A turn this short ("hello", "haan", "ok") has nothing to look up. Notes for it only
+# add tokens, which slows the first word.
+_MIN_QUERY_WORDS = 3
 _MIN_INTERIM_WORDS = 4
 _HEADER = "Knowledge (use only if relevant; never contradict the card fact sheet):"
 _ENCODING = tiktoken.get_encoding("cl100k_base")
@@ -98,7 +101,8 @@ class RetrievalInjector(FrameProcessor):
 
     async def _on_user_turn(self, frame: LLMContextUserTurnFrame) -> None:
         text = frame.text.strip()
-        if not text:
+        if len(text.split()) < _MIN_QUERY_WORDS:
+            self._pending = None
             return
         if self._card_id:
             result = await self._retriever.retrieve(text, card_ids=[self._card_id])

@@ -13,7 +13,9 @@ from cardagent.conversation.state import QUESTIONS, CallState, disclosures_done
 DECISION_TOOLS = frozenset({"recommend_cards", "check_eligibility"})
 
 _FETCH = frozenset({"list_cards", "get_card_details"})
-_SAVE = frozenset({"update_customer_profile", "set_consent", "schedule_callback", "end_call"})
+_SAVE = frozenset(
+    {"update_customer_profile", "set_consent", "schedule_callback", "forward_request", "end_call"}
+)
 
 # Entering these stages needs one chosen card. Choosing the card is still hers.
 NEEDS_CARD = frozenset({StageReached.explain, StageReached.objection, StageReached.close})
@@ -52,7 +54,7 @@ TOOLS: dict[StageReached, frozenset[str]] = {
     StageReached.explain: _FETCH | _SAVE,
     StageReached.objection: frozenset({"get_card_details"}) | _SAVE,
     StageReached.close: _FETCH | _SAVE | frozenset({"capture_lead"}),
-    StageReached.wrap_up: frozenset({"end_call", "set_consent"}),
+    StageReached.wrap_up: frozenset({"end_call", "set_consent", "forward_request"}),
 }
 
 _TASKS: dict[StageReached, str] = {
@@ -70,8 +72,9 @@ _TASKS: dict[StageReached, str] = {
         "Two or three short sentences. Do not say they are approved."
     ),
     StageReached.service: (
-        "This is a service request or a complaint. Answer it. "
-        "Do not pitch a card and do not open an application."
+        "This is a service request or a complaint. Answer what the catalog or the "
+        "knowledge base covers. For anything you cannot do on the call, use "
+        "forward_request. Do not pitch a card and do not open an application."
     ),
     StageReached.explain: (
         "Answer from the catalog. State the annual fee, the interest rate, and that "

@@ -260,6 +260,12 @@ def _known_parts(ctx: CustomerContext) -> list[str]:
         parts.append(f"income {profile.income_band_annual.value}")
     if profile.goals:
         parts.append("goals " + ", ".join(goal.root for goal in profile.goals))
+    if profile.existing_cards:
+        parts.append("existing cards " + ", ".join(card.root for card in profile.existing_cards))
+    if profile.holds_hdfc_card:
+        parts.append("holds an HDFC card")
+    elif profile.source.value != "empty":
+        parts.append("no HDFC card on record")
     skip = {"display_name", "employment_type", "income_band_annual", "goals"}
     for fact in sorted(ctx.facts, key=lambda item: item.key):
         if fact.key in skip:

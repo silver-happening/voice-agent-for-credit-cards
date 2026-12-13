@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { AnalyticsBoard } from "@/components/analytics/analytics-board";
@@ -19,6 +20,14 @@ export default function DashboardPage() {
           figures matched the card, and whether the rules held.
         </p>
       </header>
+      <p className="text-sm">
+        <Link
+          className="underline underline-offset-4"
+          href="/dashboard/handoffs"
+        >
+          Handoffs: requests passed on to a person
+        </Link>
+      </p>
       <Suspense fallback={<p>Loading scores…</p>}>
         <AnalyticsBoard />
       </Suspense>

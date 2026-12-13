@@ -24,7 +24,13 @@ import {
 } from "@/lib/voice/messages";
 import { clientV2vMs } from "@/lib/voice/metrics";
 import { outboundBlock } from "@/lib/voice/outbound-gate";
-import { findPersona, type DemoPersona } from "@/lib/voice/personas";
+import {
+  DEMO_PERSONAS,
+  findPersona,
+  loadPersonas,
+  type DemoPersona,
+} from "@/lib/voice/personas";
+import { apiBase } from "@/lib/voice/offer";
 import { indianMobileE164 } from "@/lib/voice/phone";
 import { readOrCreateVisitorId } from "@/lib/voice/visitor";
 
@@ -56,6 +62,7 @@ export function CallExperience({
   const [muted, setMuted] = useState(false);
   const [failure, setFailure] = useState<CallFailure | null>(null);
   const [personaId, setPersonaId] = useState("");
+  const [personas, setPersonas] = useState<DemoPersona[]>(DEMO_PERSONAS);
   const [card, setCard] = useState<CardFocusMessage | null>(null);
   const [toasts, setToasts] = useState<string[]>([]);
   const [stage, setStage] = useState<string | null>(null);
@@ -83,7 +90,19 @@ export function CallExperience({
     return () => window.clearInterval(id);
   }, [fixedTime]);
 
-  const persona = personasEnabled && personaId ? findPersona(personaId) : null;
+  useEffect(() => {
+    if (!personasEnabled) return;
+    let cancelled = false;
+    void loadPersonas(apiBase()).then((list) => {
+      if (!cancelled) setPersonas(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [personasEnabled]);
+
+  const persona =
+    personasEnabled && personaId ? findPersona(personaId, personas) : null;
   const block = screenPopBlock(
     personasEnabled ? persona : null,
     fixedNow ?? clock,
@@ -162,7 +181,9 @@ export function CallExperience({
     onRecordingDeclined: () => setRecordingOff(true),
   };
 
-  const phoneE164 = indianMobileE164(phone);
+  const lockedPhone = persona?.phone_e164 ?? null;
+  const shownPhone = lockedPhone ?? phone;
+  const phoneE164 = indianMobileE164(shownPhone);
 
   async function start() {
     if (starting.current || block.blocked || isLivePhase(phase)) return;
@@ -244,12 +265,18 @@ export function CallExperience({
         </header>
         <RecordingNotice />
         {personasEnabled ? (
-          <PersonaPicker
-            personaId={personaId}
-            persona={persona}
-            blockReason={block.reason}
-            onChange={setPersonaId}
-          />
+          <aside
+            aria-label="Choose a caller to impersonate"
+            className="lg:fixed lg:right-4 lg:bottom-4 lg:z-20 lg:max-h-[85vh] lg:w-96 lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-background lg:p-4 lg:shadow-lg"
+          >
+            <PersonaPicker
+              personas={personas}
+              personaId={personaId}
+              persona={persona}
+              blockReason={block.reason}
+              onChange={setPersonaId}
+            />
+          </aside>
         ) : null}
         <CallToasts messages={toasts} />
         <CardPanel card={card} />
@@ -260,7 +287,7 @@ export function CallExperience({
           </p>
         ) : null}
       </main>
-      <div className="sticky bottom-0 border-t bg-background px-4 py-3">
+      <div className="sticky bottom-0 border-t bg-background px-4 py-3 lg:pr-[26rem]">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
           <label
             className="flex flex-col gap-1.5 text-sm font-medium"
@@ -275,18 +302,21 @@ export function CallExperience({
               autoComplete="tel"
               required
               placeholder="98765 43210"
-              value={phone}
+              value={shownPhone}
               disabled={live}
-              aria-invalid={phone.length > 0 && phoneE164 == null}
+              readOnly={lockedPhone != null}
+              aria-invalid={shownPhone.length > 0 && phoneE164 == null}
               aria-describedby="caller-phone-hint"
               onChange={(event) => setPhone(event.target.value)}
-              className="min-h-11 rounded-lg border bg-background px-3 text-base font-normal"
+              className="min-h-11 rounded-lg border bg-background px-3 text-base font-normal read-only:bg-muted read-only:text-muted-foreground"
             />
           </label>
           <p id="caller-phone-hint" className="text-sm text-muted-foreground">
-            {phone.length > 0 && phoneE164 == null
-              ? "Enter a 10-digit Indian mobile number."
-              : "Dhwani uses this number to recognise you next time."}
+            {lockedPhone
+              ? "This number is on the customer's record, so it is filled in."
+              : phone.length > 0 && phoneE164 == null
+                ? "Enter a 10-digit Indian mobile number."
+                : "Dhwani uses this number to recognise you next time."}
           </p>
           <LevelMeter level={muted ? 0 : level} />
           <CallControls

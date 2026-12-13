@@ -70,6 +70,8 @@ The conversation moved to another stage.
 |---|---|---|
 | `stage` | yes | One of the stages below |
 
+Stored with two extra keys that the call page journey uses: `previous` (the stage before) and `card_id` (the card in focus, or null).
+
 ### `tool.called`
 
 The model called a tool. Tool names are the `name` values in `contracts/tools.json`.
@@ -78,6 +80,8 @@ The model called a tool. Tool names are the `name` values in `contracts/tools.js
 |---|---|---|
 | `name` | yes | Tool name |
 | `arguments` | yes | Object passed to the tool |
+
+Stored arguments are trimmed: phone numbers keep the last four digits, and arguments that look like a PAN, Aadhaar, card number, CVV or OTP are replaced by `{"redacted": true}`. `move_stage` is also stored, although it is not in `contracts/tools.json`.
 
 ### `tool.result`
 

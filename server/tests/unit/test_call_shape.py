@@ -134,3 +134,11 @@ def test_a_happy_path_reaches_wrap_up() -> None:
     with pytest.raises(ShapeError) as stuck:
         transition(state, StageReached.greeting)
     assert stuck.value.code == "transition_refused"
+
+
+def test_the_greeting_cannot_be_interrupted_by_the_first_word() -> None:
+    from cardagent.pipeline.bot import greeting_frame
+
+    frame = greeting_frame("Namaste.")
+    assert frame.interruptible is False
+    assert frame.append_to_context is True
