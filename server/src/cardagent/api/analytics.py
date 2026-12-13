@@ -13,10 +13,10 @@ from typing import Any
 
 import structlog
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from cardagent.memory.models import CallEvalRow, CallRow, CustomerRow, TurnRow
+from cardagent.memory.models import CallEvalRow, CallEventRow, CallRow, CustomerRow, TurnRow
 from cardagent.transport.ids import is_uuid7
 
 logger = structlog.get_logger(__name__)
@@ -80,7 +80,30 @@ async def read_finished_calls(session: AsyncSession) -> list[dict[str, Any]]:
         .limit(_LIST_LIMIT)
     )
     rows = (await session.execute(stmt)).all()
-    return [_summary(call, phone, name, document) for call, phone, name, document in rows]
+    tools = await _tool_counts(session, [call.call_id for call, *_ in rows])
+    out = []
+    for call, phone, name, document in rows:
+        item = _summary(call, phone, name, document)
+        item["tools"] = tools.get(call.call_id, {})
+        out.append(item)
+    return out
+
+
+async def _tool_counts(session: AsyncSession, call_ids: list[str]) -> dict[str, dict[str, int]]:
+    """How many times each tool ran, per call."""
+    if not call_ids:
+        return {}
+    name = CallEventRow.payload["name"].astext
+    stmt = (
+        select(CallEventRow.call_id, name, func.count())
+        .where(CallEventRow.event_type == "tool.called", CallEventRow.call_id.in_(call_ids))
+        .group_by(CallEventRow.call_id, name)
+    )
+    counts: dict[str, dict[str, int]] = {}
+    for call_id, tool, count in (await session.execute(stmt)).all():
+        if isinstance(tool, str):
+            counts.setdefault(call_id, {})[tool] = int(count)
+    return counts
 
 
 async def read_call(session: AsyncSession, call_id: str) -> dict[str, Any] | None:
@@ -100,17 +123,131 @@ async def read_call(session: AsyncSession, call_id: str) -> dict[str, Any] | Non
     if row is None:
         return None
     call, phone, name, document = row
-    turns = await session.scalars(
-        select(TurnRow).where(TurnRow.call_id == call_id).order_by(TurnRow.turn_index)
+    turns_list = list(
+        await session.scalars(
+            select(TurnRow).where(TurnRow.call_id == call_id).order_by(TurnRow.turn_index)
+        )
     )
+    events = list(
+        await session.scalars(
+            select(CallEventRow).where(CallEventRow.call_id == call_id).order_by(CallEventRow.ts)
+        )
+    )
+    journey = build_journey(call.started_at, turns_list, events)
     from cardagent.api.handoffs import read_handoffs
 
     return {
         "call": _summary(call, phone, name, document),
-        "turns": [_turn(turn) for turn in turns],
+        "turns": [_turn(turn) for turn in turns_list],
+        "journey": journey,
         "score": _score(document),
         "handoffs": await read_handoffs(session, call_id=call_id),
     }
+
+
+_SKIPPED_EVENTS = frozenset({"turn.metrics", "turn.interrupted", "bot.tts_started", "tool.result"})
+
+
+def build_journey(
+    started: datetime,
+    turns: list[TurnRow],
+    events: list[CallEventRow],
+) -> list[dict[str, Any]]:
+    """Everything that happened on the call in order: speech, stages, tools, lookups, rules."""
+    items: list[dict[str, Any]] = []
+
+    def at(moment: datetime) -> int:
+        return max(0, int((moment - started).total_seconds() * 1000))
+
+    for turn in turns:
+        metrics = turn.metrics if isinstance(turn.metrics, dict) else {}
+        if (
+            _ms(metrics.get("voice_to_voice_ms")) is None
+            and _ms(metrics.get("llm_ttft_ms")) is None
+        ):
+            continue
+        items.append(
+            {
+                "kind": "timing",
+                "at_ms": at(turn.started_at),
+                "reply_ms": _ms(metrics.get("voice_to_voice_ms")),
+                "llm_ms": _ms(metrics.get("llm_ttft_ms")),
+                "voice_ms": _ms(metrics.get("tts_ttfb_ms")),
+                "input_tokens": metrics.get("llm_input_tokens"),
+            }
+        )
+
+    results = [e for e in events if e.event_type == "tool.result"]
+    for event in events:
+        payload = event.payload if isinstance(event.payload, dict) else {}
+        kind = event.event_type
+        if kind in _SKIPPED_EVENTS:
+            continue
+        item: dict[str, Any] = {"at_ms": at(event.ts)}
+        if kind == "utterance":
+            item.update(
+                kind="said",
+                role=payload.get("role"),
+                text=payload.get("text") or "",
+                interrupted=bool(payload.get("interrupted")),
+            )
+        elif kind == "stage.changed":
+            item.update(
+                kind="stage",
+                stage=payload.get("stage"),
+                previous=payload.get("previous"),
+                card_id=payload.get("card_id"),
+                by=payload.get("by") or "model",
+            )
+        elif kind == "tool.called":
+            result = next(
+                (
+                    r
+                    for r in results
+                    if r.payload.get("name") == payload.get("name") and r.ts >= event.ts
+                ),
+                None,
+            )
+            if result is not None:
+                results.remove(result)
+            data = result.payload if result is not None else {}
+            error = data.get("error")
+            item.update(
+                kind="tool",
+                name=payload.get("name"),
+                arguments=payload.get("arguments") or {},
+                ok=data.get("ok") if result is not None else None,
+                error=error.get("code") if isinstance(error, dict) else None,
+                result=data.get("data") if isinstance(data.get("data"), dict) else None,
+            )
+        elif kind == "retrieval.done":
+            item.update(
+                kind="lookup",
+                chunk_ids=payload.get("chunk_ids") or [],
+                latency_ms=_ms(payload.get("latency_ms")),
+            )
+        elif kind == "guardrail.triggered":
+            item.update(
+                kind="rule",
+                rule_id=payload.get("rule_id"),
+                severity=payload.get("severity"),
+                action=payload.get("action"),
+                detail=payload.get("detail") or "",
+            )
+        elif kind == "handoff.created":
+            item.update(kind="handoff", **{k: v for k, v in payload.items() if k != "kind"})
+            item["handoff_kind"] = payload.get("kind")
+        elif kind == "greeting.queued":
+            item.update(kind="voice", label="Greeting queued", trigger=payload.get("trigger"))
+        elif kind == "bot.first_audio":
+            item.update(kind="voice", label="First audio played")
+        elif kind == "voice.error":
+            item.update(kind="voice", label="Voice error", detail=payload.get("message"))
+        else:
+            continue
+        items.append(item)
+    items.sort(key=lambda entry: entry["at_ms"])
+    return items
 
 
 def _summary(

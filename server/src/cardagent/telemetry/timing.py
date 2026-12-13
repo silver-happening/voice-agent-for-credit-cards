@@ -28,6 +28,7 @@ JOURNAL_EVENTS = frozenset(
         "turn.interrupted",
         "handoff.created",
         "greeting.queued",
+        "utterance",
     }
 )
 

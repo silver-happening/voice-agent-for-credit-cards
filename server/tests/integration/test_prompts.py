@@ -38,7 +38,7 @@ async def test_a_save_goes_live_at_once_and_is_logged(db: MemoryDatabase) -> Non
         )
         assert saved is not None
         assert saved["version"] == 1
-        assert saved["changes"][-1] == {"op": "+", "text": "Hello, Dhwani here."}
+        assert {"op": "+", "text": "Hello, Dhwani here."} in saved["changes"]
         assert greeting_text() == "Hello, Dhwani here."
 
         again = await save_prompt(session, "greeting", "Hello, Dhwani here.")

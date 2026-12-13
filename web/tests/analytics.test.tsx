@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CallDetail } from "../components/analytics/call-detail";
+import type { JourneyItem } from "../lib/analytics/types";
 import { CallList } from "../components/analytics/call-list";
 import {
   figuresLabel,
@@ -108,6 +109,7 @@ describe("analytics views", () => {
             interrupted: false,
           },
         ]}
+        journey={[]}
         score={score}
       />,
     );
@@ -123,5 +125,46 @@ describe("analytics views", () => {
       "href",
       "/dashboard",
     );
+  });
+
+  it("shows the journey and filters it", () => {
+    const journey: JourneyItem[] = [
+      {
+        kind: "said",
+        at_ms: 1000,
+        role: "assistant",
+        text: "Hello",
+        interrupted: false,
+      },
+      {
+        kind: "stage",
+        at_ms: 5000,
+        stage: "discovery",
+        previous: "greeting",
+        card_id: null,
+        by: "server",
+      },
+      {
+        kind: "tool",
+        at_ms: 9000,
+        name: "recommend_cards",
+        arguments: { spend: 1 },
+        ok: true,
+        error: null,
+        result: null,
+      },
+      { kind: "lookup", at_ms: 9500, chunk_ids: ["card-a"], latency_ms: 12 },
+    ];
+    render(
+      <CallDetail call={call} turns={[]} journey={journey} score={score} />,
+    );
+
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.getAllByText(/Greeting → Finding out needs/).length).toBe(2);
+    expect(screen.getAllByText(/Picked cards/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Speech" }));
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.queryByText("card-a")).not.toBeInTheDocument();
   });
 });

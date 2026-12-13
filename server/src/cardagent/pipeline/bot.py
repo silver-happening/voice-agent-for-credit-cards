@@ -205,6 +205,25 @@ async def run_bot(
         await rtvi.set_bot_ready()
         await greet("client_ready")
 
+    def note_said(role: str, message: Any) -> None:
+        text = (getattr(message, "content", None) or "").strip()
+        emit_said = getattr(getattr(deps, "telemetry", None), "emit", None)
+        if text and callable(emit_said):
+            emit_said(
+                "utterance",
+                role=role,
+                text=text,
+                interrupted=bool(getattr(message, "interrupted", False)),
+            )
+
+    @bundle.user_aggregator.event_handler("on_user_turn_stopped")  # type: ignore[untyped-decorator]
+    async def _on_user_said(_aggregator: Any, _strategy: Any, message: Any) -> None:
+        note_said("user", message)
+
+    @bundle.assistant_aggregator.event_handler("on_assistant_turn_stopped")  # type: ignore[untyped-decorator]
+    async def _on_assistant_said(_aggregator: Any, message: Any) -> None:
+        note_said("assistant", message)
+
     @transport.event_handler("on_client_connected")  # type: ignore[untyped-decorator]
     async def _on_connected(_transport: Any, _client: Any) -> None:
         # Fallback: greet anyway if the browser never reports ready.

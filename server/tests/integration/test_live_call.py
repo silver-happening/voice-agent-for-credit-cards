@@ -65,6 +65,8 @@ async def test_live_call_stores_profile_lead_and_ending(db: MemoryDatabase) -> N
         {"recording": False, "marketing": True},
     )
     assert consent["ok"] is True
+    moved = await call.dispatch("move_stage", {"stage": "wrap_up"})
+    assert moved["ok"] is True
     ended = await call.dispatch("end_call", {"reason": "agent_end"})
     assert ended["ok"] is True
     await call.finish("user_hangup")
@@ -78,6 +80,6 @@ async def test_live_call_stores_profile_lead_and_ending(db: MemoryDatabase) -> N
         assert row is not None
         assert row.customer_id == call.customer_id
         assert row.end_reason == "agent_end"
-        assert row.stage_reached == "close"
+        assert row.stage_reached == "wrap_up"
         assert row.recording_consent == "declined"
         assert row.outcome == "lead_captured"
