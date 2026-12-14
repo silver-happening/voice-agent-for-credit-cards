@@ -6,6 +6,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from cardagent.api.analytics import FactoryGetter, build_analytics_router
+from cardagent.api.handoffs import build_handoffs_router
+from cardagent.api.personas import build_personas_router
+from cardagent.api.prompts import build_prompts_router
 from cardagent.transport.ice import parse_cors_origins
 from cardagent.transport.signalling import SessionService, build_router
 
@@ -35,10 +38,15 @@ def create_app(
 
         analytics_factory = notes_factory
     app.include_router(build_analytics_router(analytics_factory))
+    app.include_router(build_personas_router(analytics_factory))
+    app.include_router(build_handoffs_router(analytics_factory))
+    app.include_router(build_prompts_router(analytics_factory))
+
+    from cardagent.pipeline.live import search_index_ready
 
     @app.get("/healthz")
-    async def healthz() -> dict[str, str]:
-        return {"status": "ok", "version": app.version}
+    async def healthz() -> dict[str, str | bool]:
+        return {"status": "ok", "version": app.version, "search": search_index_ready()}
 
     return app
 

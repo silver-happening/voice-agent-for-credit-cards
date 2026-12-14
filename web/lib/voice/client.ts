@@ -104,6 +104,15 @@ function watchMediaPath(peer: IcePeer, failure: CallFailure) {
   };
 }
 
+/**
+ * Load the voice libraries while the page is idle, so pressing Start does not wait
+ * for them. In development the first load compiles them and can take several seconds.
+ */
+export function preloadVoiceClient(): void {
+  void import("@pipecat-ai/client-js").catch(() => undefined);
+  void import("@pipecat-ai/small-webrtc-transport").catch(() => undefined);
+}
+
 export async function requestMicrophone(): Promise<void> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new CallStartError({ kind: "no_microphone" });
@@ -196,7 +205,13 @@ export async function startVoiceCall(input: {
       callId: capture.callId,
       stop: async () => {
         stopAudioWatch();
-        await client.disconnect();
+        // Mute first so the mic is off even if the disconnect is slow or fails.
+        try {
+          client.enableMic(false);
+        } catch {
+          // The client may already be torn down.
+        }
+        await client.disconnect().catch(() => undefined);
       },
     };
   } catch (error) {

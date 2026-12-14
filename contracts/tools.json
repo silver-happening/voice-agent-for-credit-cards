@@ -564,7 +564,7 @@
             "phone": {
               "type": "string",
               "pattern": "^\\+91[6-9]\\d{9}$",
-              "description": "Indian mobile in E.164 (+91 followed by a 10-digit mobile)."
+              "description": "Optional. The caller's number is already on the call, so leave it out unless they give a different number."
             },
             "email": {
               "type": "string",
@@ -583,7 +583,6 @@
           "required": [
             "card_id",
             "full_name",
-            "phone",
             "consent_contact"
           ]
         }
@@ -602,7 +601,7 @@
             "phone": {
               "type": "string",
               "pattern": "^\\+91[6-9]\\d{9}$",
-              "description": "Indian mobile in E.164 (+91 followed by a 10-digit mobile)."
+              "description": "Optional. The caller's number is already on the call, so leave it out unless they give a different number."
             },
             "preferred_time_text": {
               "type": "string",
@@ -615,7 +614,6 @@
             }
           },
           "required": [
-            "phone",
             "preferred_time_text"
           ]
         }
@@ -666,6 +664,63 @@
           },
           "required": [
             "reason"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "forward_request",
+        "description": "Pass a request on to a person when it cannot be finished on this call. The caller's phone is already known, so do not ask for it. Never promise an outcome, a credit limit, an approval or a date. Use kind=credit_limit when they ask what limit they will get; eligibility_review when eligibility cannot be decided here (thin file, NRI, homemaker, student, self-employed edge cases); upgrade_or_second_card for an upgrade, the Swiggy to Ornge migration, or a second card; service_request for a lost or blocked card, a dispute, a redemption problem, closure or an address change; complaint for a complaint or escalation; unpublished_figure when a figure is not published and a specialist must confirm it; fee_waiver when they ask for a waiver or discount you cannot give; human_request when they ask for a person or you could not help after two tries; privacy_request for deletion of data or Do Not Disturb (stopping the recording is set_consent). A card application uses capture_lead and a callback uses schedule_callback.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The request to forward.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "credit_limit",
+                "eligibility_review",
+                "upgrade_or_second_card",
+                "service_request",
+                "complaint",
+                "unpublished_figure",
+                "fee_waiver",
+                "human_request",
+                "privacy_request"
+              ]
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One or two sentences on what the caller needs, for the person who picks it up."
+            },
+            "caller_question": {
+              "type": "string",
+              "description": "The caller's own words, short."
+            },
+            "card_id": {
+              "type": "string",
+              "description": "The catalog card this is about, when there is one."
+            },
+            "email": {
+              "type": "string",
+              "description": "The caller's email for the document list, if they gave one."
+            },
+            "consent_contact": {
+              "type": "boolean",
+              "description": "True only after the caller agreed to be contacted. Not needed for privacy_request."
+            },
+            "preferred_time_text": {
+              "type": "string",
+              "description": "When they would like to be contacted, in their words."
+            }
+          },
+          "required": [
+            "kind",
+            "summary"
           ]
         }
       }

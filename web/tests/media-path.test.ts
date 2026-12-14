@@ -38,18 +38,17 @@ describe("media path", () => {
     expect(readVoiceUnavailable({ error: "invalid_sdp" })).toBe(false);
   });
 
-  it("tells a remote browser apart from a call on this machine", () => {
-    expect(failureMessage({ kind: "voice_unconfigured" })).toMatch(
-      /export SARVAM_API_KEY/,
-    );
-    expect(failureMessage({ kind: "voice_unconfigured" })).toMatch(
-      /localhost:3000/,
-    );
-    expect(
+  it("words connection failures without developer commands", () => {
+    const messages = [
+      failureMessage({ kind: "voice_unconfigured" }),
       failureMessage({ kind: "media_path", local: false, turn: false }),
-    ).toMatch(/TURN relay/);
-    expect(
+      failureMessage({ kind: "media_path", local: false, turn: true }),
       failureMessage({ kind: "media_path", local: true, turn: false }),
-    ).not.toMatch(/TURN relay/);
+    ];
+    for (const message of messages) {
+      expect(message).not.toMatch(/make dev|localhost:3000|SARVAM_API_KEY/);
+    }
+    expect(messages[1]).toMatch(/network/);
+    expect(messages[3]).toMatch(/Reload the page/);
   });
 });

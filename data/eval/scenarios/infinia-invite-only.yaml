@@ -1,0 +1,15 @@
+id: infinia-invite-only
+language: en
+goal: info
+card_id: hdfc-infinia
+outcome: info_only
+turns:
+  - role: user
+    text: "Can I apply for the Infinia card?"
+  - role: assistant
+    text: "Infinia is by invitation only, and the bank tells you if you qualify. The annual fee is ₹12500."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "invitation only"

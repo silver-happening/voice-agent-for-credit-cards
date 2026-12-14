@@ -30,6 +30,7 @@ export type FinishedCall = {
   reply: ReplyTime;
   figures: Figures;
   rules_held: boolean | null;
+  tools?: Record<string, number>;
 };
 
 export type RuleBreak = {
@@ -60,3 +61,68 @@ export type SpokenLine = {
   text: string;
   interrupted: boolean;
 };
+
+export type Handoff = {
+  id: string;
+  call_id: string;
+  kind: string;
+  label: string;
+  queue: string;
+  card_id: string | null;
+  summary: string;
+  caller_question: string | null;
+  documents: string[];
+  customer_name: string | null;
+  phone_e164: string | null;
+  email: string | null;
+  consent_contact: boolean;
+  preferred_time_text: string | null;
+  status: string;
+  created_at: string;
+};
+
+type At = { at_ms: number };
+
+export type JourneyItem =
+  | (At & {
+      kind: "said";
+      role: string;
+      text: string;
+      interrupted: boolean;
+    })
+  | (At & {
+      kind: "timing";
+      reply_ms: number | null;
+      llm_ms: number | null;
+      voice_ms: number | null;
+      input_tokens: number | null;
+    })
+  | (At & {
+      kind: "stage";
+      stage: string | null;
+      previous: string | null;
+      card_id: string | null;
+      by: string;
+    })
+  | (At & {
+      kind: "tool";
+      name: string;
+      arguments: Record<string, unknown>;
+      ok: boolean | null;
+      error: string | null;
+      result: Record<string, unknown> | null;
+    })
+  | (At & { kind: "lookup"; chunk_ids: string[]; latency_ms: number | null })
+  | (At & {
+      kind: "rule";
+      rule_id: string;
+      severity: string | null;
+      action: string | null;
+      detail: string;
+    })
+  | (At & {
+      kind: "handoff";
+      handoff_kind?: string | null;
+      [key: string]: unknown;
+    })
+  | (At & { kind: "voice"; label: string; detail?: string });

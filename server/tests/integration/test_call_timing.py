@@ -46,7 +46,10 @@ async def test_a_timed_reply_is_stored_on_the_call(db: MemoryDatabase) -> None:
     async with db.session() as session:
         turn = await session.scalar(select(TurnRow).where(TurnRow.call_id == params.call_id))
         event = await session.scalar(
-            select(CallEventRow).where(CallEventRow.call_id == params.call_id)
+            select(CallEventRow).where(
+                CallEventRow.call_id == params.call_id,
+                CallEventRow.event_type == "turn.metrics",
+            )
         )
     assert turn is not None
     assert turn.metrics is not None

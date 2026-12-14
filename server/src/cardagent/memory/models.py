@@ -240,3 +240,69 @@ class CallEvalRow(Base):
     goal_progress: Mapped[int | None] = mapped_column(Integer, nullable=True)
     language_match: Mapped[int | None] = mapped_column(Integer, nullable=True)
     outcome: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class PersonaRow(Base):
+    """One test caller. ``data`` is the seed row, tester notes included."""
+
+    __tablename__ = "personas"
+
+    persona_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_now
+    )
+
+
+class HandoffRow(Base):
+    """A request passed on to a person: a lead, a callback, a limit review and so on."""
+
+    __tablename__ = "handoffs"
+    __table_args__ = (
+        Index("ix_handoffs_status_created_at", "status", "created_at"),
+        Index("ix_handoffs_call_id", "call_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    call_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("calls.call_id", name="fk_handoffs_call_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    customer_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("customers.id", name="fk_handoffs_customer_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    queue: Mapped[str] = mapped_column(String(16), nullable=False)
+    card_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    caller_question: Mapped[str | None] = mapped_column(Text, nullable=True)
+    documents: Mapped[list[Any]] = mapped_column(JSONB, nullable=False)
+    phone_e164: Mapped[str | None] = mapped_column(Text, nullable=True)
+    email: Mapped[str | None] = mapped_column(Text, nullable=True)
+    consent_contact: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    preferred_time_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="new")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_now
+    )
+
+
+class PromptVersionRow(Base):
+    """One saved version of an editable prompt. The newest per key is live."""
+
+    __tablename__ = "prompt_versions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    key: Mapped[str] = mapped_column(String(32), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    previous_body: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    author: Mapped[str] = mapped_column(String(60), nullable=False, default="unknown")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_now
+    )

@@ -1,0 +1,15 @@
+id: infinia-replacement-fee
+language: en
+goal: info
+card_id: hdfc-infinia
+outcome: info_only
+turns:
+  - role: user
+    text: "What is the card replacement fee on the Infinia card?"
+  - role: assistant
+    text: "The card replacement fee is ₹3500."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "3500"

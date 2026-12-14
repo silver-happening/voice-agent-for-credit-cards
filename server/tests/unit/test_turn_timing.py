@@ -11,6 +11,7 @@ from pipecat.frames.frames import (
     MetricsFrame,
     TranscriptionFrame,
     UserStoppedSpeakingFrame,
+    VADUserStoppedSpeakingFrame,
 )
 from pipecat.metrics.metrics import (
     LLMTokenUsage,
@@ -84,6 +85,20 @@ async def test_one_reply_records_each_part_in_milliseconds() -> None:
     assert metrics.llm_input_tokens == 11
     assert metrics.llm_output_tokens == 7
     assert metrics.tts_chars == 42
+
+
+async def test_the_wait_for_the_turn_to_end_counts_from_when_speech_stopped() -> None:
+    observer = TimingObserver(EventSink())
+    start = 5_000_000_000
+    await observer.note(VADUserStoppedSpeakingFrame(stop_secs=0.2), start + 200 * _MS)
+    await observer.note(_transcript("lounge access"), start + 400 * _MS)
+    await observer.note(UserStoppedSpeakingFrame(), start + 700 * _MS)
+    await observer.note(BotStartedSpeakingFrame(), start + 1500 * _MS)
+    await observer.note(BotStoppedSpeakingFrame(), start + 2000 * _MS)
+    metrics = observer.completed[0]
+    assert metrics.eou_ms == 700
+    assert metrics.stt_final_ms == 400
+    assert metrics.voice_to_voice_ms == 1500
 
 
 async def test_a_backwards_span_is_left_unset() -> None:

@@ -25,20 +25,15 @@ def _strip(row: dict[str, Any]) -> dict[str, Any]:
 def test_each_fixture_matches_its_expectations_without_those_fields() -> None:
     catalog = load_catalog()
     rows = _fixtures()
-    assert len(rows) == 13
-    fd_people = 0
+    assert len(rows) == 19
     for row in rows:
         result = recommend(_strip(row), catalog)
         assert result.card_id == row["expected_top_card_id"]
         assert result.outcome == row["expected_outcome"]
-        if row["expected_top_card_id"] == "hdfc-fd":
-            fd_people += 1
-            assert row["offer"]["kind"] == "fd_path"
         if row.get("open_case"):
             assert result.pitched is False
             assert result.refusal == "service_call"
             assert result.outcome == "info_only"
-    assert fd_people == 3
 
 
 def test_names_and_expected_fields_do_not_change_the_result() -> None:
@@ -59,22 +54,25 @@ def test_names_and_expected_fields_do_not_change_the_result() -> None:
         assert result.outcome == row["expected_outcome"]
 
 
-def test_fd_path_comes_from_the_record_when_the_offer_is_removed() -> None:
+_THIN_FILE = ("thin-file-gig", "student", "interest-and-score", "cold-new-caller")
+
+
+def test_thin_file_goes_to_an_entry_card_when_the_offer_is_removed() -> None:
     catalog = load_catalog()
-    fd_rows = [row for row in _fixtures() if row["expected_top_card_id"] == "hdfc-fd"]
-    assert len(fd_rows) == 3
-    for row in fd_rows:
+    rows = [row for row in _fixtures() if row["persona_id"] in _THIN_FILE]
+    assert len(rows) == len(_THIN_FILE)
+    for row in rows:
         stripped = _strip(row)
         stripped["offer"] = None
         stripped["persona_id"] = "not-a-name"
         stripped["display_name"] = "Not a name"
         result = recommend(stripped, catalog)
-        assert result.card_id == "hdfc-fd"
-        assert result.kind == "fd_path"
+        assert catalog.get(result.card_id).tier.value == "entry"
+        assert result.kind == "new_card"
         assert result.outcome == "callback"
 
 
-def test_empty_record_scores_to_the_fd_path_and_a_filled_record_scores_spend() -> None:
+def test_empty_record_scores_to_an_entry_card_and_a_filled_record_scores_spend() -> None:
     catalog = load_catalog()
     empty = recommend(
         {
@@ -86,7 +84,7 @@ def test_empty_record_scores_to_the_fd_path_and_a_filled_record_scores_spend() -
         },
         catalog,
     )
-    assert empty.card_id == "hdfc-fd"
+    assert catalog.get(empty.card_id).tier.value == "entry"
     assert empty.outcome == "callback"
 
     online = recommend(

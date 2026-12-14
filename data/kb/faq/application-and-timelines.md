@@ -1,17 +1,22 @@
 ---
 topic: application-and-timelines
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: Where can someone apply?
 chunk_id: faq-apply-channels
 
-The product pages list the HDFC Bank website, NetBanking for an existing customer, and a branch. This prototype does not submit an application itself.
+The product pages list the HDFC Bank website, NetBanking for an existing customer, and a branch. Pixel Play and the Diners Club Black page also list the PayZapp app. Infinia is by invitation only and has no open application. This prototype does not submit an application itself.
 
 ## Q: What should never be said on this call?
 chunk_id: faq-apply-no-secrets
@@ -23,10 +28,10 @@ chunk_id: faq-apply-second-card
 
 No. A customer who already holds an HDFC Bank credit card is not offered a second card. An upgrade needs explicit consent. A service request is not turned into a sale.
 
-## Q: How does the fixed-deposit application start?
-chunk_id: faq-apply-fd-steps
+## Q: How does the Pixel Play deposit-backed application start?
+chunk_id: faq-apply-pixel-fd
 
-The fixed-deposit page says to open or use an HDFC Bank fixed deposit of at least ₹15000, then apply. The bank still reviews the application. The limit on the page is 90% of the deposit.
+The Pixel Play page offers a deposit-backed variant that is applied for only in the PayZapp app. The limit is up to 90% of the deposit, and the page says no credit score or income proof is needed. The bank still reviews the application, so this is not an approval. The minimum deposit and tenure are not in this record, and a specialist will confirm them.
 
 ## Q: Which documents do the product pages name?
 chunk_id: faq-apply-documents

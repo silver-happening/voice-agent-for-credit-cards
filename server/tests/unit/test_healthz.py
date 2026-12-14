@@ -12,7 +12,8 @@ def test_healthz_returns_ok() -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"status", "version"}
+    assert set(body) == {"status", "version", "search"}
+    assert isinstance(body["search"], bool)
     assert body["status"] == "ok"
     assert isinstance(body["version"], str)
     assert body["version"] != ""

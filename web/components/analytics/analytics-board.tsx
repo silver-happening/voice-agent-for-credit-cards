@@ -8,6 +8,7 @@ import { apiBase } from "@/lib/voice/offer";
 import type {
   CallScore,
   FinishedCall,
+  JourneyItem,
   SpokenLine,
 } from "@/lib/analytics/types";
 
@@ -23,6 +24,7 @@ type BoardState =
       kind: "detail";
       call: FinishedCall;
       turns: SpokenLine[];
+      journey: JourneyItem[];
       score: CallScore | null;
     };
 
@@ -60,6 +62,7 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
           calls?: FinishedCall[];
           call?: FinishedCall | null;
           turns?: SpokenLine[];
+          journey?: JourneyItem[];
           score?: CallScore | null;
         };
         if (!body.available) return { kind: "unavailable" } as const;
@@ -69,6 +72,7 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
             kind: "detail" as const,
             call: body.call,
             turns: body.turns ?? [],
+            journey: body.journey ?? [],
             score: body.score ?? null,
           };
         }
@@ -101,7 +105,12 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
   }
   if (state.kind === "detail") {
     return (
-      <CallDetail call={state.call} turns={state.turns} score={state.score} />
+      <CallDetail
+        call={state.call}
+        turns={state.turns}
+        journey={state.journey}
+        score={state.score}
+      />
     );
   }
   return <CallList calls={state.calls} />;

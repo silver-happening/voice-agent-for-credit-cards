@@ -183,7 +183,9 @@ def test_pipeline_order_and_prompt(monkeypatch) -> None:  # type: ignore[no-unty
     content = str(system["content"])
     assert content.startswith("You are Dhwani, a friendly HDFC Bank credit card assistant")
     assert system_prompt(deps.catalog).split("\n", 1)[1] in content
-    assert "record" in greeting_text().lower() or "record" in greeting_text()
+    # Short opener: hello, who is calling, how are you. Nothing else until they reply.
+    assert len(greeting_text().split()) <= 14
+    assert greeting_text().endswith("?")
 
 
 def test_vad_mode_skips_smart_turn(monkeypatch) -> None:  # type: ignore[no-untyped-def]

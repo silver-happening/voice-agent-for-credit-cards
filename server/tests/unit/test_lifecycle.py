@@ -48,3 +48,30 @@ def test_max_length_wraps_up_then_ends_while_the_caller_is_active() -> None:
     life.note_user_activity()
     assert life.tick() is LifecycleAction.end_max
     assert life.end_reason == "timeout"
+
+
+def test_a_long_question_is_not_silence() -> None:
+    life, _clock = _life()
+    life.note_user_speaking()
+    assert life.advance(40) is None
+    life.note_user_turn_ended()
+    assert life.advance(10) is None
+
+
+def test_waiting_for_the_answer_is_not_silence_until_the_grace_runs_out() -> None:
+    life, _clock = _life()
+    life.note_user_turn_ended()
+    assert life.advance(24) is None
+    # The reply never came: silence counts again from the end of the grace period.
+    assert life.advance(14) is None
+    assert life.advance(1) is LifecycleAction.prompt
+
+
+def test_the_reply_starting_ends_the_wait() -> None:
+    life, _clock = _life()
+    life.note_user_turn_ended()
+    assert life.advance(10) is None
+    life.note_bot_audio()
+    life.note_bot_stopped()
+    assert life.advance(14) is None
+    assert life.advance(1) is LifecycleAction.prompt

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 
+import pytest
 import tiktoken
 import yaml
 
@@ -22,10 +24,27 @@ CARD_NEEDLES = (
     ("moneyback", "hdfc-moneyback-plus"),
     ("millennia", "hdfc-millennia"),
     ("regalia", "hdfc-regalia-gold"),
-    ("swiggy", "hdfc-swiggy"),
-    ("fixed-deposit", "hdfc-fd"),
-    ("fixed deposit", "hdfc-fd"),
+    ("infinia", "hdfc-infinia"),
+    ("diners", "hdfc-diners-club-black"),
+    ("tata neu", "hdfc-tata-neu-infinity"),
+    ("indianoil", "hdfc-indianoil"),
+    ("freedom", "hdfc-freedom"),
+    ("ornge", "hdfc-swiggy-ornge"),
+    ("pixel", "hdfc-pixel-play"),
 )
+
+CARD_IDS = [
+    "hdfc-regalia-gold",
+    "hdfc-millennia",
+    "hdfc-moneyback-plus",
+    "hdfc-infinia",
+    "hdfc-diners-club-black",
+    "hdfc-tata-neu-infinity",
+    "hdfc-indianoil",
+    "hdfc-freedom",
+    "hdfc-swiggy-ornge",
+    "hdfc-pixel-play",
+]
 
 
 def _named_cards(text: str) -> list[str]:
@@ -39,19 +58,14 @@ def _named_cards(text: str) -> list[str]:
 
 def test_catalog_validates_and_keeps_the_planned_ids() -> None:
     catalog = load_catalog()
-    assert [card.id for card in catalog.all()] == [
-        "hdfc-moneyback-plus",
-        "hdfc-millennia",
-        "hdfc-regalia-gold",
-        "hdfc-swiggy",
-        "hdfc-fd",
-    ]
-    fd_card = catalog.get("hdfc-fd")
-    assert fd_card.eligibility.requires_fd is True
-    assert fd_card.annual_fee is None
-    assert fd_card.interest_rate_monthly_pct is None
+    assert [card.id for card in catalog.all()] == CARD_IDS
     assert catalog.get("hdfc-regalia-gold").forex_markup_pct is not None
-    assert catalog.get("hdfc-swiggy").forex_markup_pct is None
+    assert catalog.get("hdfc-swiggy-ornge").forex_markup_pct is None
+    assert catalog.get("hdfc-infinia").interest_rate_monthly_pct.root == 1.99
+    assert catalog.get("hdfc-diners-club-black").interest_rate_monthly_pct.root == 1.99
+    assert catalog.get("hdfc-millennia").interest_rate_monthly_pct.root == 3.75
+    with pytest.raises(KeyError):
+        catalog.get("hdfc-fd")
 
 
 def test_fact_sheet_and_compact_prompt_stay_inside_the_token_budget() -> None:
@@ -82,13 +96,17 @@ def test_highlights_use_only_catalog_numbers() -> None:
         hinglish = set(extract_spoken_numbers(" ".join(data["highlights_hi"])))
         assert english <= structured | set(extract_spoken_numbers(prose))
         assert hinglish <= english | structured
-        assert data["as_of"] == "2026-12-11"
+        assert data["as_of"] == "2026-12-14"
         assert data["source_urls"]
 
 
 def test_faq_numbers_match_the_named_cards() -> None:
     catalog = load_catalog()
-    faqs = [section for section in load_kb_sections() if section.kind == "faq"]
+    faqs = [
+        section
+        for section in load_kb_sections()
+        if section.kind == "faq" and "/kb/faq/" in section.source_path
+    ]
     assert len(faqs) >= 60
     for section in faqs:
         assert section.body
@@ -98,6 +116,32 @@ def test_faq_numbers_match_the_named_cards() -> None:
         numbers = extract_spoken_numbers(section.body)
         unexpected = [number for number in numbers if number not in allowed]
         assert unexpected == [], section.chunk_id
+
+
+_LAKH_CRORE = re.compile(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(lakhs?|crore)", re.IGNORECASE)
+
+
+def _scrape_numbers(card_id: str) -> set[float]:
+    text = (ROOT / "data" / "catalog" / "scrape" / f"{card_id}.md").read_text(encoding="utf-8")
+    found = set(extract_spoken_numbers(text))
+    for amount, unit in _LAKH_CRORE.findall(text):
+        scale = 100_000 if unit.lower().startswith("lakh") else 10_000_000
+        found.add(float(round(float(amount.replace(",", "")) * scale)))
+    return found
+
+
+def test_card_knowledge_numbers_come_from_the_card_or_its_scrape() -> None:
+    catalog = load_catalog()
+    sections = [s for s in load_kb_sections() if "/kb/cards/" in s.source_path]
+    assert {s.card_ids[0] for s in sections} == set(CARD_IDS)
+    for section in sections:
+        assert len(section.card_ids) == 1
+        card_id = section.card_ids[0]
+        allowed = catalog.allowed_values([card_id]) | _scrape_numbers(card_id)
+        unexpected = [n for n in extract_spoken_numbers(section.body) if n not in allowed]
+        assert unexpected == [], section.chunk_id
+        other = [c for c in _named_cards(section.body) if c != card_id]
+        assert other == [], section.chunk_id
 
 
 def test_objection_facts_resolve_and_glossary_covers_both_scripts() -> None:

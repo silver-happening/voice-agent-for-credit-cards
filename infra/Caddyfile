@@ -1,11 +1,13 @@
 # One public site. /api* is the voice server. Every other path is the web app
-# (the call page and the analytics menu).
+# (the call page and the analytics menu). Caddy runs on the host network
+# (see docker-compose.prod.yml), so both upstreams are on 127.0.0.1.
+# A domain name in SITE_ADDRESS gets an HTTPS certificate automatically.
 
 {$SITE_ADDRESS::80} {
 	handle /api* {
-		reverse_proxy server:8000
+		reverse_proxy 127.0.0.1:8000
 	}
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy 127.0.0.1:3000
 	}
 }

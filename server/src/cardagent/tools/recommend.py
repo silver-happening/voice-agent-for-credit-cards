@@ -1,10 +1,13 @@
 """Choose the card a record already points at.
 
 The rules are general. An offer on the record is read out. A record with no
-file, no usable income, or a score under 650 goes to the fixed-deposit card.
-Someone who already holds an HDFC card is not sold a second one. A service
-request or a complaint is not a pitch. Persona names and ``expected_*`` fields
-are ignored.
+file, no usable income, or a score under 650 goes to the most accessible entry
+card in the catalog, with a callback and no approval. Someone who already
+holds an HDFC card is not sold a second one. A service request or a complaint
+is not a pitch. A card is only chosen from spend when its published income
+floor fits the income band on the record; a card with no published floor
+(invitation only) is never chosen from spend. Persona names and ``expected_*``
+fields are ignored.
 """
 
 from __future__ import annotations
@@ -23,6 +26,15 @@ _IGNORED_KEYS = frozenset({"blurb", "asked_live"})
 _HIGH_INCOME = frozenset({"12-25L", "25L+"})
 _HIGH_SPEND = frozenset({"25-50k", "50-100k", "100k+"})
 _TOKEN_SKIP = frozenset({"hdfc", "plus", "card", "bank", "gold"})
+# Lower edge of each income band, in rupees a year. A card fits when its published
+# income floor is at or below this edge, so a band is never read as the top of its range.
+_BAND_FLOOR_INR: dict[str, int] = {
+    "<3L": 0,
+    "3-6L": 300_000,
+    "6-12L": 600_000,
+    "12-25L": 1_200_000,
+    "25L+": 2_500_000,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,14 +81,16 @@ def recommend(record: Mapping[str, object], catalog: Catalog) -> Recommendation:
     if isinstance(offer, Mapping) and offer.get("card_id") and offer.get("kind"):
         return _from_offer(offer, holds, fields, catalog)
 
-    if _needs_fd(fields):
+    if _thin_file(fields):
+        entry = _accessible_entry_card(fields, catalog)
         return Recommendation(
-            card_id="hdfc-fd",
+            card_id=None if entry is None else entry.id,
             outcome="callback",
-            kind="fd_path",
-            pitched=True,
+            kind=None if entry is None else "new_card",
+            pitched=entry is not None,
             fit_reasons=(
-                "No file, no usable income, or a score under 650. Use the fixed-deposit path.",
+                "No file, no usable income, or a score under 650. Offer the most accessible "
+                "entry card and book a callback. This is not an approval.",
             ),
             refusal=None,
         )
@@ -152,7 +166,7 @@ def _from_offer(
     )
 
 
-def _needs_fd(fields: Mapping[str, object]) -> bool:
+def _thin_file(fields: Mapping[str, object]) -> bool:
     score = fields.get("credit_score_band")
     income = fields.get("income_band_annual")
     if score in (None, "none", "<650"):
@@ -216,13 +230,34 @@ def _segment_name(item: object) -> str:
     return str(item)
 
 
-def _score_card(fields: Mapping[str, object], catalog: Catalog) -> CardProduct | None:
+def _income_floor(card: CardProduct) -> int | None:
+    floor = card.eligibility.min_income_annual
+    if floor is None:
+        return None
+    return floor.amount_minor // 100
+
+
+def _fits_income(card: CardProduct, fields: Mapping[str, object]) -> bool:
+    """True when the card publishes an income floor and the record's band clears it."""
+    floor = _income_floor(card)
+    if floor is None:
+        return False
+    band = fields.get("income_band_annual")
+    edge = _BAND_FLOOR_INR.get(str(band)) if band is not None else None
+    return edge is None or floor <= edge
+
+
+def _spends(fields: Mapping[str, object]) -> set[str]:
     raw = fields.get("spend_categories")
-    spends = {str(item) for item in raw} if isinstance(raw, list) else set()
+    return {str(item) for item in raw} if isinstance(raw, list) else set()
+
+
+def _score_card(fields: Mapping[str, object], catalog: Catalog) -> CardProduct | None:
+    spends = _spends(fields)
     best_rank: tuple[int, float] | None = None
     chosen: CardProduct | None = None
     for card in catalog.all():
-        if card.eligibility.requires_fd:
+        if card.eligibility.requires_fd or not _fits_income(card, fields):
             continue
         segments = {_segment_name(item) for item in card.target_segments}
         if not segments:
@@ -236,10 +271,29 @@ def _score_card(fields: Mapping[str, object], catalog: Catalog) -> CardProduct |
             chosen = card
     if chosen is not None:
         return chosen
+    return _accessible_entry_card(fields, catalog)
+
+
+def _accessible_entry_card(fields: Mapping[str, object], catalog: Catalog) -> CardProduct | None:
+    """The entry card with the lowest published income floor.
+
+    Spend overlap comes first, then the lowest floor, then the lowest joining fee, then
+    catalog order. Cards with no published floor are skipped.
+    """
+    spends = _spends(fields)
+    best: tuple[int, int, int] | None = None
+    chosen: CardProduct | None = None
     for card in catalog.all():
-        if card.tier.value == "entry" and not card.eligibility.requires_fd:
-            return card
-    return None
+        floor = _income_floor(card)
+        if card.tier.value != "entry" or card.eligibility.requires_fd or floor is None:
+            continue
+        overlap = len(spends & {_segment_name(item) for item in card.target_segments})
+        joining = card.joining_fee.amount_minor if card.joining_fee is not None else 10**12
+        rank = (-overlap, floor, joining)
+        if best is None or rank < best:
+            best = rank
+            chosen = card
+    return chosen
 
 
 def _fit_reasons(fields: Mapping[str, object], card: CardProduct) -> tuple[str, ...]:

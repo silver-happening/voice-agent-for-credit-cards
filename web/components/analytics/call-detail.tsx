@@ -14,16 +14,21 @@ import {
 import type {
   CallScore,
   FinishedCall,
+  JourneyItem,
   SpokenLine,
 } from "@/lib/analytics/types";
+
+import { CallJourney, JourneySummary } from "./call-journey";
 
 export function CallDetail({
   call,
   turns,
+  journey,
   score,
 }: {
   call: FinishedCall;
   turns: SpokenLine[];
+  journey: JourneyItem[];
   score: CallScore | null;
 }) {
   const figures = score?.figures ?? call.figures;
@@ -32,7 +37,7 @@ export function CallDetail({
   return (
     <article className="flex flex-col gap-6">
       <p className="text-sm">
-        <Link className="underline underline-offset-4" href="/dashboard">
+        <Link className="underline underline-offset-4" href="/dashboard/calls">
           All calls
         </Link>
       </p>
@@ -66,24 +71,33 @@ export function CallDetail({
         ))}
         <p>Quality: {qualityLabel(score?.quality ?? null)}</p>
       </section>
-      <section className="flex flex-col gap-3">
-        <h3 className="font-medium">What was said</h3>
-        {turns.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing was stored.</p>
-        ) : (
-          <ol className="flex flex-col gap-3">
-            {turns.map((turn) => (
-              <li key={turn.index}>
-                <p className="text-sm font-medium">{speakerLabel(turn.role)}</p>
-                <p>
-                  {turn.text}
-                  {turn.interrupted ? " (cut off)" : ""}
-                </p>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      {journey.length > 0 ? (
+        <>
+          <JourneySummary journey={journey} />
+          <CallJourney journey={journey} />
+        </>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <h3 className="font-medium">What was said</h3>
+          {turns.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nothing was stored.</p>
+          ) : (
+            <ol className="flex flex-col gap-3">
+              {turns.map((turn) => (
+                <li key={turn.index}>
+                  <p className="text-sm font-medium">
+                    {speakerLabel(turn.role)}
+                  </p>
+                  <p>
+                    {turn.text}
+                    {turn.interrupted ? " (cut off)" : ""}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
     </article>
   );
 }

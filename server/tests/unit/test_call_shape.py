@@ -123,7 +123,9 @@ def test_decision_tools_are_not_offered() -> None:
     assert offered.isdisjoint(DECISION_TOOLS)
     assert "capture_lead" in allowed_tools(StageReached.close)
     assert "list_cards" in allowed_tools(StageReached.recommend)
-    assert "end_call" in allowed_tools(StageReached.greeting)
+    # Only the last stage may end a call. A question never ends it.
+    assert "end_call" not in allowed_tools(StageReached.greeting)
+    assert "end_call" in allowed_tools(StageReached.wrap_up)
 
 
 def test_a_happy_path_reaches_wrap_up() -> None:
@@ -134,3 +136,11 @@ def test_a_happy_path_reaches_wrap_up() -> None:
     with pytest.raises(ShapeError) as stuck:
         transition(state, StageReached.greeting)
     assert stuck.value.code == "transition_refused"
+
+
+def test_the_greeting_cannot_be_interrupted_by_the_first_word() -> None:
+    from cardagent.pipeline.bot import greeting_frame
+
+    frame = greeting_frame("Namaste.")
+    assert frame.interruptible is False
+    assert frame.append_to_context is True

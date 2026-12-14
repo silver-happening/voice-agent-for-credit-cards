@@ -34,6 +34,10 @@ class EventSink:
     def __len__(self) -> int:
         return len(self._items)
 
+    def put(self, item: dict[str, Any]) -> None:
+        """Queue an item from synchronous code. The timer flushes it."""
+        self._put(item)
+
     async def offer(self, item: dict[str, Any]) -> None:
         self._put(item)
         if len(self._items) >= self._flush_size:

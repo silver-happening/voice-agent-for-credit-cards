@@ -1,0 +1,15 @@
+id: hinglish-ornge-cashback
+language: hinglish
+goal: get_recommendation
+card_id: hdfc-swiggy-ornge
+outcome: info_only
+turns:
+  - role: user
+    text: "Main Swiggy Ornge pe order karta hoon, app cashback batao."
+  - role: assistant
+    text: "Swiggy app pe 5% cashback milta hai."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "5%"

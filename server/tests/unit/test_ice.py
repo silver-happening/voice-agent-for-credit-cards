@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 
 import httpx
+import pytest
 from aiortc import RTCPeerConnection, RTCSessionDescription
 
 from cardagent.app import create_app
@@ -137,3 +138,18 @@ def test_cors_accepts_commas_and_json() -> None:
         "http://127.0.0.1:3000",
         "http://[::1]:3000",
     ]
+
+
+async def test_loopback_host_never_waits_on_a_stun_query() -> None:
+    import aioice.ice as ice
+
+    from cardagent.transport.ice import install_loopback_host_candidates
+
+    install_loopback_host_candidates()
+
+    class Protocol:
+        class local_candidate:
+            host = "127.0.0.1"
+
+    with pytest.raises(OSError):
+        await ice.server_reflexive_candidate(Protocol(), ("stun.example.com", 19302))  # type: ignore[arg-type]

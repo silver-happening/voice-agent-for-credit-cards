@@ -93,3 +93,50 @@ export function speakerLabel(role: string): string {
   if (role === "user") return "Caller";
   return "Note";
 }
+
+const STAGE: Record<string, string> = {
+  greeting: "Greeting",
+  discovery: "Finding out needs",
+  recommend: "Recommending a card",
+  service: "Servicing a request",
+  explain: "Explaining a card",
+  objection: "Handling a concern",
+  close: "Closing",
+  wrap_up: "Wrapping up",
+};
+
+const TOOL: Record<string, string> = {
+  move_stage: "Moved the conversation on",
+  update_customer_profile: "Saved what the caller said",
+  recommend_cards: "Picked cards",
+  check_eligibility: "Checked eligibility",
+  list_cards: "Listed the cards",
+  get_card_details: "Looked up a card",
+  search_knowledge: "Searched the card notes",
+  capture_lead: "Saved a lead",
+  schedule_callback: "Booked a callback",
+  set_consent: "Recorded consent",
+  end_call: "Ended the call",
+  forward_request: "Passed the request to a person",
+};
+
+export function stageLabel(stage: string | null | undefined): string {
+  if (!stage) return "Unknown stage";
+  return STAGE[stage] ?? stage.replace(/_/g, " ");
+}
+
+export function toolLabel(name: string): string {
+  return TOOL[name] ?? name.replace(/_/g, " ");
+}
+
+export function offsetLabel(ms: number): string {
+  const total = Math.round(ms / 1000);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function msLabel(ms: number | null | undefined): string {
+  if (ms == null) return "–";
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
+}

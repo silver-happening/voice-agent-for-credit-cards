@@ -16,26 +16,28 @@ export function CallList({ calls }: { calls: FinishedCall[] }) {
   }
 
   return (
-    <ul className="flex flex-col gap-3">
-      {calls.map((call) => (
-        <li key={call.call_id}>
-          <Link
-            href={`/dashboard?call=${call.call_id}`}
-            className="flex flex-col gap-1 rounded-lg border px-4 py-3 hover:bg-muted"
-          >
-            <span className="font-medium">
-              {call.display_name ? `${call.display_name} · ` : ""}
-              {phoneLabel(call.phone_e164)}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {whenLabel(call.started_at)} · {outcomeLabel(call.outcome)}
-            </span>
-            <span className="text-sm">{replyLabel(call.reply)}</span>
-            <span className="text-sm">{figuresLabel(call.figures)}</span>
-            <span className="text-sm">{rulesLabel(call.rules_held)}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-6">
+      <ul className="flex flex-col gap-3">
+        {calls.map((call) => (
+          <li key={call.call_id}>
+            <Link
+              href={`/dashboard/calls?call=${call.call_id}`}
+              className="flex flex-col gap-1 rounded-2xl bg-white px-5 py-4 transition-colors hover:bg-[#f3f1ec]"
+            >
+              <span className="font-medium">
+                {call.display_name ? `${call.display_name} · ` : ""}
+                {phoneLabel(call.phone_e164)}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {whenLabel(call.started_at)} · {outcomeLabel(call.outcome)}
+              </span>
+              <span className="text-sm">{replyLabel(call.reply)}</span>
+              <span className="text-sm">{figuresLabel(call.figures)}</span>
+              <span className="text-sm">{rulesLabel(call.rules_held)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

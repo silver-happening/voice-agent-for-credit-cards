@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { readOrCreateVisitorId, uuidv7 } from "../lib/voice/visitor";
-import { DEMO_PERSONAS, demoPersonasEnabled } from "../lib/voice/personas";
+import {
+  DEMO_PERSONAS,
+  demoPersonasEnabled,
+  loadPersonas,
+} from "../lib/voice/personas";
 import { readServerMessage } from "../lib/voice/server-message";
 
 const ALLOWED = new Set([
@@ -13,17 +17,21 @@ const ALLOWED = new Set([
   "offer",
   "open_case",
   "dnd_banking",
+  "phone_e164",
 ]);
 
 describe("demo personas", () => {
-  it("bundles the 13 fixtures without tester-only fields", () => {
-    expect(DEMO_PERSONAS).toHaveLength(13);
+  it("bundles the 19 fixtures without tester-only fields", () => {
+    expect(DEMO_PERSONAS).toHaveLength(19);
     expect(demoPersonasEnabled("true")).toBe(true);
     expect(demoPersonasEnabled("false")).toBe(false);
-    expect(demoPersonasEnabled(undefined)).toBe(false);
+    expect(demoPersonasEnabled(undefined)).toBe(true);
     const raw = JSON.stringify(DEMO_PERSONAS);
     expect(raw).not.toMatch(/asked_live|expected_/);
-    expect(raw).not.toMatch(/\+91/);
+    expect(raw).not.toMatch(/example\.com/);
+    expect(
+      DEMO_PERSONAS.every((item) => item.phone_e164?.startsWith("+91")),
+    ).toBe(true);
     for (const persona of DEMO_PERSONAS) {
       expect(Object.keys(persona).every((key) => ALLOWED.has(key))).toBe(true);
     }
@@ -62,5 +70,32 @@ describe("demo personas", () => {
       type: "call_ending",
     });
     expect(readServerMessage({ type: "recording_consent" })).toBeNull();
+  });
+});
+
+describe("persona list from the server", () => {
+  const reply = (body: unknown, ok = true) =>
+    (async () => ({ ok, json: async () => body })) as unknown as typeof fetch;
+
+  it("uses the server list when it has one", async () => {
+    const one = { ...DEMO_PERSONAS[0], persona_id: "from-server" };
+    const list = await loadPersonas(
+      "http://api",
+      reply({ available: true, personas: [one] }),
+    );
+    expect(list.map((item) => item.persona_id)).toEqual(["from-server"]);
+  });
+
+  it("falls back to the bundled list", async () => {
+    expect(
+      await loadPersonas("http://api", reply({ available: false }, true)),
+    ).toBe(DEMO_PERSONAS);
+    expect(await loadPersonas("http://api", reply({}, false))).toBe(
+      DEMO_PERSONAS,
+    );
+    const broken = (async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    expect(await loadPersonas("http://api", broken)).toBe(DEMO_PERSONAS);
   });
 });

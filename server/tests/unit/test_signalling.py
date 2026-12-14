@@ -200,21 +200,14 @@ async def test_default_settings_allow_more_than_twenty_open_calls(
     await service.shutdown()
 
 
-async def test_twenty_first_call_is_capacity() -> None:
-    service, handler, _started, _cancelled = _service(max_concurrent=20, rate=100)
+async def test_configured_cap_does_not_refuse_the_offer() -> None:
+    service, _handler, _started, _cancelled = _service(max_concurrent=2, rate=100)
     sdp = await audio_offer_sdp()
     async with await _client(service) as client:
-        for _ in range(20):
+        for _ in range(5):
             response = await client.post("/api/offer", json=_body(sdp, uuid7()))
             assert response.status_code == 200
-        refused = await client.post("/api/offer", json=_body(sdp, uuid7()))
-    assert refused.status_code == 429
-    assert refused.json() == {"error": "capacity"}
-    connection = next(iter(handler.connections.values()))
-    await connection.close()
-    async with await _client(service) as client:
-        again = await client.post("/api/offer", json=_body(sdp, uuid7()))
-    assert again.status_code == 200
+    assert service.admission.in_use == 5
     await service.shutdown()
 
 

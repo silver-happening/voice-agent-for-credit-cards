@@ -1,11 +1,11 @@
 id: hindi-callback
 language: hindi_heavy
 goal: callback
-card_id: hdfc-fd
+card_id: hdfc-indianoil
 outcome: callback_scheduled
 turns:
   - role: user
-    text: "एफडी कार्ड के लिए बाद में कॉल करवाइए।"
+    text: "इंडियनऑयल कार्ड के लिए बाद में कॉल करवाइए।"
   - role: assistant
     text: "मैं एक specialist का callback बुक कर सकती हूँ।"
 expected:

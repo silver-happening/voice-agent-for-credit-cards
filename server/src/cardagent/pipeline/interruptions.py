@@ -32,6 +32,7 @@ from pipecat.frames.frames import (
     TTSAudioRawFrame,
     TTSStartedFrame,
     TTSTextFrame,
+    UserStoppedSpeakingFrame,
     VADUserStartedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
 )
@@ -298,6 +299,8 @@ class SpokenTextTracker(FrameProcessor):
         on_user_activity: Callable[[], None] | None = None,
         on_bot_audio: Callable[[], None] | None = None,
         on_bot_stopped: Callable[[], None] | None = None,
+        on_user_speaking: Callable[[], None] | None = None,
+        on_user_turn_ended: Callable[[], None] | None = None,
         on_interrupted: Callable[[str, str], None] | None = None,
         **kwargs: Any,
     ) -> None:
@@ -309,6 +312,8 @@ class SpokenTextTracker(FrameProcessor):
         self.on_user_activity = on_user_activity
         self.on_bot_audio = on_bot_audio
         self.on_bot_stopped = on_bot_stopped
+        self.on_user_speaking = on_user_speaking
+        self.on_user_turn_ended = on_user_turn_ended
         self.on_interrupted = on_interrupted
         self.events: list[dict[str, str]] = []
         self._sentences: list[SentenceAudio] = []
@@ -342,6 +347,12 @@ class SpokenTextTracker(FrameProcessor):
             self._playback_started = None
             if self.on_bot_stopped is not None:
                 self.on_bot_stopped()
+        elif isinstance(frame, VADUserStartedSpeakingFrame):
+            if self.on_user_speaking is not None:
+                self.on_user_speaking()
+        elif isinstance(frame, UserStoppedSpeakingFrame):
+            if self.on_user_turn_ended is not None:
+                self.on_user_turn_ended()
         elif isinstance(frame, TranscriptionFrame | InterimTranscriptionFrame):
             if self.on_user_activity is not None:
                 self.on_user_activity()

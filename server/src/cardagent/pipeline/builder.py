@@ -34,6 +34,7 @@ from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from cardagent.config import Settings
 from cardagent.knowledge.catalog import Catalog
 from cardagent.knowledge.compliance import rules_and_exits_prompt
+from cardagent.memory.prompts import prompt_text
 from cardagent.pipeline.deps import BotDeps
 from cardagent.pipeline.interruptions import (
     BargeInUserTurnStartStrategy,
@@ -47,31 +48,17 @@ AUDIO_OUT_RATE = 24000
 
 def system_prompt(catalog: Catalog) -> str:
     """Dhwani's instructions plus the figures she is allowed to say."""
-    intro = (
-        "You are Dhwani, a friendly HDFC Bank credit card assistant. "
-        "This is a concept prototype for HDFC Bank, not a live HDFC service. "
-        "Speak Hinglish: pure English gets English, and Hindi or Hinglish gets Hinglish. "
-        "Use only the catalog figures below. If a figure is not published, say a "
-        "specialist will confirm it. Never invent a fee, a limit, or a waiver. "
-        "Never say the caller is approved. Never collect PAN, Aadhaar, a card number, "
-        "CVV, or OTP. Do not sell a second card to someone who already holds an HDFC "
-        "credit card. Answer a service request without a sales pitch. Known profile "
-        "fields are already on the screen, so do not ask for them again.\n\n"
-    )
+    intro = prompt_text("intro").strip() + "\n\n"
     return intro + rules_and_exits_prompt() + catalog.compact_prompt()
 
 
 def greeting_text() -> str:
-    """Pre-written greeting. It is spoken by TTS and is not an LLM call.
+    """Pre-written opener. It is spoken by TTS and is not an LLM call.
 
-    It names the recording and asks consent. It does not ask to build a profile.
+    It is short on purpose: say hello, say who is calling, ask how they are, then
+    wait. Anything else waits for the caller's reply.
     """
-    return (
-        "Namaste, main Dhwani hoon, HDFC Bank credit cards ki assistant. "
-        "Yeh call quality aur training ke liye record ho sakti hai. "
-        "Aap kabhi bhi recording band karne ko keh sakte hain. "
-        "Bataiye, main aapki kaise madad karun?"
-    )
+    return prompt_text("greeting")
 
 
 def load_smart_turn_class() -> type[Any]:
@@ -186,6 +173,9 @@ def build_pipeline(
     retriever = _as_processor(getattr(deps.retriever, "processor", None))
     if retriever is not None:
         processors.append(retriever)
+    turn_hook = _as_processor(getattr(deps, "turn_hook", None))
+    if turn_hook is not None:
+        processors.append(turn_hook)
     processors.append(llm)
     guard_out = _as_processor(getattr(deps.guards, "output_processor", None))
     if guard_out is not None:

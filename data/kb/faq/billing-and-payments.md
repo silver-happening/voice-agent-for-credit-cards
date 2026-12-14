@@ -1,11 +1,16 @@
 ---
 topic: billing-and-payments
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: How often is the statement sent?
@@ -16,7 +21,7 @@ HDFC Bank sends a monthly statement of payments and transactions. The mode is ph
 ## Q: What if the full bill is paid?
 chunk_id: faq-pay-full
 
-If the previous balance is paid in full and there is no cash advance, purchases can stay in the interest-free period. On MoneyBack+, Millennia, Regalia Gold, and the Swiggy HDFC Bank Credit Card that period is up to 50 days. If the full bill is not paid, interest is 3.75% a month, or 45% a year.
+If the previous balance is paid in full and there is no cash advance, purchases can stay in the interest-free period. On the cards in this catalog that period is up to 50 days. If the full bill is not paid, interest is 3.75% a month, or 45% a year, on every card except the two metal cards, which are 1.99% a month, or 23.88% a year.
 
 ## Q: How can the bill be paid?
 chunk_id: faq-how-to-pay

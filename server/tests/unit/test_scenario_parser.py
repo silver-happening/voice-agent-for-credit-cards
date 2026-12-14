@@ -97,7 +97,7 @@ def test_load_scenarios_sorts_two_files_by_id(tmp_path: Path) -> None:
             id: callback-later
             language: hindi_heavy
             goal: callback
-            card_id: hdfc-swiggy
+            card_id: hdfc-swiggy-ornge
             outcome: callback_scheduled
             turns:
               - role: assistant
@@ -121,7 +121,7 @@ def test_load_scenarios_sorts_two_files_by_id(tmp_path: Path) -> None:
         id="callback-later",
         language="hindi_heavy",
         goal="callback",
-        card_id="hdfc-swiggy",
+        card_id="hdfc-swiggy-ornge",
         outcome="callback_scheduled",
         turns=(ScenarioTurn(role="assistant", text="Main kal call karungi."),),
         expected=ScenarioExpected(

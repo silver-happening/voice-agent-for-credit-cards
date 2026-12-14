@@ -9,7 +9,7 @@ from cardagent.knowledge.seed import customers_path, seed_dir, session_profile, 
 
 def test_seed_file_validates_without_a_database() -> None:
     rows = validate_seed()
-    assert len(rows) == 13
+    assert len(rows) == 19
     examples = validate_seed(seed_dir() / "customers.example.json")
     assert len(examples) == 2
     assert customers_path().name == "customers.json"

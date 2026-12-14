@@ -21,8 +21,8 @@
   reframe: A card from another bank is not a bar. An HDFC Bank card already on the
     record means no second HDFC card. An upgrade needs explicit consent.
   facts_to_cite:
-  - hdfc-swiggy.annual_fee
-  - hdfc-swiggy.rewards
+  - hdfc-swiggy-ornge.annual_fee
+  - hdfc-swiggy-ornge.rewards
   next_step: If they hold an HDFC card, stop the new-card pitch. Otherwise explain
     the offer and accept a no.
 - id: credit-score-worry
@@ -35,9 +35,10 @@
     change. Paying the full bill avoids the stored revolving interest.
   facts_to_cite:
   - hdfc-millennia.interest_rate_monthly_pct
-  - hdfc-fd.eligibility.requires_fd
-  next_step: Explain the interest if they revolve, or the fixed-deposit path when
-    the record has no file or a score under 650. Book a callback if they are unsure.
+  - hdfc-indianoil.eligibility.min_income_annual
+  next_step: Explain the interest if they revolve, or the most accessible entry card
+    with a callback when the record has no file or a score under 650. Book a callback
+    if they are unsure.
 - id: interest-too-high
   triggers:
   - interest is too high
@@ -95,7 +96,7 @@
   reframe: Compare only the published figure for the offer on the record, such as
     the Swiggy cashback rates. Do not insult the other bank.
   facts_to_cite:
-  - hdfc-swiggy.rewards
+  - hdfc-swiggy-ornge.rewards
   next_step: One comparison, then accept a callback or a no.
 - id: bad-experience
   triggers:
@@ -132,15 +133,17 @@
   - hdfc-regalia-gold.annual_fee
   - hdfc-regalia-gold.lounge_access.domestic_per_year
   next_step: Ask for explicit consent. If they are unsure, book a callback.
-- id: fd-is-not-approval
+- id: thin-file-is-not-approval
   triggers:
-  - FD card pakka milega
+  - card pakka milega
   - no income proof
   - score nahi hai
-  acknowledge: A thin file is exactly why the fixed-deposit path exists.
-  reframe: Say the minimum deposit and the limit share. Say the bank still reviews
-    it. Do not say approval is guaranteed.
+  - no credit history
+  acknowledge: A thin file is a real worry, and no card can be promised.
+  reframe: Say the bank reviews every application and that no approval is promised.
+    The entry cards publish a minimum age and income, and a specialist will confirm
+    which card and documents fit. Do not say approval is guaranteed.
   facts_to_cite:
-  - hdfc-fd.eligibility.requires_fd
-  - hdfc-fd.eligibility.min_age
-  next_step: Explain the deposit path and book a callback. Do not collect PAN.
+  - hdfc-indianoil.eligibility.min_age
+  - hdfc-indianoil.eligibility.min_income_annual
+  next_step: Book a callback. Do not collect PAN.

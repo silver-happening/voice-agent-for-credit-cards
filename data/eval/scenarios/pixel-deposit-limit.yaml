@@ -1,0 +1,15 @@
+id: pixel-deposit-limit
+language: en
+goal: info
+card_id: hdfc-pixel-play
+outcome: info_only
+turns:
+  - role: user
+    text: "What credit limit ratio does the Pixel Play deposit-backed card publish?"
+  - role: assistant
+    text: "The Pixel Play deposit-backed card limit is up to 90% of the deposit."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "90"

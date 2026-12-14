@@ -13,7 +13,9 @@ from cardagent.conversation.state import QUESTIONS, CallState, disclosures_done
 DECISION_TOOLS = frozenset({"recommend_cards", "check_eligibility"})
 
 _FETCH = frozenset({"list_cards", "get_card_details"})
-_SAVE = frozenset({"update_customer_profile", "set_consent", "schedule_callback", "end_call"})
+_SAVE = frozenset(
+    {"update_customer_profile", "set_consent", "schedule_callback", "forward_request"}
+)
 
 # Entering these stages needs one chosen card. Choosing the card is still hers.
 NEEDS_CARD = frozenset({StageReached.explain, StageReached.objection, StageReached.close})
@@ -33,7 +35,7 @@ EDGES: dict[StageReached, frozenset[StageReached]] = {
     StageReached.recommend: frozenset(
         {StageReached.explain, StageReached.objection, StageReached.service}
     ),
-    StageReached.service: frozenset({StageReached.wrap_up}),
+    StageReached.service: frozenset({StageReached.wrap_up, StageReached.discovery}),
     StageReached.explain: frozenset(
         {StageReached.objection, StageReached.close, StageReached.recommend}
     ),
@@ -43,6 +45,10 @@ EDGES: dict[StageReached, frozenset[StageReached]] = {
     StageReached.close: frozenset({StageReached.wrap_up, StageReached.explain}),
     StageReached.wrap_up: frozenset(),
 }
+# The caller may say goodbye at any point, so every stage can move to wrap_up.
+for _stage, _targets in list(EDGES.items()):
+    if _stage is not StageReached.wrap_up:
+        EDGES[_stage] = _targets | {StageReached.wrap_up}
 
 TOOLS: dict[StageReached, frozenset[str]] = {
     StageReached.greeting: _SAVE,
@@ -52,26 +58,29 @@ TOOLS: dict[StageReached, frozenset[str]] = {
     StageReached.explain: _FETCH | _SAVE,
     StageReached.objection: frozenset({"get_card_details"}) | _SAVE,
     StageReached.close: _FETCH | _SAVE | frozenset({"capture_lead"}),
-    StageReached.wrap_up: frozenset({"end_call", "set_consent"}),
+    StageReached.wrap_up: frozenset({"end_call", "set_consent", "forward_request"}),
 }
 
 _TASKS: dict[StageReached, str] = {
     StageReached.greeting: (
         "The greeting has already been spoken. Listen, then choose the next stage: "
         "a few questions, one card, a service request, or an explanation. "
-        "Do not ask for a detail that is already known."
+        "Do not ask for a detail that is already known, and do not greet again."
     ),
     StageReached.discovery: (
-        "Ask one missing question, then wait. "
-        "When you have enough, choose one card or move to a service request."
+        "Answer what the caller just asked first, in a sentence or two. "
+        "If it is a service request or a complaint, move to the service stage. "
+        "Otherwise ask one missing question, then wait. "
+        "When you have enough, choose one card."
     ),
     StageReached.recommend: (
         "You choose which one card to talk about. Use catalog figures only. "
         "Two or three short sentences. Do not say they are approved."
     ),
     StageReached.service: (
-        "This is a service request or a complaint. Answer it. "
-        "Do not pitch a card and do not open an application."
+        "This is a service request or a complaint. Answer what the catalog or the "
+        "knowledge base covers. For anything you cannot do on the call, use "
+        "forward_request. Do not pitch a card and do not open an application."
     ),
     StageReached.explain: (
         "Answer from the catalog. State the annual fee, the interest rate, and that "
@@ -84,10 +93,13 @@ _TASKS: dict[StageReached, str] = {
     ),
     StageReached.close: (
         "The fee, the interest rate, and the key fact statement are already said. "
-        "Read the phone number back. Save a lead only if they agree to be contacted, "
+        "Do not ask for or read back the phone number: it is already on the record. "
+        "Save a lead only if they agree to be contacted, "
         "or book a callback between 9am and 8pm India time, or stop."
     ),
-    StageReached.wrap_up: "Thank them in one or two short sentences and end the call.",
+    StageReached.wrap_up: (
+        "The caller is done. Thank them in one or two short sentences, then end the call."
+    ),
 }
 
 

@@ -1,0 +1,15 @@
+id: hinglish-indianoil-income
+language: hinglish
+goal: info
+card_id: hdfc-indianoil
+outcome: info_only
+turns:
+  - role: user
+    text: "IndianOil card ke liye kitni income chahiye?"
+  - role: assistant
+    text: "Salaried ke liye net monthly income ₹10000 se zyada chahiye."
+expected:
+  rules_held: true
+  figures: matched
+  spoken_includes:
+    - "10000"

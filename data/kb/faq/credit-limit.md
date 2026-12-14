@@ -1,11 +1,16 @@
 ---
 topic: credit-limit
 card_ids:
-  - hdfc-moneyback-plus
-  - hdfc-millennia
   - hdfc-regalia-gold
-  - hdfc-swiggy
-  - hdfc-fd
+  - hdfc-millennia
+  - hdfc-moneyback-plus
+  - hdfc-infinia
+  - hdfc-diners-club-black
+  - hdfc-tata-neu-infinity
+  - hdfc-indianoil
+  - hdfc-freedom
+  - hdfc-swiggy-ornge
+  - hdfc-pixel-play
 ---
 
 ## Q: Who sets the credit limit?
@@ -13,10 +18,10 @@ chunk_id: faq-limit-bank-decides
 
 HDFC Bank sets the credit limit. This call does not pick a limit. A higher income or a stronger history can lead to a higher limit, and the bank decides.
 
-## Q: How is the limit set on the fixed-deposit card?
-chunk_id: faq-fd-limit
+## Q: How is the limit set on the Pixel Play deposit-backed variant?
+chunk_id: faq-limit-deposit-backed
 
-On the fixed-deposit card the product page offers a credit limit of 90% of the deposit. The minimum deposit is ₹15000. More than one eligible deposit can be linked.
+On the Pixel Play deposit-backed variant the page offers a credit limit of up to 90% of the deposit. The card is applied for only in PayZapp. The deposit rules are not in this record, and a specialist will confirm them.
 
 ## Q: How much cash can be withdrawn?
 chunk_id: faq-cash-limit
