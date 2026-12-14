@@ -54,7 +54,7 @@ export function FaqPanel({ onBack }: { onBack: () => void }) {
           <div className="px-1.5">
             <h2 className="font-display text-[32px] leading-none">FAQs</h2>
             <p className="mt-1.5 text-xs text-[#5b5b63]">
-              {FAQS.length} answers about Dhwani and HDFC credit cards
+              {FAQS.length} questions Dhwani answers about HDFC credit cards
             </p>
           </div>
           <label className="mx-1.5 flex h-11 items-center gap-2 rounded-full border border-[#e3dfd8] bg-white px-3.5 focus-within:border-[#2a2c33]">

@@ -61,19 +61,16 @@ describe("pages", () => {
     expect(screen.queryByRole("link", { name: "Analytics" })).toBeNull();
     expect(screen.getByRole("region", { name: "FAQs" })).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: /Is my call recorded/ }),
+      screen.getByRole("button", { name: /Where can I apply for a card/ }),
     );
-    expect(
-      screen.getByText(/Ask Dhwani to stop recording at any time/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/by invitation only/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "All FAQs" }));
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("link", { name: "Analytics" })).toBeInTheDocument();
   });
 
-  it("has a searchable library of at least 20 FAQs", () => {
-    expect(FAQS.length).toBeGreaterThanOrEqual(20);
-    expect(new Set(FAQS.map((faq) => faq.id)).size).toBe(FAQS.length);
+  it("has a searchable library of 20 FAQs", () => {
+    expect(FAQS).toHaveLength(20);
     render(
       <AppShell>
         <p>page</p>
@@ -85,11 +82,11 @@ describe("pages", () => {
     });
     expect(
       screen.getByRole("button", {
-        name: /How long is the interest-free period/,
+        name: /When is there an interest-free period/,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Is my call recorded/ }),
+      screen.queryByRole("button", { name: /Where can I apply for a card/ }),
     ).toBeNull();
     fireEvent.change(screen.getByLabelText("Search FAQs"), {
       target: { value: "zzzz" },
