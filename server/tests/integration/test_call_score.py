@@ -36,6 +36,8 @@ async def test_finishing_a_call_stores_the_score(
     call = LiveCall(CATALOG, factory=db.factory)
     params = _params()
     await call.open(params)
+    # move_stage refuses a card nothing on the call points to: here the caller named it.
+    call.named.add("hdfc-millennia")
     moved = await call.dispatch(
         "move_stage",
         {"stage": "explain", "card_id": "hdfc-millennia"},
