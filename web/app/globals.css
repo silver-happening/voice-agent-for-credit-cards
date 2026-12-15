@@ -135,24 +135,34 @@
   font-weight: 400;
 }
 .dhwani-glow {
-  background:
-    radial-gradient(
-      60% 55% at 50% -5%,
-      #ee8a3c 0%,
-      rgb(238 138 60 / 0.55) 38%,
-      rgb(238 138 60 / 0) 100%
-    ),
-    radial-gradient(
-      55% 45% at 85% 55%,
-      rgb(150 164 240 / 0.65) 0%,
-      rgb(150 164 240 / 0) 100%
-    ),
-    radial-gradient(
-      50% 45% at 10% 70%,
-      rgb(185 194 242 / 0.55) 0%,
-      rgb(185 194 242 / 0) 100%
-    ),
-    #fbfaf8;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b1530;
+}
+/* Bare status/alert lines sit straight on the photo, so keep them light. */
+.dhwani-glow [role="status"]:not([class]),
+.dhwani-glow [role="alert"]:not([class]) {
+  color: #fff;
+}
+.dhwani-glow::before {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  z-index: -2;
+  background: url("/dhwani-bg.jpg") center / cover no-repeat;
+  filter: blur(26px) saturate(1.15);
+}
+.dhwani-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgb(8 14 32 / 0.15),
+    rgb(8 14 32 / 0.35)
+  );
 }
 .start-call {
   transition:

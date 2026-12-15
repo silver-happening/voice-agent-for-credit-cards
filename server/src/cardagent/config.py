@@ -73,6 +73,9 @@ class CallSettings(BaseSettings):
     turn_credential: str | None = None
     turn_mode: TurnMode = "smart_turn"
     vad_stop_secs: float = Field(default=0.2, gt=0)
+    # Only used when TURN_MODE=vad: how long the caller may stay quiet after the VAD sees
+    # them stop before the turn ends. Raise it if Dhwani cuts in on thinking pauses.
+    user_speech_timeout_secs: float = Field(default=1.2, gt=0)
     interrupt_min_words: int = Field(default=2, ge=1)
     max_call_seconds: int = Field(default=600, ge=1)
     idle_timeout_secs: int = Field(default=30, ge=1)

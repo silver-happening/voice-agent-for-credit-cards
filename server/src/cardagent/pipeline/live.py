@@ -46,7 +46,14 @@ from cardagent.conversation.flow import (
     record_answer,
     transition,
 )
-from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
+from cardagent.conversation.nodes import (
+    DECISION_TOOLS,
+    EDGES,
+    STAGE_GUIDE,
+    allowed_tools,
+    next_question,
+    task_message,
+)
 from cardagent.conversation.state import QUESTIONS, CallState
 from cardagent.evals.outcome import final_outcome
 from cardagent.evals.store import store_score
@@ -64,6 +71,7 @@ from cardagent.pipeline.turn_hook import TurnHook
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
 from cardagent.tools.handoff import forward_request, record_handoff
+from cardagent.tools.recommend import match_cards, named_cards
 from cardagent.tools.saves import (
     capture_lead,
     contains_secret,
@@ -107,6 +115,23 @@ def greeting_extra(
     return None
 
 
+_DONE_LABELS = {
+    "set_consent": "consent recorded",
+    "capture_lead": "contact permission given and lead saved",
+    "schedule_callback": "callback booked",
+    "forward_request": "request passed to a specialist",
+}
+
+
+def _told_line(told: dict[str, Any]) -> str:
+    """What the caller has said on this call, so the model sees it at once."""
+    parts: list[str] = []
+    for name, value in told.items():
+        shown = ", ".join(str(item) for item in value) if isinstance(value, list) else str(value)
+        parts.append(f"{name.replace('_', ' ')} {shown}")
+    return f"Told on this call: {'; '.join(parts)}" if parts else ""
+
+
 def default_index_dir() -> Path:
     raw = os.environ.get("INDEX_DIR", "").strip()
     if raw:
@@ -129,6 +154,15 @@ class LiveCall:
         self.furthest = StageReached.greeting
         self.customer_id: str | None = None
         self.call_stored = False
+        self._shown_question: str | None = None
+        self.told: dict[str, Any] = {}
+        # Things already done by a tool on this call, so the prompt can say not to redo them.
+        self.done: list[str] = []
+        # Cards move_stage may pick: ranked by recommend_cards, named by the caller, or
+        # the offer already on their record. The card in view is always allowed too.
+        self.ranked: set[str] = set()
+        self.named: set[str] = set()
+        self.offer_card_id: str | None = None
         self.memory_text = "What we know about this customer: nothing yet."
         self.greeting_line: str | None = None
         self.caller_name: str | None = None
@@ -161,7 +195,14 @@ class LiveCall:
         """Notes and the current stage, appended to the system prompt."""
         name = self._card_name()
         task = task_message(self.state, card_name=name)
-        return f"{MARKER}{self.memory_text}\n\nCurrent stage:\n{task}"
+        told = _told_line(self.told)
+        notes = f"{self.memory_text}\n{told}" if told else self.memory_text
+        if self.done:
+            notes += (
+                f"\nAlready done on this call: {', '.join(self.done)}. "
+                "Do not ask for these again."
+            )
+        return f"{MARKER}{notes}\n\nCurrent stage:\n{task}"
 
     def refresh_prompt(self, context: LLMContext) -> None:
         messages = list(context.messages)
@@ -173,6 +214,9 @@ class LiveCall:
         updated["content"] = base + self.prompt_suffix()
         messages[0] = cast(LLMContextMessage, updated)
         context.set_messages(messages)
+        # The question the prompt now asks her to put to the caller, if any.
+        shown = next_question(self.state) if self.state.stage is StageReached.discovery else None
+        self._shown_question = shown[0] if shown else None
 
     def tool_schemas(self) -> list[FunctionSchema]:
         """Tools for this stage, plus moving to the next stage. No decision tools."""
@@ -193,20 +237,30 @@ class LiveCall:
                     handler=self.handle,
                 )
             )
+        here = self.state.stage
+        targets = [stage for stage in StageReached if stage in EDGES[here]]
+        if not targets:
+            return schemas  # wrap_up: nowhere left to go
+        guide = "\n".join(f"- {stage.value}: {STAGE_GUIDE[stage]}" for stage in targets)
         schemas.append(
             FunctionSchema(
                 name="move_stage",
                 description=(
-                    "Move to the stage you choose. You choose the card, whether this is "
-                    "a sale or a complaint, and when to stop. Pass card_id when you pick "
-                    "one card. Pass said when you have spoken annual_fee, interest_rate, "
-                    "or kfs_mitc. Close is refused until all three have been said."
+                    f"The call is in the {here.value} stage. Call move_stage whenever the "
+                    "caller's purpose changes, before you reply. Never say a stage name "
+                    "aloud. Each stage gives you different tools, so if a tool you need is "
+                    "not in your list, move to the stage that has it first. "
+                    "Stages you can move to from here:\n"
+                    f"{guide}\n"
+                    "Pass card_id only for a card recommend_cards ranked or the caller "
+                    "named. Pass said with annual_fee, interest_rate or kfs_mitc as soon "
+                    "as you have spoken them."
                 ),
                 properties={
                     "stage": {
                         "type": "string",
-                        "enum": [stage.value for stage in StageReached],
-                        "description": "The stage you choose.",
+                        "enum": [stage.value for stage in targets],
+                        "description": "The stage to move to, from the list above.",
                     },
                     "card_id": {
                         "type": "string",
@@ -286,6 +340,7 @@ class LiveCall:
     def note_caller_line(self, text: str) -> None:
         """Keep the caller's latest words. They show whether the caller said no."""
         self.last_caller_line = text
+        self.named |= named_cards(text, self.catalog)
 
     async def finish(self, end_reason: str) -> None:
         """Store how the call ended. A missing database does not raise."""
@@ -359,6 +414,7 @@ class LiveCall:
         explanation from there. This saves a whole model round trip on the first turn.
         """
         if self.state.stage is not StageReached.greeting:
+            self._retire_asked_question(context)
             return
         before = self.state.stage
         try:
@@ -374,6 +430,20 @@ class LiveCall:
             by="server",
         )
         context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
+        self.refresh_prompt(context)
+
+    def _retire_asked_question(self, context: LLMContext) -> None:
+        """Ask each discovery question once. The caller has now had their turn.
+
+        The prompt names the next blank question every turn. If the model does not
+        save the answer, that question would be named again on every turn. So a
+        question that was in the prompt for the last reply counts as asked, and
+        the next one takes its place.
+        """
+        shown = self._shown_question
+        if shown is None or shown in self.state.known_fields:
+            return
+        self.state = record_answer(self.state, shown)
         self.refresh_prompt(context)
 
     async def handle(self, params: FunctionCallParams) -> None:
@@ -393,6 +463,11 @@ class LiveCall:
             params.context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
             self.refresh_prompt(params.context)
         elif params.function_name == "update_customer_profile":
+            self.refresh_prompt(params.context)
+        elif result.get("ok") and params.function_name in _DONE_LABELS:
+            label = _DONE_LABELS[params.function_name]
+            if label not in self.done:
+                self.done.append(label)
             self.refresh_prompt(params.context)
         await params.result_callback(result)
         if result.get("ok") and params.function_name == "end_call":
@@ -415,6 +490,8 @@ class LiveCall:
                 )
             if name == "list_cards":
                 return self._list(args)
+            if name == "recommend_cards":
+                return self._recommend(args)
             if name == "get_card_details":
                 return self._details(args)
             if name == "update_customer_profile":
@@ -437,6 +514,9 @@ class LiveCall:
     def _move(self, args: dict[str, Any]) -> dict[str, Any]:
         card_id = args.get("card_id")
         if isinstance(card_id, str) and card_id.strip():
+            refused = self._unranked(card_id.strip())
+            if refused is not None:
+                return refused
             try:
                 self.state = choose_card(self.state, card_id.strip(), self.catalog)
             except ShapeError as exc:
@@ -487,6 +567,30 @@ class LiveCall:
             kwargs["limit"] = args["limit"]
         return list_cards(self.catalog, **kwargs)
 
+    def _recommend(self, args: dict[str, Any]) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {}
+        if args.get("income_band_annual") is not None:
+            kwargs["income_band"] = args["income_band_annual"]
+        if "limit" in args:
+            kwargs["limit"] = args["limit"]
+        result = match_cards(self.catalog, args.get("needs"), **kwargs)
+        if result.get("ok"):
+            self.ranked.update(card["card_id"] for card in result["data"]["cards"])
+        return result
+
+    def _unranked(self, card_id: str) -> dict[str, Any] | None:
+        """Refuse a card nothing on this call points to. None means it may be chosen."""
+        if self.state.stage in {StageReached.service, StageReached.wrap_up}:
+            return None  # choose_card refuses these with its own reason
+        allowed = self.ranked | self.named | {self.state.active_card_id, self.offer_card_id}
+        if card_id in allowed or card_id not in self.catalog.ids():
+            return None  # an unknown id gets the unknown_card reason from choose_card
+        return _fail(
+            "card_not_ranked",
+            "Do not pick a card on your own. Call recommend_cards with what the caller "
+            "wants and pick from the cards it returns, unless the caller named this card.",
+        )
+
     def _details(self, args: dict[str, Any]) -> dict[str, Any]:
         card_id = args.get("card_id")
         if not isinstance(card_id, str):
@@ -506,6 +610,8 @@ class LiveCall:
                 "Do not store a PAN, Aadhaar number, card number, CVV, or OTP.",
             )
         self._remember(fields)
+        # Shown to the model from the next prompt on, even if the database write fails.
+        self.told.update({k: v for k, v in fields.items() if v not in (None, "", [])})
         if not self.call_stored or self.customer_id is None or self.params is None:
             return _fail(
                 "memory_unavailable",
@@ -553,7 +659,6 @@ class LiveCall:
                 card_id=card_id,
                 full_name=str(args.get("full_name", "")),
                 phone=str(args.get("phone") or self.caller_phone or ""),
-                consent_contact=args.get("consent_contact") is True,
                 disclosures_given=said,
                 email=args.get("email") if isinstance(args.get("email"), str) else None,
                 city=args.get("city") if isinstance(args.get("city"), str) else None,
@@ -756,6 +861,7 @@ class LiveCall:
             if profile.open_case is not None:
                 case_line = profile.open_case.summary
             offer = profile.offer is not None
+            self.offer_card_id = profile.offer.card_id if profile.offer is not None else None
         summary = None
         if ctx.last_summaries:
             last = max(ctx.last_summaries, key=lambda item: item.started_at)

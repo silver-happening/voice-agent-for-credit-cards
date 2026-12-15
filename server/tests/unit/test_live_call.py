@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cardagent.contracts.call_schema import StageReached
+from cardagent.conversation.flow import transition
 from cardagent.conversation.state import DISCLOSURES
 from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import load_catalog
@@ -73,6 +74,7 @@ def test_greeting_tools_exclude_a_lead_and_the_decision_tools() -> None:
 
 async def test_she_moves_to_close_only_after_the_three_lines() -> None:
     call = _call()
+    call.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     early = await call.dispatch(
         "move_stage",
         {"stage": "explain", "card_id": CARD},
@@ -153,3 +155,71 @@ async def test_the_first_reply_moves_the_call_on_without_the_model() -> None:
     # A later reply does not move it again.
     await call.before_reply(context)
     assert len(events) == 1
+
+
+async def test_a_discovery_question_is_not_asked_twice_when_nothing_is_saved() -> None:
+    from pipecat.processors.aggregators.llm_context import LLMContext
+
+    call = _call()
+    context = LLMContext(messages=[{"role": "system", "content": "x"}])
+    await call.before_reply(context)  # greeting -> discovery, first question shown
+    shown = []
+    for _ in range(4):
+        shown.append(call._shown_question)
+        await call.before_reply(context)  # the model never saved an answer
+    assert len(set(shown)) == len(shown)  # a different question each turn
+    assert shown[0] == "age_band"
+
+
+async def test_a_saved_profile_field_reaches_the_prompt_at_once() -> None:
+    from pipecat.processors.aggregators.llm_context import LLMContext
+
+    call = _call()
+    context = LLMContext(messages=[{"role": "system", "content": "x"}])
+    await call.before_reply(context)
+    assert "Told on this call:" not in str(context.messages[0]["content"])
+
+    # No database in this test: the save fails, but what was said must still show.
+    result = await call.dispatch(
+        "update_customer_profile", {"fields": {"employment_type": "student"}}
+    )
+    assert result["ok"] is False
+    call.refresh_prompt(context)
+
+    prompt = str(context.messages[0]["content"])
+    assert "Told on this call: employment type student" in prompt
+
+
+def _move_stage(call: LiveCall):
+    return next(schema for schema in call.tool_schemas() if schema.name == "move_stage")
+
+
+def test_move_stage_offers_only_the_stages_legal_from_here_with_when_to_pick_each() -> None:
+    call = _call()
+    spec = _move_stage(call)
+    offered = spec.properties["stage"]["enum"]
+    assert "greeting" not in offered
+    assert set(offered) == {"discovery", "recommend", "service", "explain", "wrap_up"}
+    for stage in offered:
+        assert f"- {stage}:" in spec.description
+    assert "in the greeting stage" in spec.description
+    # the stage changes, so the offer must change with it
+    call.state = transition(call.state, StageReached.discovery)
+    assert "discovery" not in _move_stage(call).properties["stage"]["enum"]
+
+
+def test_wrap_up_has_no_move_stage() -> None:
+    call = _call()
+    call.state = transition(call.state, StageReached.wrap_up)
+    assert "move_stage" not in _names(call)
+
+
+def test_the_prompt_never_asks_the_caller_for_consent_to_be_contacted() -> None:
+    from cardagent.memory.prompts import default_system_prompt
+
+    text = default_system_prompt(CATALOG).casefold()
+    assert "ask once whether" not in text
+    assert "agree to be contacted" not in text
+    assert "never ask whether it is fine to be contacted" in text
+    assert "recommend_cards" in text and "get_card_details" in text
+    assert "that you have not already said on this call" in text

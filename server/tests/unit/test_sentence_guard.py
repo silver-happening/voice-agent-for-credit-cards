@@ -13,7 +13,7 @@ from pipecat.frames.frames import (
 from pipecat.processors.frame_processor import FrameDirection
 
 from cardagent.guardrails.output import SentenceGuard
-from cardagent.guardrails.speak import spoken_sentence, take_sentences
+from cardagent.guardrails.speak import FACT_LINES, spoken_sentence, take_sentences
 from cardagent.telemetry.observer import TimingObserver
 from cardagent.telemetry.sink import EventSink
 
@@ -33,7 +33,7 @@ def test_a_wrong_fee_becomes_a_safe_line() -> None:
     )
     assert flags
     assert "99999" not in spoken
-    assert "confirm" in spoken.casefold()
+    assert "double-check" in spoken.casefold()
 
 
 def test_a_published_fee_is_left_alone() -> None:
@@ -79,7 +79,7 @@ async def test_the_voice_hears_the_safe_line_not_the_wrong_fee() -> None:
     await guard.process_frame(LLMTextFrame(text="₹99999. "), FrameDirection.DOWNSTREAM)
     assert len(guard.spoken) == 1
     assert "99999" not in guard.spoken[0]
-    assert "confirm" in guard.spoken[0].casefold()
+    assert "double-check" in guard.spoken[0].casefold()
 
 
 async def test_the_greeting_is_not_rewritten() -> None:
@@ -179,7 +179,7 @@ async def test_a_wrong_fee_after_the_early_words_is_still_replaced() -> None:
     await _feed(guard, "The Millennia card has an annual fee of ", "₹99999 for everyone. ")
     said = "".join(guard.spoken)
     assert "99999" not in said
-    assert "confirm that figure" in said
+    assert "double-check that" in said
 
 
 async def test_only_the_first_sentence_is_split() -> None:
@@ -198,3 +198,23 @@ async def test_an_unsafe_start_waits_for_the_whole_sentence() -> None:
         FrameDirection.DOWNSTREAM,
     )
     assert guard.spoken == []
+
+
+async def test_the_safe_line_changes_wording_between_replies() -> None:
+    guard = _Capture("hdfc-millennia")
+    await _feed(guard, "The annual fee is ₹99999. ")
+    first = "".join(guard.spoken).strip()
+    guard.spoken.clear()
+    await _feed(guard, "The annual fee is ₹99999. ")
+    second = "".join(guard.spoken).strip()
+    assert first and second and first != second
+
+
+async def test_the_same_safe_line_is_spoken_once_per_reply() -> None:
+    guard = _Capture("hdfc-millennia")
+    await _feed(
+        guard,
+        "The annual fee is ₹99999. The joining fee is ₹88888. The forex markup is 77 percent. ",
+    )
+    said = "".join(guard.spoken)
+    assert sum(said.count(line) for line in FACT_LINES) == 1

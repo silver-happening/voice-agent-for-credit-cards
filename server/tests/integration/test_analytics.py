@@ -35,6 +35,7 @@ async def test_a_finished_call_is_listed_with_its_score(db: MemoryDatabase) -> N
         before = await read_finished_calls(session)
     assert before == []
 
+    live.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     moved = await live.dispatch(
         "move_stage",
         {"stage": "explain", "card_id": "hdfc-millennia"},

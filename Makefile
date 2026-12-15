@@ -8,7 +8,7 @@
 
 COMPOSE := docker compose -f infra/docker-compose.dev.yml
 
-.PHONY: dev test lint typecheck contracts index migrate seed eval bakeoff up \
+.PHONY: dev test lint typecheck contracts index migrate seed eval judge judge-backfill bakeoff up \
 	test-server test-web lint-server lint-web typecheck-server typecheck-web \
 	server-dev web-dev graphify
 
@@ -69,6 +69,14 @@ index:
 
 eval:
 	cd server && uv run python -m cardagent.sim
+
+# LLM judge over the practice scenarios. Needs SARVAM_API_KEY (or JUDGE_API_KEY). Pass ARGS="--only id -v".
+judge:
+	cd server && uv run python -m cardagent.evals.judge $(ARGS)
+
+# Grade stored calls the judge has not seen. Lists them unless ARGS="--apply".
+judge-backfill:
+	cd server && uv run python -m cardagent.evals.backfill $(ARGS)
 
 migrate:
 	cd server && uv run alembic upgrade head

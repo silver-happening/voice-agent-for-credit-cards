@@ -38,6 +38,7 @@ async def test_live_call_stores_profile_lead_and_ending(db: MemoryDatabase) -> N
     )
     assert saved["ok"] is True
 
+    call.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     moved = await call.dispatch(
         "move_stage",
         {"stage": "explain", "card_id": "hdfc-millennia"},
@@ -54,7 +55,6 @@ async def test_live_call_stores_profile_lead_and_ending(db: MemoryDatabase) -> N
             "card_id": "hdfc-millennia",
             "full_name": "Ada Sharma",
             "phone": "+919876543210",
-            "consent_contact": True,
         },
     )
     assert lead["ok"] is True

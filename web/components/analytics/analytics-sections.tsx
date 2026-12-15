@@ -6,7 +6,7 @@ export function AnalyticsSections({ summary }: { summary: Summary }) {
   return (
     <div className="flex flex-col gap-8">
       <LatencySection latency={summary.latency} />
-      <QualitySection />
+      <QualitySection quality={summary.quality} />
       <OutcomeSection outcomes={summary.outcomes} />
       <CostSection cost={summary.cost} />
     </div>
@@ -100,15 +100,79 @@ function LatencySection({ latency }: { latency: Summary["latency"] }) {
   );
 }
 
-function QualitySection() {
+function QualitySection({ quality }: { quality: Summary["quality"] }) {
+  if (!quality || quality.judged === 0) {
+    return (
+      <Section title="Call quality">
+        <div className="rounded-2xl border border-dashed border-[#c9c9d1] bg-white/60 px-5 py-4 text-sm text-muted-foreground">
+          Not scored yet. The judge grades each call after it ends, so a
+          finished call with a real conversation will show up here.
+        </div>
+      </Section>
+    );
+  }
+  const { judged, acceptable, grades } = quality;
   return (
-    <Section title="Call quality">
-      <div className="rounded-2xl border border-dashed border-[#c9c9d1] bg-white/60 px-5 py-4 text-sm text-muted-foreground">
-        Not scored yet. Quality needs a judge prompt, and what that prompt reads
-        and returns is still to be decided.
-      </div>
+    <Section
+      title="Call quality"
+      note="Average judge grade out of 5. A grade that did not apply to a call is left out of its average."
+    >
+      <dl className="grid grid-cols-2 gap-3">
+        <Tile
+          label="Average score"
+          value={
+            quality.overall == null
+              ? "Not scored"
+              : `${quality.overall.toFixed(1)} of 5`
+          }
+          hint={`Across ${judged} graded ${judged === 1 ? "call" : "calls"}`}
+        />
+        <Tile
+          label="Acceptable calls"
+          value={`${Math.round((acceptable.yes / judged) * 100)}%`}
+          hint={`${acceptable.yes} of ${judged} graded ${judged === 1 ? "call" : "calls"}`}
+        />
+      </dl>
+      <ul className="flex flex-col divide-y divide-[#ececf1] rounded-2xl bg-white px-5 text-sm">
+        {grades.map((row) => (
+          <li
+            key={row.key}
+            className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] items-center gap-4 py-3"
+          >
+            <span
+              className={row.average == null ? "text-muted-foreground" : ""}
+            >
+              {row.label}
+            </span>
+            <span
+              aria-hidden
+              className="h-2 overflow-hidden rounded-full bg-[#ececf1]"
+            >
+              <span
+                className="block h-full rounded-full bg-[#2a2c33]"
+                style={{ width: `${((row.average ?? 0) / 5) * 100}%` }}
+              />
+            </span>
+            <span className="text-right font-medium tabular-nums">
+              {row.average == null ? (
+                <span className="text-muted-foreground">–</span>
+              ) : (
+                <>
+                  {gradeText(row.average)}
+                  <span className="sr-only"> out of 5</span>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
+}
+
+/** 5 stays 5, 4.5 stays 4.5. */
+function gradeText(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
 function OutcomeSection({ outcomes }: { outcomes: Summary["outcomes"] }) {

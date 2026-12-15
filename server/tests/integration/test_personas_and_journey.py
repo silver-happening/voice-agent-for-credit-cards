@@ -88,6 +88,7 @@ async def test_tool_and_stage_steps_are_stored_in_order(db: MemoryDatabase) -> N
     async def done(result: dict[str, Any]) -> None:
         results.append(result)
 
+    live.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     call = SimpleNamespace(
         function_name="move_stage",
         arguments={"stage": "explain", "card_id": "hdfc-millennia"},
@@ -120,20 +121,12 @@ async def test_forward_request_stores_documents_and_never_needs_a_phone(
     live = LiveCall(CATALOG, factory=db.factory)
     params = _params("online-shopper")
     await live.open(params)
-    refused = await live.dispatch(
-        "forward_request",
-        {"kind": "credit_limit", "summary": "Asked what limit she would get."},
-    )
-    assert refused["ok"] is False
-    assert refused["error"]["code"] == "consent_contact_required"
-
     sent = await live.dispatch(
         "forward_request",
         {
             "kind": "credit_limit",
             "summary": "Asked what limit she would get.",
             "email": "ananya@example.com",
-            "consent_contact": True,
         },
     )
     assert sent["ok"] is True
@@ -141,7 +134,7 @@ async def test_forward_request_stores_documents_and_never_needs_a_phone(
     assert any("Identity proof" in item for item in sent["data"]["documents"])
     again = await live.dispatch(
         "forward_request",
-        {"kind": "credit_limit", "summary": "Same.", "consent_contact": True},
+        {"kind": "credit_limit", "summary": "Same."},
     )
     assert again["data"]["duplicate"] is True
 

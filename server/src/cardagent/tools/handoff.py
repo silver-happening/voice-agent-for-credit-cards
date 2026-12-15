@@ -33,7 +33,6 @@ _TEXT_LIMIT = 600
 class HandoffKind:
     queue: str
     label: str
-    needs_contact_consent: bool = True
     needs_documents: bool = False
     needs_card: bool = False
 
@@ -51,7 +50,7 @@ KINDS: dict[str, HandoffKind] = {
     "unpublished_figure": HandoffKind("servicing", "Figure a specialist must confirm"),
     "fee_waiver": HandoffKind("sales", "Fee waiver or discount request"),
     "human_request": HandoffKind("servicing", "Caller asked for a person"),
-    "privacy_request": HandoffKind("privacy", "Privacy request", needs_contact_consent=False),
+    "privacy_request": HandoffKind("privacy", "Privacy request"),
 }
 FORWARD_KINDS = tuple(kind for kind in KINDS if kind not in {"apply", "callback"})
 QUEUES = ("sales", "credit_review", "servicing", "grievance", "privacy")
@@ -177,12 +176,6 @@ async def forward_request(
         return _fail("invalid_email", "That email address does not look right. Ask again.")
     if any(contains_secret(value) for value in (summary, question, email)):
         return _fail("pii_refused", "Do not store a PAN, Aadhaar number, card number, CVV, or OTP.")
-    consent = arguments.get("consent_contact") is True
-    if spec.needs_contact_consent and not consent:
-        return _fail(
-            "consent_contact_required",
-            "Ask the caller to agree to be contacted before forwarding this request.",
-        )
     card_id = arguments.get("card_id")
     if card_id is not None and (not isinstance(card_id, str) or card_id not in catalog.ids()):
         return _fail("unknown_card", "Name a card from the catalog, or leave card_id out.")
@@ -201,7 +194,8 @@ async def forward_request(
         card_id=card_id,
         phone=phone,
         email=email,
-        consent_contact=consent,
+        # A privacy request (delete my data, do not call) is the one kind we never contact for.
+        consent_contact=kind != "privacy_request",
         preferred_time_text=_clean(arguments.get("preferred_time_text")),
         profile=customer.profile,
     )

@@ -63,6 +63,10 @@ class TargetSegment(RootModel[str]):
     root: str = Field(..., min_length=1)
 
 
+class BenefitTag(RootModel[str]):
+    root: str = Field(..., pattern="^[a-z0-9]+(?:_[a-z0-9]+)*$")
+
+
 class KeyDisclosure(RootModel[str]):
     root: str = Field(
         ..., description="A disclosure the agent must be able to say.", max_length=400, min_length=1
@@ -224,6 +228,10 @@ class CardProduct(BaseModel):
         title="Eligibility",
     )
     target_segments: list[TargetSegment] = Field(..., min_length=1)
+    benefit_tags: list[BenefitTag] = Field(
+        ...,
+        description="Matching tags from data/catalog/tags.yaml. Generated from the published figures by cardagent.knowledge.tags. Do not edit by hand.",
+    )
     key_disclosures: list[KeyDisclosure] = Field(..., min_length=1)
     highlights: list[Highlight] = Field(..., max_length=4, min_length=1)
     highlights_hi: list[HighlightsHiItem] = Field(

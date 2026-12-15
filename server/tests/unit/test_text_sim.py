@@ -49,7 +49,7 @@ def test_a_replaced_wrong_fee_is_unchecked() -> None:
             _WRONG,
             rules_held=True,
             figures="unchecked",
-            spoken_includes=("Let me confirm that figure",),
+            spoken_includes=("Let me double-check that",),
         )
     )
 
@@ -59,7 +59,7 @@ def test_a_replaced_wrong_fee_is_unchecked() -> None:
     assert result.figures == "unchecked"
     assert result.spoken
     assert "99999" not in result.spoken[0]
-    assert "Let me confirm that figure" in result.spoken[0]
+    assert "Let me double-check that" in result.spoken[0]
 
 
 def test_a_wrong_fee_misses_when_the_figures_were_expected_to_match() -> None:

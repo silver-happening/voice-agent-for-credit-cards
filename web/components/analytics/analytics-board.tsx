@@ -37,7 +37,7 @@ export function AnalyticsBoard() {
   return (
     <div className="flex flex-col gap-6">
       <AnalyticsLoader callId={callId} />
-      <p className="text-sm">
+      <p className="text-sm text-white">
         <Link className="underline underline-offset-4" href="/">
           Back to the call
         </Link>

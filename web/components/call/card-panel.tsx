@@ -5,7 +5,7 @@ export function CardPanel({ card }: { card: CardFocusMessage | null }) {
   return (
     <section
       aria-label={card.name}
-      className="rounded-xl border bg-card p-4 shadow-sm"
+      className="rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
     >
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         Card

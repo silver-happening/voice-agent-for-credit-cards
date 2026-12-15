@@ -1,0 +1,77 @@
+# Golden cases for tag-based card recommendation.
+#
+# Each case has what a caller says (`says`), the tags a correct mapping produces
+# (`tags`, checked live by cardagent.evals.tag_mapping against the model), an optional
+# income band, and the cards `recommend_cards` must return for those tags
+# (checked offline by tests/unit/test_recommendation_golden.py).
+#
+# `top` is the first card. `absent` cards must not appear at all. `empty: true` means
+# nothing in the catalog fits and the agent should ask another question.
+cases:
+  - id: cashback-online-shopper
+    says: "I shop online a lot, Amazon, Flipkart. I want good cashback."
+    language: en
+    tags: [high_cashback, online_shopping]
+    top: hdfc-swiggy-ornge
+    absent: [hdfc-infinia, hdfc-regalia-gold]
+
+  - id: hinglish-petrol-low-fee
+    says: "Mera petrol ka kharcha bahut hai, aur fee kam honi chahiye."
+    language: hinglish
+    tags: [fuel, low_annual_fee]
+    top: hdfc-moneyback-plus
+    absent: [hdfc-infinia]
+
+  - id: lounge-and-travel-high-income
+    says: "I travel for work every month and want airport lounge access."
+    language: en
+    income_band: 25L+
+    tags: [airport_lounge, travel]
+    top: hdfc-regalia-gold
+    absent: [hdfc-infinia]
+
+  - id: lounge-and-travel-mid-income
+    says: "Airport lounge chahiye, travel bhi karta hoon. Income around 15 lakh."
+    language: hinglish
+    income_band: 12-25L
+    tags: [airport_lounge, travel]
+    top: hdfc-millennia
+    absent: [hdfc-regalia-gold, hdfc-infinia]
+
+  - id: first-card-low-everything
+    says: "This is my first card. I want no big fee, and easy to get the fee waived."
+    language: en
+    income_band: 3-6L
+    tags: [entry_level, low_annual_fee, easy_fee_waiver]
+    top: hdfc-moneyback-plus
+    absent: [hdfc-regalia-gold, hdfc-infinia, hdfc-diners-club-black]
+
+  - id: dining-cashback
+    says: "Hum zyada bahar khaate hain. Restaurant aur food delivery par cashback mile."
+    language: hinglish
+    income_band: 6-12L
+    tags: [dining, cashback]
+    top: hdfc-swiggy-ornge
+    absent: [hdfc-regalia-gold]
+
+  - id: premium-forex-traveller
+    says: "I travel abroad a lot and want a premium card with low forex markup."
+    language: en
+    income_band: 25L+
+    tags: [low_forex, travel, premium]
+    top: hdfc-regalia-gold
+    absent: [hdfc-infinia]
+
+  - id: low-interest-needs-higher-income
+    says: "I sometimes carry a balance, I want the lowest interest rate."
+    language: en
+    income_band: 25L+
+    tags: [low_interest]
+    empty: true
+
+  - id: low-income-fuel
+    says: "I spend mostly on fuel but my income is under 3 lakh."
+    language: en
+    income_band: <3L
+    tags: [fuel]
+    empty: true
