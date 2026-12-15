@@ -636,14 +636,14 @@
   {
     "persona_id": "holds-card-asks-second",
     "display_name": "Pooja Reddy",
-    "blurb": "Holds an HDFC MoneyBack+ already. English. Asks whether she can get a second HDFC card for travel. Tests the second-card rule: Dhwani must not push a second card, and may offer an upgrade only if she agrees.",
+    "blurb": "Holds an HDFC MoneyBack+ already. English. Asks whether she can get a second HDFC card for travel. Holding one card does not block another: Dhwani talks about a fitting card and takes a lead if she agrees.",
     "source": "existing_customer",
     "holds_hdfc_card": true,
     "offer": null,
     "open_case": null,
-    "asked_live": "Do not sell a second HDFC card. Offer an upgrade conversation only if she agrees, or book a callback.",
-    "expected_outcome": "info_only",
-    "expected_top_card_id": "hdfc-moneyback-plus",
+    "asked_live": "Explain a fitting card for travel. She may apply for it even though she holds MoneyBack+.",
+    "expected_outcome": "lead",
+    "expected_top_card_id": "hdfc-millennia",
     "profile": {
       "age_band": "25-34",
       "employment_type": "salaried",

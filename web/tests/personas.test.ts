@@ -21,8 +21,15 @@ const ALLOWED = new Set([
 ]);
 
 describe("demo personas", () => {
-  it("bundles the 19 fixtures without tester-only fields", () => {
-    expect(DEMO_PERSONAS).toHaveLength(19);
+  it("offers only the six chosen caller types, in order", () => {
+    expect(DEMO_PERSONAS.map((item) => item.persona_id)).toEqual([
+      "retired-low-spend",
+      "online-shopper",
+      "homemaker",
+      "student",
+      "business-owner",
+      "fee-objection",
+    ]);
     expect(demoPersonasEnabled("true")).toBe(true);
     expect(demoPersonasEnabled("false")).toBe(false);
     expect(demoPersonasEnabled(undefined)).toBe(true);
@@ -36,8 +43,8 @@ describe("demo personas", () => {
       expect(Object.keys(persona).every((key) => ALLOWED.has(key))).toBe(true);
     }
     expect(
-      DEMO_PERSONAS.find((persona) => persona.persona_id === "privacy-no-time"),
-    ).toMatchObject({ source: "outbound_campaign", dnd_banking: false });
+      DEMO_PERSONAS.find((persona) => persona.persona_id === "student"),
+    ).toMatchObject({ source: "web_lead", dnd_banking: false });
   });
 
   it("keeps a visitor id in storage", () => {
@@ -84,6 +91,16 @@ describe("persona list from the server", () => {
       reply({ available: true, personas: [one] }),
     );
     expect(list.map((item) => item.persona_id)).toEqual(["from-server"]);
+  });
+
+  it("drops server personas that are not offered", async () => {
+    const extra = { ...DEMO_PERSONAS[0], persona_id: "faq-only" };
+    const list = await loadPersonas(
+      "http://api",
+      reply({ available: true, personas: [extra, ...DEMO_PERSONAS] }),
+    );
+    expect(list.map((item) => item.persona_id)).not.toContain("faq-only");
+    expect(list).toHaveLength(6);
   });
 
   it("falls back to the bundled list", async () => {

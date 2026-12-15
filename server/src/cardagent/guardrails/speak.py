@@ -12,7 +12,12 @@ _FACT = "Let me confirm that figure before I quote it."
 _PROMISE = "I can only say what is published for this card."
 _SECRET = "Please don't share that. This call doesn't need it."
 _STEER = "I can help with HDFC credit cards. What would you like to know?"
-_INSTRUCTION = re.compile(r"^(?:say |do not |sirf |complaint )", re.IGNORECASE)
+# A rewrite line can be a note to the model ("Say the fee...") instead of words
+# for the caller. A rewrite with any such sentence is never spoken.
+_INSTRUCTION = re.compile(
+    r"^(?:say|speak|do not|don't|sirf|complaint|bolo|boliye|mat)\b",
+    re.IGNORECASE,
+)
 
 
 def spoken_sentence(sentence: str, *, card_id: str | None) -> tuple[str, list[GuardrailFlag]]:
@@ -21,7 +26,7 @@ def spoken_sentence(sentence: str, *, card_id: str | None) -> tuple[str, list[Gu
     A clean sentence is returned unchanged. A flagged sentence is replaced
     with one short line. The replacement is not checked again.
     """
-    flags = check_utterance(sentence, card_id=card_id)
+    flags = check_utterance(sentence, card_id=card_id, from_agent=True)
     if not flags:
         return sentence.strip(), []
     return _replacement(sentence, flags), flags
@@ -57,9 +62,13 @@ def _caller_rewrite(sentence: str) -> str | None:
         if not isinstance(phrase, str) or not isinstance(rewrite, str):
             continue
         text = rewrite.strip()
-        if phrase.casefold() in folded and text and _INSTRUCTION.match(text) is None:
+        if phrase.casefold() in folded and text and not _is_instruction(text):
             return text
     return None
+
+
+def _is_instruction(text: str) -> bool:
+    return any(_INSTRUCTION.match(part.strip()) for part in re.split(r"(?<=[.!?।])\s+", text))
 
 
 def take_sentences(buffer: str) -> tuple[list[str], str]:

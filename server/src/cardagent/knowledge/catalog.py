@@ -202,7 +202,6 @@ class Catalog:
     def compact_prompt(self) -> str:
         """Every card, short enough to cache in the system prompt."""
         lines = [
-            PROTOTYPE_LABEL,
             "Use only these figures. If a figure says not published, a specialist will confirm it.",
         ]
         for card in self._cards:

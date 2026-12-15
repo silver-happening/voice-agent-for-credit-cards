@@ -140,3 +140,35 @@ export function msLabel(ms: number | null | undefined): string {
   if (ms == null) return "–";
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
 }
+
+export function rupeeLabel(value: number | null | undefined): string {
+  if (value == null) return "–";
+  const digits = Math.abs(value) < 1 ? 3 : 2;
+  return `₹${value.toFixed(digits)}`;
+}
+
+export function shareLabel(part: number, whole: number): string {
+  if (whole === 0) return "–";
+  return `${Math.round((part / whole) * 100)}%`;
+}
+
+export function durationLabel(seconds: number | null | undefined): string {
+  if (seconds == null) return "–";
+  const total = Math.round(seconds);
+  if (total < 60) return `${total}s`;
+  return `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, "0")}s`;
+}
+
+/** "online_shopping" → "Online shopping". */
+export function plainLabel(value: unknown): string {
+  const text = String(value ?? "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+}
+
+export function initialOf(name: string | null, phone: string | null): string {
+  const first = (name ?? "").trim().charAt(0);
+  if (first) return first.toUpperCase();
+  return phone ? "#" : "?";
+}

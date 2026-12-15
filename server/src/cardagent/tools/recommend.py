@@ -2,12 +2,12 @@
 
 The rules are general. An offer on the record is read out. A record with no
 file, no usable income, or a score under 650 goes to the most accessible entry
-card in the catalog, with a callback and no approval. Someone who already
-holds an HDFC card is not sold a second one. A service request or a complaint
-is not a pitch. A card is only chosen from spend when its published income
-floor fits the income band on the record; a card with no published floor
-(invitation only) is never chosen from spend. Persona names and ``expected_*``
-fields are ignored.
+card in the catalog, with a callback and no approval. Holding an HDFC card
+does not block a new one. A service request or a complaint is not a pitch.
+A card is only chosen from spend when its published income floor fits the
+income band on the record; a card with no published floor (invitation only)
+is never chosen from spend.
+Persona names and ``expected_*`` fields are ignored.
 """
 
 from __future__ import annotations
@@ -77,9 +77,8 @@ def recommend(record: Mapping[str, object], catalog: Catalog) -> Recommendation:
         )
 
     offer = clean.get("offer")
-    holds = bool(clean.get("holds_hdfc_card"))
     if isinstance(offer, Mapping) and offer.get("card_id") and offer.get("kind"):
-        return _from_offer(offer, holds, fields, catalog)
+        return _from_offer(offer, fields, catalog)
 
     if _thin_file(fields):
         entry = _accessible_entry_card(fields, catalog)
@@ -93,17 +92,6 @@ def recommend(record: Mapping[str, object], catalog: Catalog) -> Recommendation:
                 "entry card and book a callback. This is not an approval.",
             ),
             refusal=None,
-        )
-
-    if holds:
-        held = _held_card_id(_existing_cards(fields), catalog)
-        return Recommendation(
-            card_id=held,
-            outcome="info_only",
-            kind=None,
-            pitched=False,
-            fit_reasons=("Customer already holds an HDFC credit card. Do not open a second card.",),
-            refusal="second_card",
         )
 
     scored = _score_card(fields, catalog)
@@ -128,22 +116,12 @@ def recommend(record: Mapping[str, object], catalog: Catalog) -> Recommendation:
 
 def _from_offer(
     offer: Mapping[str, object],
-    holds: bool,
     fields: Mapping[str, object],
     catalog: Catalog,
 ) -> Recommendation:
     card_id = str(offer["card_id"])
     kind = str(offer["kind"])
     catalog.get(card_id)
-    if holds and kind == "new_card":
-        return Recommendation(
-            card_id=None,
-            outcome="info_only",
-            kind=None,
-            pitched=False,
-            fit_reasons=("Customer already holds an HDFC credit card. Do not open a second card.",),
-            refusal="second_card",
-        )
     if kind == "upgrade":
         outcome: Outcome = "upgrade_consent"
         reasons = (f"Upgrade offer for {card_id}. Needs explicit consent.",)

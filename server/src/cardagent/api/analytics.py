@@ -16,7 +16,18 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from cardagent.memory.models import CallEvalRow, CallEventRow, CallRow, CustomerRow, TurnRow
+from cardagent.api.metrics import CallFacts, build_summary, load_pricing
+from cardagent.evals.outcome import final_outcome
+from cardagent.memory.models import (
+    CallbackRow,
+    CallEvalRow,
+    CallEventRow,
+    CallRow,
+    CustomerFactRow,
+    CustomerRow,
+    LeadRow,
+    TurnRow,
+)
 from cardagent.transport.ids import is_uuid7
 
 logger = structlog.get_logger(__name__)
@@ -43,6 +54,19 @@ def build_analytics_router(factory_getter: FactoryGetter) -> APIRouter:
             _warn()
             return {"available": False, "calls": []}
         return {"available": True, "calls": calls}
+
+    @router.get("/api/analytics/summary")
+    async def summary() -> dict[str, Any]:
+        factory = await _factory(factory_getter)
+        if factory is None:
+            return {"available": False}
+        try:
+            async with factory() as session:
+                facts = await read_call_facts(session)
+            return {"available": True, **build_summary(facts, load_pricing())}
+        except Exception:
+            _warn()
+            return {"available": False}
 
     @router.get("/api/analytics/calls/{call_id}")
     async def one_call(call_id: str) -> dict[str, Any]:
@@ -87,6 +111,58 @@ async def read_finished_calls(session: AsyncSession) -> list[dict[str, Any]]:
         item["tools"] = tools.get(call.call_id, {})
         out.append(item)
     return out
+
+
+_SUMMARY_LIMIT = 500
+
+
+async def read_call_facts(session: AsyncSession) -> list[CallFacts]:
+    """The most recent finished calls, reduced to what the totals need."""
+    calls = list(
+        await session.scalars(
+            select(CallRow)
+            .where(CallRow.ended_at.is_not(None))
+            .order_by(CallRow.started_at.desc())
+            .limit(_SUMMARY_LIMIT)
+        )
+    )
+    ids = [call.call_id for call in calls]
+    turns: dict[str, list[dict[str, Any]]] = {}
+    last_caller: dict[str, str] = {}
+    if ids:
+        for call_id, metrics in (
+            await session.execute(
+                select(TurnRow.call_id, TurnRow.metrics).where(
+                    TurnRow.call_id.in_(ids), TurnRow.metrics.is_not(None)
+                )
+            )
+        ).all():
+            if isinstance(metrics, dict):
+                turns.setdefault(call_id, []).append(metrics)
+        said = (
+            await session.execute(
+                select(CallEventRow.call_id, CallEventRow.payload)
+                .where(CallEventRow.event_type == "utterance", CallEventRow.call_id.in_(ids))
+                .order_by(CallEventRow.ts)
+            )
+        ).all()
+        for call_id, payload in said:
+            if isinstance(payload, dict) and payload.get("role") == "user":
+                last_caller[call_id] = str(payload.get("text") or "")
+    facts = []
+    for call in calls:
+        if call.ended_at is None:
+            continue
+        facts.append(
+            CallFacts(
+                outcome=call.outcome,
+                end_reason=call.end_reason,
+                duration_s=max(0.0, (call.ended_at - call.started_at).total_seconds()),
+                last_caller_line=last_caller.get(call.call_id, ""),
+                turns=turns.get(call.call_id, []),
+            )
+        )
+    return facts
 
 
 async def _tool_counts(session: AsyncSession, call_ids: list[str]) -> dict[str, dict[str, int]]:
@@ -138,10 +214,106 @@ async def read_call(session: AsyncSession, call_id: str) -> dict[str, Any] | Non
 
     return {
         "call": _summary(call, phone, name, document),
+        "customer": await read_customer(session, call.customer_id),
         "turns": [_turn(turn) for turn in turns_list],
         "journey": journey,
         "score": _score(document),
         "handoffs": await read_handoffs(session, call_id=call_id),
+    }
+
+
+_PROFILE_FIELDS = (
+    "age_band",
+    "employment_type",
+    "income_band_annual",
+    "credit_score_band",
+    "monthly_spend_band",
+    "spend_categories",
+    "existing_cards",
+    "goals",
+    "preferred_language",
+    "holds_hdfc_card",
+    "consent_marketing",
+    "dnd_banking",
+    "source",
+)
+
+
+async def read_customer(session: AsyncSession, customer_id: str | None) -> dict[str, Any] | None:
+    """What is stored about the caller: profile, noted facts, leads, callbacks."""
+    if not customer_id:
+        return None
+    row = await session.get(CustomerRow, customer_id)
+    if row is None:
+        return None
+    profile = row.profile if isinstance(row.profile, dict) else {}
+    facts = (
+        await session.scalars(
+            select(CustomerFactRow)
+            .where(CustomerFactRow.customer_id == customer_id)
+            .order_by(CustomerFactRow.created_at.desc())
+            .limit(40)
+        )
+    ).all()
+    leads = (
+        await session.scalars(
+            select(LeadRow)
+            .where(LeadRow.customer_id == customer_id)
+            .order_by(LeadRow.created_at.desc())
+            .limit(10)
+        )
+    ).all()
+    callbacks = (
+        await session.scalars(
+            select(CallbackRow)
+            .where(CallbackRow.customer_id == customer_id)
+            .order_by(CallbackRow.created_at.desc())
+            .limit(10)
+        )
+    ).all()
+    total = await session.scalar(
+        select(func.count()).select_from(CallRow).where(CallRow.customer_id == customer_id)
+    )
+    offer = profile.get("offer")
+    open_case = profile.get("open_case")
+    return {
+        "id": row.id,
+        "name": row.display_name,
+        "phone_e164": row.phone_e164,
+        "email": row.email,
+        "persona_id": row.persona_id,
+        "since": _iso(row.created_at),
+        "calls": int(total or 0),
+        "profile": {key: profile.get(key) for key in _PROFILE_FIELDS},
+        "offer": offer if isinstance(offer, dict) else None,
+        "open_case": open_case if isinstance(open_case, dict) else None,
+        "facts": [
+            {
+                "key": fact.key,
+                "value": fact.value,
+                "source": fact.source,
+                "confidence": fact.confidence,
+            }
+            for fact in facts
+        ],
+        "leads": [
+            {
+                "card_id": lead.card_id,
+                "status": lead.status,
+                "intent": lead.intent,
+                "city": lead.city,
+                "created_at": _iso(lead.created_at),
+            }
+            for lead in leads
+        ],
+        "callbacks": [
+            {
+                "scheduled_for": _iso(cb.scheduled_for),
+                "topic": cb.topic,
+                "status": cb.status,
+            }
+            for cb in callbacks
+        ],
     }
 
 
@@ -259,13 +431,21 @@ def _summary(
     reply = _reply(document)
     figures = _figures(document)
     rules = _rules(document)
+    outcome = call.outcome
+    if call.ended_at is not None:
+        # Calls stored before the ending was recorded have no outcome. Work it out.
+        outcome = final_outcome(outcome, call.end_reason)
+    duration = None
+    if call.ended_at is not None:
+        duration = max(0.0, (call.ended_at - call.started_at).total_seconds())
     return {
         "call_id": call.call_id,
         "started_at": _iso(call.started_at),
         "ended_at": _iso(call.ended_at),
+        "duration_s": duration,
         "phone_e164": phone,
         "display_name": name,
-        "outcome": call.outcome,
+        "outcome": outcome,
         "stage_reached": call.stage_reached,
         "reply": reply,
         "figures": figures,

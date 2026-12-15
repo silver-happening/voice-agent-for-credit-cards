@@ -24,7 +24,15 @@ class LifecycleAction(StrEnum):
     wrap_up = "wrap_up"
     end_idle = "end_idle"
     end_max = "end_max"
+    hang_up = "hang_up"
 
+
+# After Dhwani's goodbye finishes playing, the line stays open this long.
+HANGUP_GAP_SECS = 3.0
+# If no goodbye is heard at all, hang up anyway after this long.
+HANGUP_NO_GOODBYE_SECS = 8.0
+# A goodbye that finished this recently counts as the acknowledgement.
+HANGUP_RECENT_SECS = 5.0
 
 # How long a reply may take before the wait is treated as silence again.
 REPLY_GRACE_SECS = 25.0
@@ -64,6 +72,28 @@ class CallLifecycle:
         self._wrapped = False
         self._ended = False
         self.end_reason: str | None = None
+        self._hangup_at: float | None = None
+        self._spoke_since_hangup = False
+        self._heard_goodbye = False
+        self._last_bot_stop: float | None = None
+        self._quiet_since: float | None = None
+
+    def request_hangup(self) -> None:
+        """The caller asked to hang up. End the call once the goodbye is spoken.
+
+        The call ends ``HANGUP_GAP_SECS`` after the bot's audio goes quiet. If the
+        goodbye was spoken before this was called, the gap counts from then.
+        """
+        now = self._clock()
+        self._hangup_at = now
+        self._spoke_since_hangup = False
+        recent = self._last_bot_stop is not None and now - self._last_bot_stop <= HANGUP_RECENT_SECS
+        self._heard_goodbye = self._bot_talking or recent
+        self._quiet_since = None if self._bot_talking else now
+
+    def cancel_hangup(self) -> None:
+        self._hangup_at = None
+        self._quiet_since = None
 
     def note_user_activity(self) -> None:
         """The caller spoke. Silence and the one-time prompt both reset."""
@@ -73,6 +103,8 @@ class CallLifecycle:
 
     def note_user_speaking(self) -> None:
         """The caller started talking. Nothing counts as silence until they stop."""
+        # They have more to say, so a pending hang-up is dropped.
+        self.cancel_hangup()
         self._flush_silence()
         self._user_speaking = True
         self._silent_for = 0.0
@@ -91,16 +123,26 @@ class CallLifecycle:
         self._flush_silence()
         self._bot_talking = True
         self._awaiting_since = None
+        if self._hangup_at is not None:
+            self._spoke_since_hangup = True
+            self._quiet_since = None
 
     def note_bot_stopped(self) -> None:
         self._flush_silence()
         self._bot_talking = False
+        self._last_bot_stop = self._clock()
+        if self._hangup_at is not None:
+            self._quiet_since = self._last_bot_stop
 
     def tick(self) -> LifecycleAction | None:
         """Return the action due at the current clock, or None."""
         if self._ended:
             return None
         now = self._clock()
+        if self._hangup_due(now):
+            self._ended = True
+            self.end_reason = "agent_end"
+            return LifecycleAction.hang_up
         elapsed = now - self._started
         if elapsed >= self._max_call:
             self._ended = True
@@ -126,6 +168,14 @@ class CallLifecycle:
             self._prompted = True
             return LifecycleAction.prompt
         return None
+
+    def _hangup_due(self, now: float) -> bool:
+        if self._hangup_at is None or self._bot_talking or self._user_speaking:
+            return False
+        if self._spoke_since_hangup or self._heard_goodbye:
+            quiet = self._quiet_since
+            return quiet is not None and now - quiet >= HANGUP_GAP_SECS
+        return now - self._hangup_at >= HANGUP_NO_GOODBYE_SECS
 
     def advance(self, seconds: float) -> LifecycleAction | None:
         """Move a manual clock forward. The clock must be a list-like cell.

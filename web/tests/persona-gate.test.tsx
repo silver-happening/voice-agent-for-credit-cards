@@ -14,11 +14,11 @@ function openDialog() {
 }
 
 describe("screen pop gate", () => {
-  it("lets an outbound record start a call at any hour", () => {
+  it("lets a chosen caller type start a call at any hour", () => {
     render(<CallExperience personasEnabled />);
-    pickCaller("Privacy-minded");
+    pickCaller("Student");
     const dialog = openDialog();
-    expect(dialog).toHaveTextContent("Calling as: Privacy-minded");
+    expect(dialog).toHaveTextContent("Calling as: Student");
     expect(
       within(dialog).getByRole("button", { name: "Start call" }),
     ).toBeEnabled();

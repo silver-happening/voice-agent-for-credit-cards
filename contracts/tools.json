@@ -592,7 +592,7 @@
       "type": "function",
       "function": {
         "name": "schedule_callback",
-        "description": "Schedule a callback from a natural-language time such as 'tomorrow at 5 pm' or 'kal shaam 5 baje'. Phone is an Indian mobile. Times in the past or outside 09:00-20:00 IST are rejected.",
+        "description": "Schedule a callback from a natural-language time such as 'tomorrow at 5 pm' or 'kal shaam 5 baje'. Phone is an Indian mobile. Times in the past or outside 09:00-18:00 IST are rejected.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
@@ -644,7 +644,7 @@
       "type": "function",
       "function": {
         "name": "end_call",
-        "description": "End the call after the final spoken line finishes playing.",
+        "description": "End the call when the caller asks to hang up. Say a short goodbye first. The line closes 3 seconds after the goodbye finishes playing, unless the caller speaks again.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,

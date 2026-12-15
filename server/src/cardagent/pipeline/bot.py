@@ -74,6 +74,8 @@ def _end_reason(action: LifecycleAction | None, lifecycle: CallLifecycle) -> End
         return EndReason.idle
     if lifecycle.end_reason == "timeout" or action is LifecycleAction.end_max:
         return EndReason.timeout
+    if lifecycle.end_reason == "agent_end" or action is LifecycleAction.hang_up:
+        return EndReason.agent_end
     return EndReason.user_hangup
 
 
@@ -89,7 +91,7 @@ def opening_context(
         extra = suffix()
         if isinstance(extra, str) and extra:
             content = f"{content}{extra}"
-    greeting = greeting_text()
+    greeting = greeting_text(getattr(memory, "caller_name", None))
     schemas = None
     getter = getattr(tools, "schemas", None)
     if callable(getter):
@@ -165,6 +167,9 @@ async def run_bot(
     bundle.tracker.on_user_turn_ended = lifecycle.note_user_turn_ended
     bundle.tracker.on_bot_audio = lifecycle.note_bot_audio
     bundle.tracker.on_bot_stopped = lifecycle.note_bot_stopped
+    tools = getattr(deps, "tools", None)
+    if tools is not None and hasattr(tools, "on_end_call"):
+        tools.on_end_call = lifecycle.request_hangup
 
     worker = PipelineWorker(
         bundle.pipeline,
@@ -182,7 +187,7 @@ async def run_bot(
             if action in {LifecycleAction.end_idle, LifecycleAction.end_max}:
                 frame.interruptible = False
             await worker.queue_frames([frame])
-        if action in {LifecycleAction.end_idle, LifecycleAction.end_max}:
+        if action in {LifecycleAction.end_idle, LifecycleAction.end_max, LifecycleAction.hang_up}:
             await worker.queue_frames([EndFrame()])
 
     greeted = False
@@ -207,6 +212,9 @@ async def run_bot(
 
     def note_said(role: str, message: Any) -> None:
         text = (getattr(message, "content", None) or "").strip()
+        keep = getattr(getattr(deps, "memory", None), "note_caller_line", None)
+        if role == "user" and text and callable(keep):
+            keep(text)
         emit_said = getattr(getattr(deps, "telemetry", None), "emit", None)
         if text and callable(emit_said):
             emit_said(

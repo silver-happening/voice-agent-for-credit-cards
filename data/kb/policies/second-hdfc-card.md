@@ -4,10 +4,8 @@ card_ids:
   []
 chunk_id: policy-second-card
 ---
-## No second HDFC Bank credit card
+## Holding an HDFC Bank credit card
 
-HDFC Bank's own credit card information says a person who already holds an HDFC Bank credit card is not issued another one. A card from a different bank is not that bar.
+A person who already holds an HDFC Bank credit card can still hear about and apply for another HDFC Bank card. Many customers hold more than one. Do not refuse a conversation about a card because they hold one, and never say a card cannot be issued for that reason. The bank still decides on every application.
 
-On this prototype, holds_hdfc_card means do not open a new-card application. An upgrade offer can be explained, and it still needs explicit consent. A service request or a complaint is answered without a pitch. Do not use a lost card, a redemption question, or a dispute as the moment to sell.
-
-If the record has an upgrade offer, name that card and ask for consent. If it has an open case and no offer, stay on the case.
+An upgrade offer can be explained, and it still needs explicit consent. A service request or a complaint is answered without a pitch. Do not use a lost card, a redemption question, or a dispute as the moment to sell.

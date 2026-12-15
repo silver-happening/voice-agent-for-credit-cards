@@ -76,7 +76,7 @@ def test_fact_sheet_and_compact_prompt_stay_inside_the_token_budget() -> None:
         assert PROTOTYPE_LABEL in sheet
         assert len(encoder.encode(sheet)) <= 300
     compact = catalog.compact_prompt()
-    assert PROTOTYPE_LABEL in compact
+    assert PROTOTYPE_LABEL not in compact
     assert len(encoder.encode(compact)) <= 1800
 
 
@@ -214,13 +214,18 @@ def test_eval_sets_and_compliance_phrases() -> None:
         "end_cleanly",
     } <= exit_ids
     for row in compliance["rules"]:
-        assert "exit" not in row
-        assert "safe_exit" not in row
+        assert row.get("exit", next(iter(exit_ids))) in exit_ids
+    assert all("exit" not in row for row in compliance["safe_exits"])
     prompt = rules_and_exits_prompt()
-    assert prompt.startswith("Rules:\n")
-    assert "Safe exits. These are not tied to a single rule." in prompt
-    assert "Do not promise a credit limit" in prompt
-    assert "Thank them and end the call." in prompt
+    assert prompt.startswith("Rules, each with the safe exit")
+    assert (
+        "- Do not promise a credit limit, a sanctioned amount, or a limit range for this "
+        "caller.\n  Safe exit: Say a specialist will confirm it"
+    ) in prompt
+    assert (
+        "- If the caller says stop, not interested, or do not call, end the call. "
+        "Do not add a last pitch.\n  Safe exit: Thank them and end the call."
+    ) in prompt
     assert set(compliance["pii_never_collect"]) >= {
         "pan",
         "aadhaar",

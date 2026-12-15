@@ -1,6 +1,6 @@
 {
   "model": "intfloat/multilingual-e5-small",
   "n_chunks": 130,
-  "built_at": "2026-12-13T21:09:15Z",
-  "data_hash": "477bb180c41dd0b0fdc40814552049cb3472c2a0b5acc92ad1caa6f4224eaa84"
+  "built_at": "2026-12-15T06:27:59Z",
+  "data_hash": "b599f531a266ab36fee6ea9c887c3daf39c6bb40a8875cc44bad035793d3d333"
 }

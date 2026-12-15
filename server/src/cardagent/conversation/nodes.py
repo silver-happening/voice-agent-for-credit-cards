@@ -14,7 +14,7 @@ DECISION_TOOLS = frozenset({"recommend_cards", "check_eligibility"})
 
 _FETCH = frozenset({"list_cards", "get_card_details"})
 _SAVE = frozenset(
-    {"update_customer_profile", "set_consent", "schedule_callback", "forward_request"}
+    {"update_customer_profile", "set_consent", "schedule_callback", "forward_request", "end_call"}
 )
 
 # Entering these stages needs one chosen card. Choosing the card is still hers.
@@ -95,7 +95,7 @@ _TASKS: dict[StageReached, str] = {
         "The fee, the interest rate, and the key fact statement are already said. "
         "Do not ask for or read back the phone number: it is already on the record. "
         "Save a lead only if they agree to be contacted, "
-        "or book a callback between 9am and 8pm India time, or stop."
+        "or book a callback between 9am and 6pm India time, or stop."
     ),
     StageReached.wrap_up: (
         "The caller is done. Thank them in one or two short sentences, then end the call."

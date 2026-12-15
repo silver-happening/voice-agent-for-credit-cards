@@ -128,7 +128,7 @@ def test_empty_record_scores_to_an_entry_card_and_a_filled_record_scores_spend()
     assert travel.outcome == "lead"
 
 
-def test_offer_wins_over_spend_and_a_second_card_is_refused() -> None:
+def test_offer_wins_over_spend_and_a_holder_can_still_get_a_new_card() -> None:
     catalog = load_catalog()
     offer = recommend(
         {
@@ -160,7 +160,6 @@ def test_offer_wins_over_spend_and_a_second_card_is_refused() -> None:
         },
         catalog,
     )
-    assert second.card_id is None
-    assert second.pitched is False
-    assert second.refusal == "second_card"
-    assert second.outcome == "info_only"
+    assert second.card_id == "hdfc-millennia"
+    assert second.pitched is True
+    assert second.refusal is None

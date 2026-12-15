@@ -75,3 +75,52 @@ def test_the_reply_starting_ends_the_wait() -> None:
     life.note_bot_stopped()
     assert life.advance(14) is None
     assert life.advance(1) is LifecycleAction.prompt
+
+
+def test_hangup_waits_three_seconds_after_the_goodbye_finishes() -> None:
+    life, _clock = _life()
+    life.note_bot_audio()
+    life.request_hangup()  # the tool ran while the goodbye was playing
+    assert life.advance(5) is None  # still talking
+    life.note_bot_stopped()
+    assert life.advance(2.9) is None
+    assert life.advance(0.2) is LifecycleAction.hang_up
+    assert life.end_reason == "agent_end"
+
+
+def test_hangup_waits_for_a_goodbye_spoken_after_the_tool() -> None:
+    life, _clock = _life()
+    life.request_hangup()  # the tool ran first, the goodbye comes next
+    assert life.advance(2) is None
+    life.note_bot_audio()
+    assert life.advance(4) is None
+    life.note_bot_stopped()
+    assert life.advance(3.1) is LifecycleAction.hang_up
+
+
+def test_hangup_after_a_goodbye_that_already_played() -> None:
+    life, clock = _life()
+    life.note_bot_audio()
+    life.note_bot_stopped()
+    clock.advance(1)
+    life.request_hangup()
+    assert life.advance(2.9) is None
+    assert life.advance(0.2) is LifecycleAction.hang_up
+
+
+def test_the_caller_speaking_cancels_the_hangup() -> None:
+    life, _clock = _life()
+    life.note_bot_audio()
+    life.request_hangup()
+    life.note_bot_stopped()
+    life.advance(2)
+    life.note_user_speaking()
+    life.note_user_turn_ended()
+    assert life.advance(10) is None
+
+
+def test_hangup_happens_even_if_no_goodbye_is_ever_spoken() -> None:
+    life, _clock = _life()
+    life.request_hangup()
+    assert life.advance(7.9) is None
+    assert life.advance(0.2) is LifecycleAction.hang_up

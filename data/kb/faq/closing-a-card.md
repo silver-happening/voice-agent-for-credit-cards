@@ -26,4 +26,4 @@ On MoneyBack+, Millennia, IndianOil Fuel Points, and Pixel Play CashPoints, unre
 ## Q: Does closing one HDFC card open the door to a second card on this call?
 chunk_id: faq-close-no-second-card
 
-No. This call does not pitch a second HDFC Bank credit card. If the customer already holds one, stay on the closure request.
+Not on a closure request. Stay on the closure first. A new card can be discussed afterwards if the customer asks.

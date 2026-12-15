@@ -138,7 +138,7 @@ export function PromptEditor() {
               aria-label={prompt.label}
               value={draft}
               readOnly={!data.editable}
-              rows={prompt.key === "greeting" ? 2 : 14}
+              rows={prompt.key === "greeting" ? 2 : 32}
               onChange={(event) =>
                 setDrafts((current) => ({
                   ...current,
@@ -233,15 +233,6 @@ export function PromptEditor() {
           </ul>
         )}
       </section>
-
-      <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer font-medium">
-          The full prompt a call starts with
-        </summary>
-        <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap text-xs leading-relaxed">
-          {data.preview}
-        </pre>
-      </details>
 
       <p className="text-sm">
         <Link className="underline underline-offset-4" href="/dashboard">

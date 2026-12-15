@@ -154,7 +154,7 @@ def _check_lines(
         if turn.role != "assistant" or not turn.text.strip():
             continue
         for sentence in _sentences(turn.text):
-            flags = check_utterance(sentence, card_id=card_id)
+            flags = check_utterance(sentence, card_id=card_id, from_agent=True)
             fact = next((flag for flag in flags if flag.kind == Kind.fact_mismatch), None)
             if card_id is not None and (extract_spoken_numbers(sentence) or fact is not None):
                 claims_total += 1

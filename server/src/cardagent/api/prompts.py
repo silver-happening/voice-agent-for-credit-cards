@@ -13,6 +13,7 @@ from cardagent.knowledge.catalog import load_catalog
 from cardagent.memory.prompts import (
     SPECS,
     PromptError,
+    default_text,
     history,
     load_prompts,
     prompt_text,
@@ -54,7 +55,7 @@ def build_prompts_router(factory_getter: FactoryGetter) -> APIRouter:
                     "label": spec.label,
                     "help": spec.help,
                     "body": prompt_text(spec.key),
-                    "default": spec.default.strip(),
+                    "default": default_text(spec.key).strip(),
                     "version": prompt_version(spec.key),
                 }
             )

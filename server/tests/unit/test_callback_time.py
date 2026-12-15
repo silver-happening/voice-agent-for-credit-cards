@@ -1,4 +1,4 @@
-"""Spoken callback times land inside 9am-8pm India time."""
+"""Spoken callback times land inside 9am-6pm India time."""
 
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
@@ -20,11 +20,11 @@ def test_english_and_hinglish_afternoon() -> None:
     assert morning.astimezone(IST).strftime("%Y-%m-%d %H:%M") == "2026-12-14 09:00"
 
 
-def test_eight_pm_is_allowed_and_later_is_not() -> None:
-    allowed = parse_callback_time("today at 8 pm", now=NOW)
-    assert allowed.astimezone(IST).hour == 20
+def test_six_pm_is_allowed_and_later_is_not() -> None:
+    allowed = parse_callback_time("today at 6 pm", now=NOW)
+    assert allowed.astimezone(IST).hour == 18
     with pytest.raises(CallbackTimeError) as late:
-        parse_callback_time("today at 11 pm", now=NOW)
+        parse_callback_time("today at 7 pm", now=NOW)
     assert late.value.code == "outside_hours"
 
 

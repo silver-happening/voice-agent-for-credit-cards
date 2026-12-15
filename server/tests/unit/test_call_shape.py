@@ -123,9 +123,10 @@ def test_decision_tools_are_not_offered() -> None:
     assert offered.isdisjoint(DECISION_TOOLS)
     assert "capture_lead" in allowed_tools(StageReached.close)
     assert "list_cards" in allowed_tools(StageReached.recommend)
-    # Only the last stage may end a call. A question never ends it.
-    assert "end_call" not in allowed_tools(StageReached.greeting)
-    assert "end_call" in allowed_tools(StageReached.wrap_up)
+    # A caller may ask to hang up at any point, so every stage offers end_call.
+    # The prompt says a question alone is never a reason to end the call.
+    for stage in StageReached:
+        assert "end_call" in allowed_tools(stage)
 
 
 def test_a_happy_path_reaches_wrap_up() -> None:

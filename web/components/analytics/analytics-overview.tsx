@@ -2,31 +2,32 @@
 
 import { useEffect, useState } from "react";
 
-import type { FinishedCall } from "@/lib/analytics/types";
+import type { Summary } from "@/lib/analytics/types";
 import { apiBase } from "@/lib/voice/offer";
 
-import { CallStats } from "./call-stats";
+import { AnalyticsSections } from "./analytics-sections";
 
 type State =
   | { kind: "loading" }
   | { kind: "unavailable" }
-  | { kind: "ready"; calls: FinishedCall[] };
+  | { kind: "ready"; summary: Summary };
 
-/** Totals and breakdowns across the finished calls. The list itself is under Call logs. */
+/** Four sections of totals across finished calls. The list itself is under Call logs. */
 export function AnalyticsOverview() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
     let cancelled = false;
-    void fetch(`${apiBase()}/api/analytics/calls`)
+    void fetch(`${apiBase()}/api/analytics/summary`)
       .then(async (response) => {
         if (!response.ok) return { kind: "unavailable" } as const;
-        const body = (await response.json()) as {
+        const body = (await response.json()) as Partial<Summary> & {
           available?: boolean;
-          calls?: FinishedCall[];
         };
-        if (!body.available) return { kind: "unavailable" } as const;
-        return { kind: "ready" as const, calls: body.calls ?? [] };
+        if (!body.available || !body.latency) {
+          return { kind: "unavailable" } as const;
+        }
+        return { kind: "ready" as const, summary: body as Summary };
       })
       .then((next) => {
         if (!cancelled) setState(next);
@@ -47,8 +48,8 @@ export function AnalyticsOverview() {
       </p>
     );
   }
-  if (state.calls.length === 0) {
+  if (state.summary.outcomes.finished === 0) {
     return <p className="text-[#5b5b63]">No finished calls yet.</p>;
   }
-  return <CallStats calls={state.calls} />;
+  return <AnalyticsSections summary={state.summary} />;
 }

@@ -108,3 +108,93 @@ async def test_check_time_is_stored_on_the_reply() -> None:
     observer.note_guard(0.5)
     await observer.note(BotStoppedSpeakingFrame(), 10 * _MS)
     assert observer.completed[0].guard_ms == 2
+
+
+def test_no_rewrite_is_spoken_as_an_instruction() -> None:
+    from cardagent.knowledge.compliance import load_compliance
+
+    for item in load_compliance()["prohibited_phrases"]:
+        spoken, flags = spoken_sentence(f"Yes, {item['phrase']}.", card_id="hdfc-millennia")
+        assert flags
+        for part in spoken.split(". "):
+            first = part.strip().casefold()
+            assert not first.startswith(("say ", "speak ", "do not ", "sirf ", "complaint "))
+
+
+def test_a_warning_may_name_the_secret() -> None:
+    spoken, flags = spoken_sentence("HDFC will never ask for your OTP.", card_id=None)
+    assert flags == []
+    assert spoken == "HDFC will never ask for your OTP."
+
+
+def test_asking_for_the_secret_is_still_blocked() -> None:
+    for line in ("Please tell me your OTP.", "My PAN is ABCDE1234F, never share it."):
+        _, flags = spoken_sentence(line, card_id=None)
+        assert flags
+
+
+def test_flight_is_fine_on_a_travel_card_but_not_alone() -> None:
+    ok, flags = spoken_sentence("Lounge access is free before your flight.", card_id=None)
+    assert flags == [] and "flight" in ok
+    _, flags = spoken_sentence("Book me a flight to Goa.", card_id=None)
+    assert flags
+
+
+def test_a_fee_spoken_in_words_is_checked() -> None:
+    _, flags = spoken_sentence("The annual fee is five hundred rupees.", card_id="hdfc-millennia")
+    assert [f.kind.value for f in flags] == ["fact_mismatch"]
+    _, flags = spoken_sentence("The annual fee is one thousand rupees.", card_id="hdfc-millennia")
+    assert flags == []
+    _, flags = spoken_sentence("Annual fee paanch sau rupaye hai.", card_id="hdfc-millennia")
+    assert [f.kind.value for f in flags] == ["fact_mismatch"]
+    _, flags = spoken_sentence("One of the best things is rewards.", card_id="hdfc-millennia")
+    assert flags == []
+
+
+async def _feed(guard: _Capture, *pieces: str) -> None:
+    for piece in pieces:
+        await guard.process_frame(LLMTextFrame(text=piece), FrameDirection.DOWNSTREAM)
+    await guard.process_frame(LLMFullResponseEndFrame(), FrameDirection.DOWNSTREAM)
+
+
+async def test_the_first_six_words_are_spoken_before_the_sentence_ends() -> None:
+    guard = _Capture("hdfc-millennia")
+    await guard.process_frame(
+        LLMTextFrame(text="Sure, I can help you with that "), FrameDirection.DOWNSTREAM
+    )
+    assert "".join(guard.spoken).strip() == "Sure, I can help you with"
+    await guard.process_frame(LLMTextFrame(text="today. Next one"), FrameDirection.DOWNSTREAM)
+    # Only what is left of the sentence is spoken, not the first words twice.
+    assert "".join(guard.spoken).strip() == "Sure, I can help you with that today."
+
+
+async def test_a_short_first_sentence_waits_for_its_end() -> None:
+    guard = _Capture("hdfc-millennia")
+    await guard.process_frame(LLMTextFrame(text="Yes, of course "), FrameDirection.DOWNSTREAM)
+    assert guard.spoken == []
+
+
+async def test_a_wrong_fee_after_the_early_words_is_still_replaced() -> None:
+    guard = _Capture("hdfc-millennia")
+    await _feed(guard, "The Millennia card has an annual fee of ", "₹99999 for everyone. ")
+    said = "".join(guard.spoken)
+    assert "99999" not in said
+    assert "confirm that figure" in said
+
+
+async def test_only_the_first_sentence_is_split() -> None:
+    guard = _Capture("hdfc-millennia")
+    await _feed(guard, "Okay. Here is the second sentence with many words in it. ")
+    assert [s.strip() for s in guard.spoken] == [
+        "Okay.",
+        "Here is the second sentence with many words in it.",
+    ]
+
+
+async def test_an_unsafe_start_waits_for_the_whole_sentence() -> None:
+    guard = _Capture("hdfc-millennia")
+    await guard.process_frame(
+        LLMTextFrame(text="This card has guaranteed approval for sure "),
+        FrameDirection.DOWNSTREAM,
+    )
+    assert guard.spoken == []
