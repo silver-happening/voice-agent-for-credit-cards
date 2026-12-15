@@ -155,8 +155,9 @@ _TASKS: dict[StageReached, str] = {
 
 
 _NO_REPEAT = (
-    "Whatever the stage: read the call so far first. Never repeat a question, a "
-    "statement, or a request for consent that is already there. Answer what they just "
+    "Whatever the stage: read the call so far first, for your reply and for any tool "
+    "call. Use what the caller already told you; never ask for it again. Never repeat a "
+    "question, a statement or a disclosure that is already there. Answer what they just "
     "said, then add only what is new. Stay on the card and the caller's request; do not "
     "bring up other topics."
 )

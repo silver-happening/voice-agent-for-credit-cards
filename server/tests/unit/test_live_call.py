@@ -223,3 +223,15 @@ def test_the_prompt_never_asks_the_caller_for_consent_to_be_contacted() -> None:
     assert "never ask whether it is fine to be contacted" in text
     assert "recommend_cards" in text and "get_card_details" in text
     assert "that you have not already said on this call" in text
+
+
+def test_the_prompt_makes_the_call_so_far_the_memory_for_replies_and_tools() -> None:
+    from cardagent.conversation.nodes import _NO_REPEAT
+    from cardagent.memory.prompts import default_system_prompt
+
+    text = default_system_prompt(CATALOG)
+    assert "The call so far is your memory." in text
+    assert "Before every reply and before every tool call, read all of it" in text
+    assert "build its arguments from what is already said" in text
+    assert "What you receive each turn" not in text
+    assert "for your reply and for any tool call" in _NO_REPEAT
