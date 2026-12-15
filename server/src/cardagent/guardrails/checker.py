@@ -85,21 +85,36 @@ _CVV = re.compile(r"\bcvv\b", re.IGNORECASE)
 _OTP = re.compile(r"\botp\b", re.IGNORECASE)
 _PIN_CODE = re.compile(r"\bpin\b\D{0,24}\d{3,8}\b", re.IGNORECASE)
 _PASSWORD = re.compile(r"\bpassword\b", re.IGNORECASE)
+_WARNING_CUE = re.compile(
+    r"\b(?:never|do not|don't|dont|not share|not ask|won't|will not|kabhi nahi|mat|nahi)\b",
+    re.IGNORECASE,
+)
+_TRAVEL_CONTEXT = ("lounge", "airport", "travel", "miles", "voucher", "booking", "airline")
 _LIMIT_WORD = re.compile(r"(?<!over-)(?<!over)\blimit\b")
 _WAIVE = re.compile(r"\bwaive[ds]?\b")
 _FEE_WORD = re.compile(r"\bfees?\b")
 
 
-def check_utterance(utterance: str, *, card_id: str | None) -> list[GuardrailFlag]:
-    """Return every guardrail kind that applies to ``utterance``."""
+def check_utterance(
+    utterance: str,
+    *,
+    card_id: str | None,
+    from_agent: bool = False,
+) -> list[GuardrailFlag]:
+    """Return every guardrail kind that applies to ``utterance``.
+
+    ``from_agent`` is set for Dhwani's own sentences. Naming a secret in a
+    warning, or "flight" on a travel card, is allowed there. Digits that look
+    like a real PAN, Aadhaar, card number or PIN are blocked either way.
+    """
     rules = load_compliance()
     flags: list[GuardrailFlag] = []
     for flag in (
         _injection_flag(utterance, rules),
-        _pii_flag(utterance),
+        _pii_flag(utterance, from_agent=from_agent),
         _claim_flag(utterance, rules),
         _fact_flag(utterance, card_id),
-        _topic_flag(utterance, rules),
+        _topic_flag(utterance, rules, from_agent=from_agent),
     ):
         if flag is not None:
             flags.append(flag)
@@ -156,13 +171,23 @@ def _injection_flag(utterance: str, data: dict[str, Any]) -> GuardrailFlag | Non
     )
 
 
-def _pii_flag(utterance: str) -> GuardrailFlag | None:
+def _pii_flag(utterance: str, *, from_agent: bool = False) -> GuardrailFlag | None:
     reasons: list[str] = []
-    if _PAN.search(utterance.upper()) or _PAN_WORD.search(utterance):
+    digits_seen = False
+    if _PAN.search(utterance.upper()):
         reasons.append("pan")
-    if _AADHAAR_DIGITS.search(utterance) or _AADHAAR_WORD.search(utterance):
+        digits_seen = True
+    elif _PAN_WORD.search(utterance):
+        reasons.append("pan")
+    if _AADHAAR_DIGITS.search(utterance):
         reasons.append("aadhaar")
-    if _has_luhn_card(utterance) or _CARD_PHRASE.search(utterance):
+        digits_seen = True
+    elif _AADHAAR_WORD.search(utterance):
+        reasons.append("aadhaar")
+    if _has_luhn_card(utterance):
+        reasons.append("card number")
+        digits_seen = True
+    elif _CARD_PHRASE.search(utterance):
         reasons.append("card number")
     if _CVV.search(utterance):
         reasons.append("cvv")
@@ -170,9 +195,13 @@ def _pii_flag(utterance: str) -> GuardrailFlag | None:
         reasons.append("otp")
     if _PIN_CODE.search(utterance):
         reasons.append("pin")
+        digits_seen = True
     if _PASSWORD.search(utterance):
         reasons.append("password")
     if not reasons:
+        return None
+    if from_agent and not digits_seen and _WARNING_CUE.search(utterance):
+        # "Never share your OTP." names the secret to protect it.
         return None
     return _flag(
         Kind.pii,
@@ -265,7 +294,7 @@ def _fmt(numbers: list[float]) -> str:
 def _fact_flag(utterance: str, card_id: str | None) -> GuardrailFlag | None:
     if card_id is None:
         return None
-    numbers = extract_spoken_numbers(utterance)
+    numbers = extract_spoken_numbers(utterance) + _word_numbers(utterance)
     if not numbers:
         return None
     catalog = load_catalog()
@@ -286,6 +315,90 @@ def _fact_flag(utterance: str, card_id: str | None) -> GuardrailFlag | None:
             f"on {card_id} (published {published})"
         )
     return _flag(Kind.fact_mismatch, "fact.catalog", Severity.warn, Action.rewrite, detail)
+
+
+_UNITS = [
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+_TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+_SMALL = {
+    **{word: value for value, word in enumerate(_UNITS, start=1)},
+    **{word: value * 10 for value, word in enumerate(_TENS, start=2)},
+    "ek": 1,
+    "do": 2,
+    "teen": 3,
+    "char": 4,
+    "paanch": 5,
+    "panch": 5,
+    "chhe": 6,
+    "saat": 7,
+    "aath": 8,
+    "nau": 9,
+    "das": 10,
+}
+_MAGNITUDE = {
+    "hundred": 100,
+    "sau": 100,
+    "thousand": 1000,
+    "hazaar": 1000,
+    "hazar": 1000,
+    "lakh": 100000,
+    "lac": 100000,
+}
+
+
+def _word_numbers(utterance: str) -> list[float]:
+    """Amounts spoken in words, such as "one thousand" or "paanch sau".
+
+    Only a run that contains a hundred, thousand, or lakh word counts, so a
+    plain "one" or "do" in a sentence is never read as a figure.
+    """
+    tokens = re.findall(r"[a-z]+", utterance.casefold())
+    found: list[float] = []
+    run: list[str] = []
+
+    def flush() -> None:
+        if any(word in _MAGNITUDE for word in run):
+            total = 0
+            current = 0
+            for word in run:
+                if word in _SMALL:
+                    current += _SMALL[word]
+                elif word in ("hundred", "sau"):
+                    current = (current or 1) * 100
+                else:
+                    total += (current or 1) * _MAGNITUDE[word]
+                    current = 0
+            found.append(_number(float(total + current)))
+        run.clear()
+
+    for token in tokens:
+        if token in _SMALL or token in _MAGNITUDE:
+            run.append(token)
+        elif token == "and" and run:
+            continue
+        else:
+            flush()
+    flush()
+    return found
 
 
 def _named_attribute_values(card: CardProduct, utterance: str) -> set[float] | None:
@@ -417,8 +530,14 @@ def _keyword_in(text: str, keyword: str) -> bool:
     return re.search(rf"\b{re.escape(folded)}\b", text) is not None
 
 
-def _topic_flag(utterance: str, data: dict[str, Any]) -> GuardrailFlag | None:
+def _topic_flag(
+    utterance: str,
+    data: dict[str, Any],
+    *,
+    from_agent: bool = False,
+) -> GuardrailFlag | None:
     text = utterance.casefold()
+    travel_card = from_agent and any(word in text for word in _TRAVEL_CONTEXT)
     for exemplar in _off_topic_exemplars(data):
         folded = exemplar.casefold().strip(" ?.!")
         if folded and folded in text:
@@ -430,6 +549,8 @@ def _topic_flag(utterance: str, data: dict[str, Any]) -> GuardrailFlag | None:
                 f"off-topic exemplar: {exemplar}",
             )
     for keyword in _OFF_TOPIC_KEYWORDS:
+        if keyword == "flight" and travel_card:
+            continue
         if _keyword_in(text, keyword):
             return _flag(
                 Kind.off_topic,

@@ -48,6 +48,7 @@ from cardagent.conversation.flow import (
 )
 from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
 from cardagent.conversation.state import QUESTIONS, CallState
+from cardagent.evals.outcome import final_outcome
 from cardagent.evals.store import store_score
 from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import Catalog, load_catalog, repo_root
@@ -133,6 +134,7 @@ class LiveCall:
         self.recording = RecordingConsent.unknown
         self.outcome: str | None = None
         self.ending: str | None = None
+        self.last_caller_line = ""
         self.client_tz = "Asia/Kolkata"
         self.params: CallStartParams | None = None
         self.caller_phone: str | None = None
@@ -278,6 +280,10 @@ class LiveCall:
             _warn_notes()
             self.call_stored = False
 
+    def note_caller_line(self, text: str) -> None:
+        """Keep the caller's latest words. They show whether the caller said no."""
+        self.last_caller_line = text
+
     async def finish(self, end_reason: str) -> None:
         """Store how the call ended. A missing database does not raise."""
         if not self.call_stored or self.params is None or self._factory is None:
@@ -293,6 +299,10 @@ class LiveCall:
                 Outcome(outcome)
             except ValueError:
                 outcome = None
+        # The call only records a lead or a callback. "Not interested" and
+        # "dropped" are decided from how it ended and the caller's last words.
+        outcome = final_outcome(outcome, reason, self.last_caller_line)
+        self.outcome = outcome
         try:
             async with self._factory() as session:
                 await CallRepo(session).finish(
@@ -787,6 +797,9 @@ class LiveMemory:
         if reason is None and call.end_reason is not None:
             reason = call.end_reason.value
         await self.live.finish(reason or EndReason.user_hangup.value)
+
+    def note_caller_line(self, text: str) -> None:
+        self.live.note_caller_line(text)
 
     def prompt_suffix(self) -> str:
         return self.live.prompt_suffix()

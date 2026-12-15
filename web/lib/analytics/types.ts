@@ -126,3 +126,43 @@ export type JourneyItem =
       [key: string]: unknown;
     })
   | (At & { kind: "voice"; label: string; detail?: string });
+
+export type StageLatency = {
+  key: string;
+  label: string;
+  p90_ms: number | null;
+};
+
+export type Summary = {
+  latency: {
+    replies: number;
+    p50_ms: number | null;
+    p90_ms: number | null;
+    stages: StageLatency[];
+  };
+  outcomes: {
+    finished: number;
+    completed: {
+      total: number;
+      by_outcome: { key: string; label: string; count: number }[];
+    };
+    dropped: {
+      total: number;
+      within_5s: number;
+      within_30s: number;
+      over_30s: number;
+    };
+  };
+  cost: {
+    currency: string;
+    calls: number;
+    per_call: number | null;
+    models: {
+      key: string;
+      kind: string;
+      model: string;
+      per_call: number | null;
+      total: number;
+    }[];
+  };
+};

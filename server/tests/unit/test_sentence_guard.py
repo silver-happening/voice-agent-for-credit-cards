@@ -108,3 +108,44 @@ async def test_check_time_is_stored_on_the_reply() -> None:
     observer.note_guard(0.5)
     await observer.note(BotStoppedSpeakingFrame(), 10 * _MS)
     assert observer.completed[0].guard_ms == 2
+
+
+def test_no_rewrite_is_spoken_as_an_instruction() -> None:
+    from cardagent.knowledge.compliance import load_compliance
+
+    for item in load_compliance()["prohibited_phrases"]:
+        spoken, flags = spoken_sentence(f"Yes, {item['phrase']}.", card_id="hdfc-millennia")
+        assert flags
+        for part in spoken.split(". "):
+            first = part.strip().casefold()
+            assert not first.startswith(("say ", "speak ", "do not ", "sirf ", "complaint "))
+
+
+def test_a_warning_may_name_the_secret() -> None:
+    spoken, flags = spoken_sentence("HDFC will never ask for your OTP.", card_id=None)
+    assert flags == []
+    assert spoken == "HDFC will never ask for your OTP."
+
+
+def test_asking_for_the_secret_is_still_blocked() -> None:
+    for line in ("Please tell me your OTP.", "My PAN is ABCDE1234F, never share it."):
+        _, flags = spoken_sentence(line, card_id=None)
+        assert flags
+
+
+def test_flight_is_fine_on_a_travel_card_but_not_alone() -> None:
+    ok, flags = spoken_sentence("Lounge access is free before your flight.", card_id=None)
+    assert flags == [] and "flight" in ok
+    _, flags = spoken_sentence("Book me a flight to Goa.", card_id=None)
+    assert flags
+
+
+def test_a_fee_spoken_in_words_is_checked() -> None:
+    _, flags = spoken_sentence("The annual fee is five hundred rupees.", card_id="hdfc-millennia")
+    assert [f.kind.value for f in flags] == ["fact_mismatch"]
+    _, flags = spoken_sentence("The annual fee is one thousand rupees.", card_id="hdfc-millennia")
+    assert flags == []
+    _, flags = spoken_sentence("Annual fee paanch sau rupaye hai.", card_id="hdfc-millennia")
+    assert [f.kind.value for f in flags] == ["fact_mismatch"]
+    _, flags = spoken_sentence("One of the best things is rewards.", card_id="hdfc-millennia")
+    assert flags == []

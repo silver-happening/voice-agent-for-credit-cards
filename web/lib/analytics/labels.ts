@@ -140,3 +140,14 @@ export function msLabel(ms: number | null | undefined): string {
   if (ms == null) return "–";
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
 }
+
+export function rupeeLabel(value: number | null | undefined): string {
+  if (value == null) return "–";
+  const digits = Math.abs(value) < 1 ? 3 : 2;
+  return `₹${value.toFixed(digits)}`;
+}
+
+export function shareLabel(part: number, whole: number): string {
+  if (whole === 0) return "–";
+  return `${Math.round((part / whole) * 100)}%`;
+}

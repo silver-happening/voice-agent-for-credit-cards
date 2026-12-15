@@ -111,6 +111,6 @@ describe("pages", () => {
     expect(
       screen.getByRole("heading", { name: "Analytics" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/how long the replies took/)).toBeInTheDocument();
+    expect(screen.getByText(/how fast Dhwani replies/)).toBeInTheDocument();
   });
 });

@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from cardagent.api.metrics import CallFacts, build_summary, load_pricing
 from cardagent.memory.models import CallEvalRow, CallEventRow, CallRow, CustomerRow, TurnRow
 from cardagent.transport.ids import is_uuid7
 
@@ -43,6 +44,19 @@ def build_analytics_router(factory_getter: FactoryGetter) -> APIRouter:
             _warn()
             return {"available": False, "calls": []}
         return {"available": True, "calls": calls}
+
+    @router.get("/api/analytics/summary")
+    async def summary() -> dict[str, Any]:
+        factory = await _factory(factory_getter)
+        if factory is None:
+            return {"available": False}
+        try:
+            async with factory() as session:
+                facts = await read_call_facts(session)
+            return {"available": True, **build_summary(facts, load_pricing())}
+        except Exception:
+            _warn()
+            return {"available": False}
 
     @router.get("/api/analytics/calls/{call_id}")
     async def one_call(call_id: str) -> dict[str, Any]:
@@ -87,6 +101,58 @@ async def read_finished_calls(session: AsyncSession) -> list[dict[str, Any]]:
         item["tools"] = tools.get(call.call_id, {})
         out.append(item)
     return out
+
+
+_SUMMARY_LIMIT = 500
+
+
+async def read_call_facts(session: AsyncSession) -> list[CallFacts]:
+    """The most recent finished calls, reduced to what the totals need."""
+    calls = list(
+        await session.scalars(
+            select(CallRow)
+            .where(CallRow.ended_at.is_not(None))
+            .order_by(CallRow.started_at.desc())
+            .limit(_SUMMARY_LIMIT)
+        )
+    )
+    ids = [call.call_id for call in calls]
+    turns: dict[str, list[dict[str, Any]]] = {}
+    last_caller: dict[str, str] = {}
+    if ids:
+        for call_id, metrics in (
+            await session.execute(
+                select(TurnRow.call_id, TurnRow.metrics).where(
+                    TurnRow.call_id.in_(ids), TurnRow.metrics.is_not(None)
+                )
+            )
+        ).all():
+            if isinstance(metrics, dict):
+                turns.setdefault(call_id, []).append(metrics)
+        said = (
+            await session.execute(
+                select(CallEventRow.call_id, CallEventRow.payload)
+                .where(CallEventRow.event_type == "utterance", CallEventRow.call_id.in_(ids))
+                .order_by(CallEventRow.ts)
+            )
+        ).all()
+        for call_id, payload in said:
+            if isinstance(payload, dict) and payload.get("role") == "user":
+                last_caller[call_id] = str(payload.get("text") or "")
+    facts = []
+    for call in calls:
+        if call.ended_at is None:
+            continue
+        facts.append(
+            CallFacts(
+                outcome=call.outcome,
+                end_reason=call.end_reason,
+                duration_s=max(0.0, (call.ended_at - call.started_at).total_seconds()),
+                last_caller_line=last_caller.get(call.call_id, ""),
+                turns=turns.get(call.call_id, []),
+            )
+        )
+    return facts
 
 
 async def _tool_counts(session: AsyncSession, call_ids: list[str]) -> dict[str, dict[str, int]]:

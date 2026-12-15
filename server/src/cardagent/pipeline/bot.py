@@ -207,6 +207,9 @@ async def run_bot(
 
     def note_said(role: str, message: Any) -> None:
         text = (getattr(message, "content", None) or "").strip()
+        keep = getattr(getattr(deps, "memory", None), "note_caller_line", None)
+        if role == "user" and text and callable(keep):
+            keep(text)
         emit_said = getattr(getattr(deps, "telemetry", None), "emit", None)
         if text and callable(emit_said):
             emit_said(
