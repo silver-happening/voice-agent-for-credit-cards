@@ -1,4 +1,4 @@
-"""Turn a spoken callback time into a UTC instant inside 9am-8pm India time."""
+"""Turn a spoken callback time into a UTC instant inside 9am-6pm India time."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import dateparser
 
 IST = ZoneInfo("Asia/Kolkata")
 _OPEN = time(9, 0)
-_CLOSE = time(20, 0)
+_CLOSE = time(18, 0)
 
 _PARSO = re.compile(r"\bparso\b")
 _KAL = re.compile(r"\bkal\b")
@@ -38,7 +38,7 @@ def parse_callback_time(
     """Return the callback instant in UTC.
 
     ``now`` is the current instant. The phrase is read in ``timezone``.
-    The result must be in the future and between 09:00 and 20:00 India time.
+    The result must be in the future and between 09:00 and 18:00 India time.
     """
     if not isinstance(text, str) or not text.strip():
         raise CallbackTimeError("invalid_time", "Say a day and a time for the callback.")
@@ -71,7 +71,7 @@ def parse_callback_time(
     if india < _OPEN or india > _CLOSE:
         raise CallbackTimeError(
             "outside_hours",
-            "Callbacks are between 9am and 8pm India time.",
+            "Callbacks are between 9am and 6pm India time. Ask for a time in that window.",
         )
     return instant
 

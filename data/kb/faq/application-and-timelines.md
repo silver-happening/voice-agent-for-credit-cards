@@ -26,7 +26,7 @@ Do not collect PAN, Aadhaar, the full card number, CVV, or OTP on this call. The
 ## Q: Can someone who already has an HDFC card apply for a second one?
 chunk_id: faq-apply-second-card
 
-No. A customer who already holds an HDFC Bank credit card is not offered a second card. An upgrade needs explicit consent. A service request is not turned into a sale.
+Yes. A customer who already holds an HDFC Bank credit card can apply for another one. The bank still reviews every application. An upgrade needs explicit consent. A service request is not turned into a sale.
 
 ## Q: How does the Pixel Play deposit-backed application start?
 chunk_id: faq-apply-pixel-fd

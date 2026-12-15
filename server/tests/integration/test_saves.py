@@ -135,6 +135,15 @@ async def test_saves_write_profile_lead_callback_and_consent(db: MemoryDatabase)
             now=NOW,
         )
         assert late["error"]["code"] == "outside_hours"
+        garbled = await schedule_callback(
+            session,
+            customer_id=customer.id,
+            call_id=call.call_id,
+            phone="+919876543210",
+            preferred_time_text="whenever, you know",
+            now=NOW,
+        )
+        assert garbled["ok"] is True
 
         consent = await set_consent(
             session,
@@ -155,7 +164,7 @@ async def test_saves_write_profile_lead_callback_and_consent(db: MemoryDatabase)
         await session.commit()
 
 
-async def test_second_card_and_open_case_are_refused(db: MemoryDatabase) -> None:
+async def test_open_case_is_refused_but_a_card_holder_can_apply(db: MemoryDatabase) -> None:
     async with db.session() as session:
         customer = await CustomerRepo(session).get_or_create_by_visitor(uuid7())
         visitor = customer.visitor_id or ""
@@ -176,7 +185,7 @@ async def test_second_card_and_open_case_are_refused(db: MemoryDatabase) -> None
             consent_contact=True,
             disclosures_given=set(DISCLOSED),
         )
-        assert refused["error"]["code"] == "second_card_refused"
+        assert refused["ok"] is True
         await update_customer_profile(
             session,
             customer_id=customer.id,

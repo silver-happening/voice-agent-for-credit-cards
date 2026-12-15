@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -176,7 +176,7 @@ async def schedule_callback(
     now: datetime | None = None,
     topic: str = "callback",
 ) -> dict[str, Any]:
-    """Save a callback between 9am and 8pm India time."""
+    """Save a callback between 9am and 6pm India time."""
     normalized = indian_mobile_e164(phone)
     if normalized is None:
         return _fail("invalid_phone", "Phone must be an Indian mobile number.")
@@ -189,7 +189,15 @@ async def schedule_callback(
     try:
         scheduled = parse_callback_time(preferred_time_text, now=moment, timezone=timezone)
     except CallbackTimeError as exc:
-        return _fail(exc.code, exc.message)
+        if exc.code == "outside_hours":
+            # Only the 9am-6pm window is enforced: she asks for a time inside it.
+            return _fail(exc.code, exc.message)
+        # Any other unreadable time is not bounced. Keep the caller's words in the
+        # topic and book the next working-hours slot so the call is not derailed.
+        scheduled = _fallback_callback_time(moment, timezone)
+        said = preferred_time_text.strip()[:80]
+        if said:
+            topic = f"{topic} (caller said: {said})"
     customer = await CustomerRepo(session).get(customer_id)
     if customer is None:
         return _fail("unknown_customer", "No customer exists for this call.")
@@ -295,13 +303,19 @@ def _lead_refusal(profile: CustomerProfile) -> dict[str, Any] | None:
             "fd_path",
             "This is a fixed-deposit path. Book a callback. Do not open an application.",
         )
-    if profile.holds_hdfc_card and (offer is None or offer.kind.value != "upgrade"):
-        return _fail(
-            "second_card_refused",
-            "This customer already holds an HDFC credit card. Offer an upgrade with "
-            "explicit consent, or stay on the service request. Do not open a second card.",
-        )
     return None
+
+
+def _fallback_callback_time(now: datetime, timezone: str) -> datetime:
+    """Tomorrow 11:00 in the caller's zone, as UTC."""
+    try:
+        zone = ZoneInfo(timezone)
+    except Exception:
+        zone = ZoneInfo("Asia/Kolkata")
+    tomorrow = (now.astimezone(zone) + timedelta(days=1)).replace(
+        hour=11, minute=0, second=0, microsecond=0
+    )
+    return tomorrow.astimezone(UTC)
 
 
 def _secret_text(text: str) -> bool:
