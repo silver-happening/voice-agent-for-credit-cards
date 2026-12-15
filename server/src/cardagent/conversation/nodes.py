@@ -65,23 +65,55 @@ TOOLS: dict[StageReached, frozenset[str]] = {
     StageReached.wrap_up: frozenset({"end_call", "set_consent", "forward_request"}),
 }
 
+# What move_stage tells her about each stage she can move to: when to pick it.
+STAGE_GUIDE: dict[StageReached, str] = {
+    StageReached.discovery: (
+        "the caller has not yet said what they want from a card (benefits, or what they "
+        "spend on). Use it to ask one question about that."
+    ),
+    StageReached.recommend: (
+        "the caller has said what they want from a card, or changes what they want. "
+        "Call recommend_cards, then pitch the card it puts first. Pass its card_id."
+    ),
+    StageReached.explain: (
+        "the caller asks about the card you pitched, or names a card. Pass card_id."
+    ),
+    StageReached.objection: (
+        "the caller pushes back on the card (fee, interest rate, not sure). Pass card_id."
+    ),
+    StageReached.close: (
+        "the caller wants to apply or go ahead. Pass card_id. Refused until annual_fee, "
+        "interest_rate and kfs_mitc have all been said."
+    ),
+    StageReached.service: (
+        "the caller has a service request or a complaint (lost card, dispute, limit, "
+        "closure, address change). No card pitch."
+    ),
+    StageReached.wrap_up: (
+        "the caller says goodbye, says stop or not interested, or the call is done. "
+        "Then say one short goodbye and call end_call."
+    ),
+}
+
 _TASKS: dict[StageReached, str] = {
     StageReached.greeting: (
-        "The greeting has already been spoken. Listen, then choose the next stage: "
-        "a few questions, one card, a service request, or an explanation. "
+        "The greeting has already been spoken. Listen, then call move_stage: "
+        "to recommend if the caller already says what they want from a card, to discovery "
+        "if not, to service for a service request or complaint, to explain if they name a "
+        "card, to wrap_up if they want to stop. "
         "Do not ask for a detail that is already known, and do not greet again."
     ),
     StageReached.discovery: (
         "Answer what the caller just asked first, in a sentence or two. "
-        "If it is a service request or a complaint, move to the service stage. "
-        "Otherwise decide by what the caller has told you they want from a card: "
-        "cashback, rewards points, low interest, airport lounge access, a low fee, an easy "
-        "fee waiver, low forex markup, a premium card, a first card, or what they spend on "
-        "(travel, dining, groceries, fuel, online shopping, bills). "
+        "If it is a service request or a complaint, call move_stage to service. "
+        "Otherwise count what the caller has told you they want from a card: a benefit, "
+        "or what they spend on. recommend_cards lists the tags. "
         "If they have named two or more, do not ask anything else. Call recommend_cards "
-        "now with the matching tags, then move to the recommend stage. "
-        "If they have named fewer than two, ask one question about what they want from a "
-        "card, then wait. You never pick a card yourself: only recommend_cards does."
+        "now with those tags, then call move_stage to recommend. "
+        "If they have named one, ask one question about what else matters to them, then "
+        "wait; if they add nothing, call recommend_cards with the one you have. "
+        "If they have named none, ask what they want from a card, then wait. "
+        "You never pick a card yourself: only recommend_cards does."
     ),
     StageReached.recommend: (
         "Call recommend_cards with tags for what the caller wants, and talk about the card "
@@ -97,8 +129,11 @@ _TASKS: dict[StageReached, str] = {
         "forward_request. Do not pitch a card and do not open an application."
     ),
     StageReached.explain: (
-        "Answer from the catalog. State the annual fee, the interest rate, and that "
-        "the key fact statement will be shared, before any contact details. "
+        "Answer only the question the caller just asked, from the catalog, using what the "
+        "call so far already covers. Start with the answer itself: do not open by "
+        "restating the card, its rewards, or its fees unless they asked for them again. "
+        "If they ask a follow-up, give the one new fact. If the detail is not in the card "
+        "figures and you have not said it yet, call get_card_details for just that field. "
         "You choose how to say whether they may qualify. Never say they are approved."
     ),
     StageReached.objection: (
@@ -108,13 +143,23 @@ _TASKS: dict[StageReached, str] = {
     StageReached.close: (
         "The fee, the interest rate, and the key fact statement are already said. "
         "Do not ask for or read back the phone number: it is already on the record. "
-        "Save a lead only if they agree to be contacted, "
-        "or book a callback between 9am and 6pm India time, or stop."
+        "If they want to apply, ask for their full name if you do not have it, then call "
+        "capture_lead. If they are not ready, offer a callback: ask only for a time "
+        "between 9am and 6pm India time, then call schedule_callback. Ask for neither "
+        "twice."
     ),
     StageReached.wrap_up: (
         "The caller is done. Thank them in one or two short sentences, then end the call."
     ),
 }
+
+
+_NO_REPEAT = (
+    "Whatever the stage: read the call so far first. Never repeat a question, a "
+    "statement, or a request for consent that is already there. Answer what they just "
+    "said, then add only what is new. Stay on the card and the caller's request; do not "
+    "bring up other topics."
+)
 
 
 def allowed_tools(stage: StageReached) -> frozenset[str]:
@@ -143,7 +188,10 @@ def task_message(state: CallState, *, card_name: str | None = None) -> str:
         if upcoming is None:
             parts.append("No discovery questions are left.")
         else:
-            parts.append(f"Only after the card is chosen, if it still helps: {upcoming[1]}")
+            parts.append(
+                "Ask at most one question this turn, and none if the caller just asked "
+                f"something. Only after the card is chosen, if it still helps: {upcoming[1]}"
+            )
     if state.active_card_id and state.stage in {
         StageReached.recommend,
         StageReached.explain,
@@ -152,8 +200,19 @@ def task_message(state: CallState, *, card_name: str | None = None) -> str:
     }:
         name = card_name or state.active_card_id
         parts.append(f"The card is {name}.")
-    if state.stage is StageReached.explain and not disclosures_done(state):
-        parts.append("Those three lines are not all said yet.")
+    if state.stage is StageReached.explain:
+        if disclosures_done(state):
+            parts.append(
+                "The fee, the interest rate, and the key fact statement are already said. "
+                "Do not say them again."
+            )
+        else:
+            parts.append(
+                "Before any contact details, the annual fee, the interest rate, and the key "
+                "fact statement must be said once. Say only the ones not said yet, and "
+                "pass them in said when you call move_stage."
+            )
     if state.stage is StageReached.objection:
         parts.append(f"This is attempt {state.objection_attempts} of 2.")
+    parts.append(_NO_REPEAT)
     return " ".join(parts)

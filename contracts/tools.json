@@ -237,7 +237,7 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "description": "Tags for what the caller asked for, from the list. Ask one question first if you have fewer than two.",
+              "description": "Tags for what the caller asked for, from the list. Pass two or more. With only one, ask one question about what else they want first; if they add nothing, pass the one you have.",
               "items": {
                 "type": "string",
                 "enum": [
@@ -334,7 +334,7 @@
       "type": "function",
       "function": {
         "name": "get_card_details",
-        "description": "Return exact catalog fields for one card. Amounts are rupees. A null amount is not published. Does not decide eligibility.",
+        "description": "Return exact catalog fields for one card. Call it only when the caller asks for a detail that is not in the card figures in the system prompt and that you have not already said earlier in this call. Do not call it for a fee, interest rate, forex markup, reward rate, lounge count or age range: those are already in the prompt. Amounts are rupees. A null amount is not published. Does not decide eligibility.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
@@ -352,7 +352,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "description": "Catalog field names to return. Omit to return the whole card."
+              "description": "Only the field names the caller asked about. published_eligibility (minimum age and income, employment types, whether a fixed deposit is needed), highlights, highlights_hi (Hindi), rewards, joining_fee_inr, annual_fee_waiver_spend_inr. Omit to return the whole card."
             }
           },
           "required": [
@@ -392,7 +392,7 @@
       "type": "function",
       "function": {
         "name": "capture_lead",
-        "description": "Save a lead after the caller explicitly agrees. consent_contact must be true, phone must be an Indian mobile, and the annual fee, interest rate, and key fact statement must already have been stated. Refuses a second HDFC card unless the offer is an upgrade, and refuses an open service or complaint.",
+        "description": "Save a lead when the caller says they want to apply for the card. Needs their full name. The annual fee, interest rate, and key fact statement must already have been stated. Refuses a second HDFC card unless the offer is an upgrade, and refuses an open service or complaint.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
@@ -421,16 +421,11 @@
             "city": {
               "type": "string",
               "minLength": 1
-            },
-            "consent_contact": {
-              "type": "boolean",
-              "description": "True only after the caller agrees to be contacted. False is refused."
             }
           },
           "required": [
             "card_id",
-            "full_name",
-            "consent_contact"
+            "full_name"
           ]
         }
       }
@@ -491,7 +486,7 @@
       "type": "function",
       "function": {
         "name": "end_call",
-        "description": "End the call when the caller asks to hang up. Say a short goodbye first. The line closes 3 seconds after the goodbye finishes playing, unless the caller speaks again.",
+        "description": "End the call after a goodbye: reason user_hangup when the caller asked to stop, agent_end when you are finishing. Say a short goodbye first. The line closes 3 seconds after the goodbye finishes playing, unless the caller speaks again.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
@@ -555,10 +550,6 @@
             "email": {
               "type": "string",
               "description": "The caller's email for the document list, if they gave one."
-            },
-            "consent_contact": {
-              "type": "boolean",
-              "description": "True only after the caller agreed to be contacted. Not needed for privacy_request."
             },
             "preferred_time_text": {
               "type": "string",

@@ -74,22 +74,9 @@ async def test_saves_write_profile_lead_callback_and_consent(db: MemoryDatabase)
             card_id="hdfc-millennia",
             full_name="Ada Sharma",
             phone="9876543210",
-            consent_contact=True,
             disclosures_given=set(),
         )
         assert early["error"]["code"] == "disclosures_missing"
-
-        no_contact = await capture_lead(
-            session,
-            customer_id=customer.id,
-            call_id=call.call_id,
-            card_id="hdfc-millennia",
-            full_name="Ada Sharma",
-            phone="+919876543210",
-            consent_contact=False,
-            disclosures_given=set(DISCLOSED),
-        )
-        assert no_contact["error"]["code"] == "consent_contact_required"
 
         lead = await capture_lead(
             session,
@@ -98,7 +85,6 @@ async def test_saves_write_profile_lead_callback_and_consent(db: MemoryDatabase)
             card_id="hdfc-millennia",
             full_name="Ada Sharma",
             phone="9876543210",
-            consent_contact=True,
             disclosures_given=set(DISCLOSED),
             city="Pune",
         )
@@ -111,7 +97,6 @@ async def test_saves_write_profile_lead_callback_and_consent(db: MemoryDatabase)
             card_id="hdfc-millennia",
             full_name="Ada Sharma",
             phone="+919876543210",
-            consent_contact=True,
             disclosures_given=set(DISCLOSED),
         )
         assert again["data"]["lead_id"] == lead["data"]["lead_id"]
@@ -182,7 +167,6 @@ async def test_open_case_is_refused_but_a_card_holder_can_apply(db: MemoryDataba
             card_id="hdfc-millennia",
             full_name="Ada Sharma",
             phone="+919876543210",
-            consent_contact=True,
             disclosures_given=set(DISCLOSED),
         )
         assert refused["ok"] is True
@@ -201,7 +185,6 @@ async def test_open_case_is_refused_but_a_card_holder_can_apply(db: MemoryDataba
             card_id="hdfc-millennia",
             full_name="Ada Sharma",
             phone="+919876543210",
-            consent_contact=True,
             disclosures_given=set(DISCLOSED),
         )
         assert complaint["error"]["code"] == "service_call"

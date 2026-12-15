@@ -46,7 +46,14 @@ from cardagent.conversation.flow import (
     record_answer,
     transition,
 )
-from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, next_question, task_message
+from cardagent.conversation.nodes import (
+    DECISION_TOOLS,
+    EDGES,
+    STAGE_GUIDE,
+    allowed_tools,
+    next_question,
+    task_message,
+)
 from cardagent.conversation.state import QUESTIONS, CallState
 from cardagent.evals.outcome import final_outcome
 from cardagent.evals.store import store_score
@@ -108,6 +115,14 @@ def greeting_extra(
     return None
 
 
+_DONE_LABELS = {
+    "set_consent": "consent recorded",
+    "capture_lead": "contact permission given and lead saved",
+    "schedule_callback": "callback booked",
+    "forward_request": "request passed to a specialist",
+}
+
+
 def _told_line(told: dict[str, Any]) -> str:
     """What the caller has said on this call, so the model sees it at once."""
     parts: list[str] = []
@@ -141,6 +156,8 @@ class LiveCall:
         self.call_stored = False
         self._shown_question: str | None = None
         self.told: dict[str, Any] = {}
+        # Things already done by a tool on this call, so the prompt can say not to redo them.
+        self.done: list[str] = []
         # Cards move_stage may pick: ranked by recommend_cards, named by the caller, or
         # the offer already on their record. The card in view is always allowed too.
         self.ranked: set[str] = set()
@@ -180,6 +197,11 @@ class LiveCall:
         task = task_message(self.state, card_name=name)
         told = _told_line(self.told)
         notes = f"{self.memory_text}\n{told}" if told else self.memory_text
+        if self.done:
+            notes += (
+                f"\nAlready done on this call: {', '.join(self.done)}. "
+                "Do not ask for these again."
+            )
         return f"{MARKER}{notes}\n\nCurrent stage:\n{task}"
 
     def refresh_prompt(self, context: LLMContext) -> None:
@@ -215,21 +237,30 @@ class LiveCall:
                     handler=self.handle,
                 )
             )
+        here = self.state.stage
+        targets = [stage for stage in StageReached if stage in EDGES[here]]
+        if not targets:
+            return schemas  # wrap_up: nowhere left to go
+        guide = "\n".join(f"- {stage.value}: {STAGE_GUIDE[stage]}" for stage in targets)
         schemas.append(
             FunctionSchema(
                 name="move_stage",
                 description=(
-                    "Move to the stage you choose. You choose whether this is a sale or a "
-                    "complaint and when to stop. The card is the one recommend_cards put "
-                    "first. Pass its card_id when you pick one card. "
-                    "Pass said when you have spoken annual_fee, interest_rate, or kfs_mitc. "
-                    "Close is refused until all three have been said."
+                    f"The call is in the {here.value} stage. Call move_stage whenever the "
+                    "caller's purpose changes, before you reply. Never say a stage name "
+                    "aloud. Each stage gives you different tools, so if a tool you need is "
+                    "not in your list, move to the stage that has it first. "
+                    "Stages you can move to from here:\n"
+                    f"{guide}\n"
+                    "Pass card_id only for a card recommend_cards ranked or the caller "
+                    "named. Pass said with annual_fee, interest_rate or kfs_mitc as soon "
+                    "as you have spoken them."
                 ),
                 properties={
                     "stage": {
                         "type": "string",
-                        "enum": [stage.value for stage in StageReached],
-                        "description": "The stage you choose.",
+                        "enum": [stage.value for stage in targets],
+                        "description": "The stage to move to, from the list above.",
                     },
                     "card_id": {
                         "type": "string",
@@ -433,6 +464,11 @@ class LiveCall:
             self.refresh_prompt(params.context)
         elif params.function_name == "update_customer_profile":
             self.refresh_prompt(params.context)
+        elif result.get("ok") and params.function_name in _DONE_LABELS:
+            label = _DONE_LABELS[params.function_name]
+            if label not in self.done:
+                self.done.append(label)
+            self.refresh_prompt(params.context)
         await params.result_callback(result)
         if result.get("ok") and params.function_name == "end_call":
             if self.on_end_call is not None:
@@ -623,7 +659,6 @@ class LiveCall:
                 card_id=card_id,
                 full_name=str(args.get("full_name", "")),
                 phone=str(args.get("phone") or self.caller_phone or ""),
-                consent_contact=args.get("consent_contact") is True,
                 disclosures_given=said,
                 email=args.get("email") if isinstance(args.get("email"), str) else None,
                 city=args.get("city") if isinstance(args.get("city"), str) else None,

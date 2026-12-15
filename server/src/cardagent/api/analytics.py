@@ -1,7 +1,7 @@
 """Public reads of finished calls for the analytics page.
 
 The page shows reply time, whether the figures matched the card, and whether
-the rules held. Quality grades stay empty until a judge scores the call.
+the rules held. Quality grades are filled in by the judge after the call ends.
 A missing database returns an empty list and does not raise.
 """
 
@@ -16,7 +16,8 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from cardagent.api.metrics import CallFacts, build_summary, load_pricing
+from cardagent.api.metrics import CallFacts, build_summary, load_pricing, overall_grade
+from cardagent.evals.judge import SCORE_NAMES
 from cardagent.evals.outcome import final_outcome
 from cardagent.memory.models import (
     CallbackRow,
@@ -129,7 +130,18 @@ async def read_call_facts(session: AsyncSession) -> list[CallFacts]:
     ids = [call.call_id for call in calls]
     turns: dict[str, list[dict[str, Any]]] = {}
     last_caller: dict[str, str] = {}
+    grades: dict[str, dict[str, int | None]] = {}
     if ids:
+        for call_id, document in (
+            await session.execute(
+                select(CallEvalRow.call_id, CallEvalRow.document).where(
+                    CallEvalRow.call_id.in_(ids)
+                )
+            )
+        ).all():
+            scores = document.get("scores") if isinstance(document, dict) else None
+            if isinstance(scores, dict):
+                grades[call_id] = {key: _grade(scores.get(key)) for key in SCORE_NAMES}
         for call_id, metrics in (
             await session.execute(
                 select(TurnRow.call_id, TurnRow.metrics).where(
@@ -160,6 +172,7 @@ async def read_call_facts(session: AsyncSession) -> list[CallFacts]:
                 duration_s=max(0.0, (call.ended_at - call.started_at).total_seconds()),
                 last_caller_line=last_caller.get(call.call_id, ""),
                 turns=turns.get(call.call_id, []),
+                grades=grades.get(call.call_id),
             )
         )
     return facts
@@ -463,6 +476,7 @@ def _score(document: dict[str, Any] | None) -> dict[str, Any] | None:
         "reply": _reply(document),
         "figures": _figures(document),
         "rules": _rules(document),
+        "overall": overall_grade({key: _grade(scores.get(key)) for key in SCORE_NAMES}),
         "quality": {
             "recommendation_fit": _grade(scores.get("recommendation_fit")),
             "clarity_brevity": _grade(scores.get("clarity_brevity")),

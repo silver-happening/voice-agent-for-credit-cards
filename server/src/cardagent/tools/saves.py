@@ -90,18 +90,12 @@ async def capture_lead(
     card_id: str,
     full_name: str,
     phone: str,
-    consent_contact: bool,
     disclosures_given: set[str],
     email: str | None = None,
     city: str | None = None,
     catalog: Catalog | None = None,
 ) -> dict[str, Any]:
-    """Save a lead after contact consent and the three disclosures."""
-    if consent_contact is not True:
-        return _fail(
-            "consent_contact_required",
-            "Ask the caller to agree to be contacted before saving a lead.",
-        )
+    """Save a lead once the caller wants to apply and the disclosures were said."""
     if contains_secret(full_name) or contains_secret(city) or contains_secret(email):
         return _fail(
             "pii_refused",

@@ -53,6 +53,7 @@ export type CallScore = {
   figures: Figures;
   rules: { held: boolean | null; violations: RuleBreak[] };
   quality: QualityGrades;
+  overall?: number | null;
   note: string;
 };
 
@@ -134,7 +135,20 @@ export type StageLatency = {
   p90_ms: number | null;
 };
 
+export type QualityRow = {
+  key: string;
+  label: string;
+  average: number | null;
+  count: number;
+};
+
 export type Summary = {
+  quality?: {
+    judged: number;
+    overall: number | null;
+    acceptable: { yes: number; no: number };
+    grades: QualityRow[];
+  };
   latency: {
     replies: number;
     p50_ms: number | null;

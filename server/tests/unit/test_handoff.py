@@ -32,11 +32,10 @@ def test_forward_request_lists_every_kind_except_apply_and_callback() -> None:
     assert "apply" not in allowed and "callback" not in allowed
 
 
-def test_privacy_needs_no_contact_consent_and_the_rest_do() -> None:
-    assert KINDS["privacy_request"].needs_contact_consent is False
-    assert all(
-        spec.needs_contact_consent for kind, spec in KINDS.items() if kind != "privacy_request"
-    )
+def test_forward_request_asks_for_no_contact_consent() -> None:
+    schema = _contract_tools()["forward_request"]
+    assert "consent_contact" not in schema["parameters"]["properties"]
+    assert "consent_contact" not in _contract_tools()["capture_lead"]["parameters"]["properties"]
 
 
 def test_documents_follow_employment_and_never_ask_an_existing_holder_again() -> None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cardagent.contracts.call_schema import StageReached
+from cardagent.conversation.flow import transition
 from cardagent.conversation.state import DISCLOSURES
 from cardagent.guardrails.output import SentenceGuard
 from cardagent.knowledge.catalog import load_catalog
@@ -187,3 +188,38 @@ async def test_a_saved_profile_field_reaches_the_prompt_at_once() -> None:
 
     prompt = str(context.messages[0]["content"])
     assert "Told on this call: employment type student" in prompt
+
+
+def _move_stage(call: LiveCall):
+    return next(schema for schema in call.tool_schemas() if schema.name == "move_stage")
+
+
+def test_move_stage_offers_only_the_stages_legal_from_here_with_when_to_pick_each() -> None:
+    call = _call()
+    spec = _move_stage(call)
+    offered = spec.properties["stage"]["enum"]
+    assert "greeting" not in offered
+    assert set(offered) == {"discovery", "recommend", "service", "explain", "wrap_up"}
+    for stage in offered:
+        assert f"- {stage}:" in spec.description
+    assert "in the greeting stage" in spec.description
+    # the stage changes, so the offer must change with it
+    call.state = transition(call.state, StageReached.discovery)
+    assert "discovery" not in _move_stage(call).properties["stage"]["enum"]
+
+
+def test_wrap_up_has_no_move_stage() -> None:
+    call = _call()
+    call.state = transition(call.state, StageReached.wrap_up)
+    assert "move_stage" not in _names(call)
+
+
+def test_the_prompt_never_asks_the_caller_for_consent_to_be_contacted() -> None:
+    from cardagent.memory.prompts import default_system_prompt
+
+    text = default_system_prompt(CATALOG).casefold()
+    assert "ask once whether" not in text
+    assert "agree to be contacted" not in text
+    assert "never ask whether it is fine to be contacted" in text
+    assert "recommend_cards" in text and "get_card_details" in text
+    assert "that you have not already said on this call" in text

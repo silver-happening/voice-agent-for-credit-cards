@@ -200,12 +200,13 @@ def test_vad_mode_skips_smart_turn(monkeypatch) -> None:  # type: ignore[no-unty
         stt=FakeSTT(),
         llm=FakeLLM(["unused"]),
         tts=FakeTTS(),
-        settings=_settings(turn_mode="vad"),
+        settings=_settings(turn_mode="vad", user_speech_timeout_secs=1.5),
         deps=stub_deps(),
         call_id=uuid7(),
     )
     strategy = bundle.user_aggregator._params.user_turn_strategies
     assert isinstance(strategy.stop[0], SpeechTimeoutUserTurnStopStrategy)
+    assert strategy.stop[0]._user_speech_timeout == 1.5  # not tied to the 0.2 s VAD stop
 
 
 async def test_interruption_cancels_tts_and_truncates_context() -> None:

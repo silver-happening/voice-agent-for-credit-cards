@@ -88,7 +88,7 @@ def _stop_strategies(settings: Settings) -> list[Any]:
             TurnAnalyzerUserTurnStopStrategy(turn_analyzer=build_turn_analyzer(settings)),
         ]
     return [
-        SpeechTimeoutUserTurnStopStrategy(user_speech_timeout=settings.vad_stop_secs),
+        SpeechTimeoutUserTurnStopStrategy(user_speech_timeout=settings.user_speech_timeout_secs),
     ]
 
 

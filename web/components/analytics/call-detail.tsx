@@ -83,7 +83,7 @@ export function CallDetail({
               <StatPill label="Voice" value={msLabel(reply.tts_ttfb_p50_ms)} />
               <Pill tone={graded ? "info" : "neutral"}>
                 {graded
-                  ? qualityLabel(score?.quality ?? null)
+                  ? `${score?.overall != null ? `Overall ${score.overall.toFixed(1)} of 5. ` : ""}${qualityLabel(score?.quality ?? null)}`
                   : "Quality not scored"}
               </Pill>
             </div>

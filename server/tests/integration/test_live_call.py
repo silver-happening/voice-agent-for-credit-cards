@@ -55,7 +55,6 @@ async def test_live_call_stores_profile_lead_and_ending(db: MemoryDatabase) -> N
             "card_id": "hdfc-millennia",
             "full_name": "Ada Sharma",
             "phone": "+919876543210",
-            "consent_contact": True,
         },
     )
     assert lead["ok"] is True

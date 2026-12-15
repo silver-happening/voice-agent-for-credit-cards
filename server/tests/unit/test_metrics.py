@@ -102,3 +102,64 @@ def test_the_ending_is_stored_as_an_outcome() -> None:
     assert final_outcome(None, "agent_end", "no thanks") == "not_interested"
     assert final_outcome("callback_scheduled", "agent_end", "stop") == "callback_scheduled"
     assert final_outcome(None, "agent_end", "ok bye") == "info_only"
+
+
+def _graded(**grades) -> CallFacts:
+    base = {
+        "needs_discovery": None,
+        "recommendation_fit": 4,
+        "objection_handling": None,
+        "clarity_brevity": 4,
+        "tone_empathy": 4,
+        "goal_progress": 4,
+        "language_match": 4,
+    }
+    turns = grades.pop("turns", [])
+    call = _call(turns=turns)
+    call.grades = {**base, **grades}
+    return call
+
+
+def test_quality_averages_skip_not_applicable_and_ungraded_calls() -> None:
+    from cardagent.api.metrics import quality_summary
+
+    calls = [
+        _graded(recommendation_fit=5, needs_discovery=3),
+        _graded(recommendation_fit=2),
+        _call(),  # never graded: not counted
+    ]
+    quality = quality_summary(calls)
+    rows = {row["key"]: row for row in quality["grades"]}
+    assert quality["judged"] == 2
+    assert rows["recommendation_fit"]["average"] == 3.5
+    assert rows["needs_discovery"]["average"] == 3.0
+    assert rows["needs_discovery"]["count"] == 1
+    assert rows["objection_handling"]["average"] is None
+
+
+def test_quality_counts_acceptable_calls() -> None:
+    from cardagent.api.metrics import quality_summary
+
+    calls = [
+        _graded(),
+        _graded(tone_empathy=1, goal_progress=1),  # two 1s
+        _graded(turns=[{"voice_to_voice_ms": 3500}]),  # slow reply
+    ]
+    assert quality_summary(calls)["acceptable"] == {"yes": 1, "no": 2}
+    assert quality_summary([_call()]) == {
+        "judged": 0,
+        "overall": None,
+        "acceptable": {"yes": 0, "no": 0},
+        "grades": quality_summary([_call()])["grades"],
+    }
+
+
+def test_overall_is_the_mean_of_per_call_means() -> None:
+    from cardagent.api.metrics import overall_grade, quality_summary
+
+    # call 1 mean = (4+4+4+4+4)/5 = 4.0 ; call 2 mean = (2+4+4+4+4)/5 = 3.6 -> overall 3.8
+    quality = quality_summary([_graded(), _graded(recommendation_fit=2)])
+    assert quality["overall"] == 3.8
+    assert overall_grade(_graded().grades) == 4.0
+    assert overall_grade({"tone_empathy": None}) is None
+    assert quality_summary([_call()])["overall"] is None

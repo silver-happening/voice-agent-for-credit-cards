@@ -245,7 +245,6 @@ def test_tool_argument_examples() -> None:
             "card_id": "example-cashback",
             "full_name": "Example Customer",
             "phone": "+919876543210",
-            "consent_contact": True,
         },
         "schedule_callback": {
             "phone": "+919876543210",
@@ -257,7 +256,6 @@ def test_tool_argument_examples() -> None:
         "forward_request": {
             "kind": "credit_limit",
             "summary": "Asked what limit to expect.",
-            "consent_contact": True,
         },
     }
     assert set(calls) == set(TOOL_NAMES)
@@ -271,7 +269,6 @@ def test_tool_argument_examples() -> None:
                 "card_id": "example-cashback",
                 "full_name": "Example Customer",
                 "phone": "+14155552671",
-                "consent_contact": True,
             }
         )
 

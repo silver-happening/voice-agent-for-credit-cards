@@ -13,7 +13,9 @@ from typing import Any
 
 import yaml
 
+from cardagent.evals.judge import assess_acceptable
 from cardagent.evals.outcome import final_outcome
+from cardagent.evals.score import SpokenTurn
 from cardagent.knowledge.catalog import repo_root
 
 # How a reply is split into stages. The first entry is the whole wait.
@@ -48,6 +50,7 @@ class CallFacts:
     duration_s: float
     last_caller_line: str = ""
     turns: list[dict[str, Any]] = field(default_factory=list)
+    grades: dict[str, int | None] | None = None
 
 
 def percentile(values: list[float], pct: float) -> float | None:
@@ -175,9 +178,67 @@ def cost_summary(calls: list[CallFacts], pricing: dict[str, Any]) -> dict[str, A
     }
 
 
+_GRADE_LABELS = (
+    ("needs_discovery", "Finding out needs"),
+    ("recommendation_fit", "Card fit"),
+    ("objection_handling", "Handling concerns"),
+    ("clarity_brevity", "Clarity"),
+    ("tone_empathy", "Tone"),
+    ("goal_progress", "Progress"),
+    ("language_match", "Language"),
+)
+
+
+def overall_grade(grades: dict[str, int | None] | None) -> float | None:
+    """One call's average over the grades that apply, to one decimal. None when none were given."""
+    given = [value for value in (grades or {}).values() if value is not None]
+    return round(sum(given) / len(given), 1) if given else None
+
+
+def quality_summary(calls: list[CallFacts]) -> dict[str, Any]:
+    """Average judge grades and how many graded calls were acceptable.
+
+    Only calls a judge graded count. A grade that does not apply (``None``) is left
+    out of that grade's average, not counted as a zero.
+    """
+    graded = [
+        call for call in calls if call.grades and any(v is not None for v in call.grades.values())
+    ]
+    rows = []
+    for key, label in _GRADE_LABELS:
+        values = [
+            grade
+            for call in graded
+            if call.grades is not None and (grade := call.grades.get(key)) is not None
+        ]
+        average = round(sum(values) / len(values), 1) if values else None
+        rows.append({"key": key, "label": label, "average": average, "count": len(values)})
+    acceptable = 0
+    for call in graded:
+        timed = [
+            SpokenTurn(
+                index=index,
+                role="timing",
+                text="",
+                voice_to_voice_ms=_number(metrics.get("voice_to_voice_ms")),
+            )
+            for index, metrics in enumerate(call.turns)
+        ]
+        ok, _reasons = assess_acceptable(call.grades or {}, timed)
+        acceptable += 1 if ok else 0
+    per_call = [mean for call in graded if (mean := overall_grade(call.grades)) is not None]
+    return {
+        "judged": len(graded),
+        "overall": round(sum(per_call) / len(per_call), 1) if per_call else None,
+        "acceptable": {"yes": acceptable, "no": len(graded) - acceptable},
+        "grades": rows,
+    }
+
+
 def build_summary(calls: list[CallFacts], pricing: dict[str, Any]) -> dict[str, Any]:
     return {
         "latency": latency_summary(calls),
+        "quality": quality_summary(calls),
         "outcomes": outcome_summary(calls),
         "cost": cost_summary(calls, pricing),
     }

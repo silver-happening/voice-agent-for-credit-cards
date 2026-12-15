@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 from cardagent.contracts.turn_schema import Role, Turn
 from cardagent.knowledge.catalog import load_catalog
 from cardagent.memory.models import CallEvalRow, CallRow
@@ -27,7 +29,10 @@ def _params() -> CallStartParams:
     )
 
 
-async def test_finishing_a_call_stores_the_score(db: MemoryDatabase) -> None:
+async def test_finishing_a_call_stores_the_score(
+    db: MemoryDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("JUDGE_ENABLED", "0")
     call = LiveCall(CATALOG, factory=db.factory)
     params = _params()
     await call.open(params)

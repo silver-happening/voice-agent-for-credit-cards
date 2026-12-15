@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { AnalyticsSections } from "@/components/analytics/analytics-sections";
@@ -59,5 +59,52 @@ describe("analytics sections", () => {
     expect(screen.getByText("After 30 seconds")).toBeInTheDocument();
     expect(screen.getByText("₹3.46")).toBeInTheDocument();
     expect(screen.getByText("sarvam-105b-conversations")).toBeInTheDocument();
+  });
+
+  it("shows graded quality with averages and acceptable calls", () => {
+    render(
+      <AnalyticsSections
+        summary={{
+          ...summary,
+          quality: {
+            judged: 4,
+            overall: 3.8,
+            acceptable: { yes: 3, no: 1 },
+            grades: [
+              {
+                key: "recommendation_fit",
+                label: "Card fit",
+                average: 4.25,
+                count: 4,
+              },
+              {
+                key: "objection_handling",
+                label: "Handling concerns",
+                average: null,
+                count: 0,
+              },
+              {
+                key: "tone_empathy",
+                label: "Tone",
+                average: 5,
+                count: 2,
+              },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText("3.8 of 5")).toBeInTheDocument();
+    expect(screen.getByText("75%")).toBeInTheDocument();
+    expect(screen.getByText("3 of 4 graded calls")).toBeInTheDocument();
+    expect(screen.queryByText("Calls graded")).not.toBeInTheDocument();
+    expect(screen.getByText("4.3")).toBeInTheDocument();
+    const quality = within(
+      screen.getByRole("region", { name: "Call quality" }),
+    );
+    expect(quality.getByText("–")).toBeInTheDocument();
+    expect(quality.getByText("5")).toBeInTheDocument();
+    expect(screen.queryByText(/calls\)/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Not scored yet/)).not.toBeInTheDocument();
   });
 });
