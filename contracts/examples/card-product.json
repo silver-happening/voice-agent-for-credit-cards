@@ -91,6 +91,9 @@
   "target_segments": [
     "online_shopping"
   ],
+  "benefit_tags": [
+    "online_shopping"
+  ],
   "key_disclosures": [
     "These fees are schema examples, not a bank offer."
   ],

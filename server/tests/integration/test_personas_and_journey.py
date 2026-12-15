@@ -88,6 +88,7 @@ async def test_tool_and_stage_steps_are_stored_in_order(db: MemoryDatabase) -> N
     async def done(result: dict[str, Any]) -> None:
         results.append(result)
 
+    live.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     call = SimpleNamespace(
         function_name="move_stage",
         arguments={"stage": "explain", "card_id": "hdfc-millennia"},

@@ -64,6 +64,7 @@ from cardagent.pipeline.turn_hook import TurnHook
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
 from cardagent.tools.handoff import forward_request, record_handoff
+from cardagent.tools.recommend import match_cards, named_cards
 from cardagent.tools.saves import (
     capture_lead,
     contains_secret,
@@ -129,6 +130,11 @@ class LiveCall:
         self.furthest = StageReached.greeting
         self.customer_id: str | None = None
         self.call_stored = False
+        # Cards move_stage may pick: ranked by recommend_cards, named by the caller, or
+        # the offer already on their record. The card in view is always allowed too.
+        self.ranked: set[str] = set()
+        self.named: set[str] = set()
+        self.offer_card_id: str | None = None
         self.memory_text = "What we know about this customer: nothing yet."
         self.greeting_line: str | None = None
         self.caller_name: str | None = None
@@ -197,10 +203,11 @@ class LiveCall:
             FunctionSchema(
                 name="move_stage",
                 description=(
-                    "Move to the stage you choose. You choose the card, whether this is "
-                    "a sale or a complaint, and when to stop. Pass card_id when you pick "
-                    "one card. Pass said when you have spoken annual_fee, interest_rate, "
-                    "or kfs_mitc. Close is refused until all three have been said."
+                    "Move to the stage you choose. You choose whether this is a sale or a "
+                    "complaint and when to stop. The card is the one recommend_cards put "
+                    "first. Pass its card_id when you pick one card. "
+                    "Pass said when you have spoken annual_fee, interest_rate, or kfs_mitc. "
+                    "Close is refused until all three have been said."
                 ),
                 properties={
                     "stage": {
@@ -286,6 +293,7 @@ class LiveCall:
     def note_caller_line(self, text: str) -> None:
         """Keep the caller's latest words. They show whether the caller said no."""
         self.last_caller_line = text
+        self.named |= named_cards(text, self.catalog)
 
     async def finish(self, end_reason: str) -> None:
         """Store how the call ended. A missing database does not raise."""
@@ -415,6 +423,8 @@ class LiveCall:
                 )
             if name == "list_cards":
                 return self._list(args)
+            if name == "recommend_cards":
+                return self._recommend(args)
             if name == "get_card_details":
                 return self._details(args)
             if name == "update_customer_profile":
@@ -437,6 +447,9 @@ class LiveCall:
     def _move(self, args: dict[str, Any]) -> dict[str, Any]:
         card_id = args.get("card_id")
         if isinstance(card_id, str) and card_id.strip():
+            refused = self._unranked(card_id.strip())
+            if refused is not None:
+                return refused
             try:
                 self.state = choose_card(self.state, card_id.strip(), self.catalog)
             except ShapeError as exc:
@@ -486,6 +499,30 @@ class LiveCall:
         if "limit" in args:
             kwargs["limit"] = args["limit"]
         return list_cards(self.catalog, **kwargs)
+
+    def _recommend(self, args: dict[str, Any]) -> dict[str, Any]:
+        kwargs: dict[str, Any] = {}
+        if args.get("income_band_annual") is not None:
+            kwargs["income_band"] = args["income_band_annual"]
+        if "limit" in args:
+            kwargs["limit"] = args["limit"]
+        result = match_cards(self.catalog, args.get("needs"), **kwargs)
+        if result.get("ok"):
+            self.ranked.update(card["card_id"] for card in result["data"]["cards"])
+        return result
+
+    def _unranked(self, card_id: str) -> dict[str, Any] | None:
+        """Refuse a card nothing on this call points to. None means it may be chosen."""
+        if self.state.stage in {StageReached.service, StageReached.wrap_up}:
+            return None  # choose_card refuses these with its own reason
+        allowed = self.ranked | self.named | {self.state.active_card_id, self.offer_card_id}
+        if card_id in allowed or card_id not in self.catalog.ids():
+            return None  # an unknown id gets the unknown_card reason from choose_card
+        return _fail(
+            "card_not_ranked",
+            "Do not pick a card on your own. Call recommend_cards with what the caller "
+            "wants and pick from the cards it returns, unless the caller named this card.",
+        )
 
     def _details(self, args: dict[str, Any]) -> dict[str, Any]:
         card_id = args.get("card_id")
@@ -756,6 +793,7 @@ class LiveCall:
             if profile.open_case is not None:
                 case_line = profile.open_case.summary
             offer = profile.offer is not None
+            self.offer_card_id = profile.offer.card_id if profile.offer is not None else None
         summary = None
         if ctx.last_summaries:
             last = max(ctx.last_summaries, key=lambda item: item.started_at)

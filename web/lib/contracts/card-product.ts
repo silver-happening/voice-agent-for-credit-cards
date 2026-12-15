@@ -45,6 +45,10 @@ export interface CardProduct {
    */
   target_segments: string[];
   /**
+   * Matching tags from data/catalog/tags.yaml. Generated from the published figures by cardagent.knowledge.tags. Do not edit by hand.
+   */
+  benefit_tags: string[];
+  /**
    * @minItems 1
    */
   key_disclosures: string[];

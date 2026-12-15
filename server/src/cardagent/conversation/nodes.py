@@ -1,7 +1,9 @@
 """The stages of a call, which move is legal, and which tools each stage may use.
 
-She chooses the card, the eligibility wording, whether this is a sale or a
-complaint, and when to stop. Those choices are not tools here.
+She chooses whether this is a sale or a complaint, the eligibility wording, and when
+to stop. Those choices are not tools here. Which card fits is different: she maps what
+the caller wants to benefit tags and ``recommend_cards`` ranks the catalog in code, so
+the same needs always give the same card. She pitches the card it puts first.
 """
 
 from __future__ import annotations
@@ -9,15 +11,17 @@ from __future__ import annotations
 from cardagent.contracts.call_schema import StageReached
 from cardagent.conversation.state import QUESTIONS, CallState, disclosures_done
 
-# Scoring and an eligibility verdict stay with her. They are not offered.
-DECISION_TOOLS = frozenset({"recommend_cards", "check_eligibility"})
+# An eligibility verdict stays with her. It is not offered. Card ranking is, below.
+DECISION_TOOLS = frozenset({"check_eligibility"})
 
 _FETCH = frozenset({"list_cards", "get_card_details"})
+# Ranks the catalog for the needs she names. Only the stages that pick a card get it.
+_MATCH = frozenset({"recommend_cards"})
 _SAVE = frozenset(
     {"update_customer_profile", "set_consent", "schedule_callback", "forward_request", "end_call"}
 )
 
-# Entering these stages needs one chosen card. Choosing the card is still hers.
+# Entering these stages needs one chosen card, the one recommend_cards ranked first.
 NEEDS_CARD = frozenset({StageReached.explain, StageReached.objection, StageReached.close})
 
 EDGES: dict[StageReached, frozenset[StageReached]] = {
@@ -52,8 +56,8 @@ for _stage, _targets in list(EDGES.items()):
 
 TOOLS: dict[StageReached, frozenset[str]] = {
     StageReached.greeting: _SAVE,
-    StageReached.discovery: _FETCH | _SAVE,
-    StageReached.recommend: _FETCH | _SAVE,
+    StageReached.discovery: _FETCH | _MATCH | _SAVE,
+    StageReached.recommend: _FETCH | _MATCH | _SAVE,
     StageReached.service: _FETCH | _SAVE,
     StageReached.explain: _FETCH | _SAVE,
     StageReached.objection: frozenset({"get_card_details"}) | _SAVE,
@@ -70,12 +74,22 @@ _TASKS: dict[StageReached, str] = {
     StageReached.discovery: (
         "Answer what the caller just asked first, in a sentence or two. "
         "If it is a service request or a complaint, move to the service stage. "
-        "Otherwise ask one missing question, then wait. "
-        "When you have enough, choose one card."
+        "Otherwise decide by what the caller has told you they want from a card: "
+        "cashback, rewards points, low interest, airport lounge access, a low fee, an easy "
+        "fee waiver, low forex markup, a premium card, a first card, or what they spend on "
+        "(travel, dining, groceries, fuel, online shopping, bills). "
+        "If they have named two or more, do not ask anything else. Call recommend_cards "
+        "now with the matching tags, then move to the recommend stage. "
+        "If they have named fewer than two, ask one question about what they want from a "
+        "card, then wait. You never pick a card yourself: only recommend_cards does."
     ),
     StageReached.recommend: (
-        "You choose which one card to talk about. Use catalog figures only. "
-        "Two or three short sentences. Do not say they are approved."
+        "Call recommend_cards with tags for what the caller wants, and talk about the card "
+        "it puts first. Do not pick a different card, and do not read tag names aloud. "
+        "Say why it fits in your own words. Pass that card_id to move_stage. If they "
+        "change what they want, call recommend_cards again. If it returns no cards, ask "
+        "what else matters to them. Use catalog figures only. Two or three short "
+        "sentences. Do not say they are approved."
     ),
     StageReached.service: (
         "This is a service request or a complaint. Answer what the catalog or the "
@@ -104,7 +118,7 @@ _TASKS: dict[StageReached, str] = {
 
 
 def allowed_tools(stage: StageReached) -> frozenset[str]:
-    """Tool names this stage may call. Decision tools are never included."""
+    """Tool names this stage may call. Eligibility verdicts are never included."""
     return TOOLS[stage]
 
 
@@ -129,7 +143,7 @@ def task_message(state: CallState, *, card_name: str | None = None) -> str:
         if upcoming is None:
             parts.append("No discovery questions are left.")
         else:
-            parts.append(upcoming[1])
+            parts.append(f"Only after the card is chosen, if it still helps: {upcoming[1]}")
     if state.active_card_id and state.stage in {
         StageReached.recommend,
         StageReached.explain,

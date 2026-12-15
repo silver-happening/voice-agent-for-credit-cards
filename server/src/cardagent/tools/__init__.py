@@ -6,7 +6,7 @@ chooses a card and stays unused by these tools.
 """
 
 from cardagent.tools.cards import card_record, get_card_details, list_cards
-from cardagent.tools.recommend import Recommendation, recommend
+from cardagent.tools.recommend import Recommendation, match_cards, recommend
 from cardagent.tools.saves import (
     capture_lead,
     end_call,
@@ -22,6 +22,7 @@ __all__ = [
     "end_call",
     "get_card_details",
     "list_cards",
+    "match_cards",
     "recommend",
     "schedule_callback",
     "set_consent",

@@ -41,6 +41,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["travel"],
+      "benefit_tags": ["travel", "reward_points", "high_reward_points", "airport_lounge", "low_forex", "premium"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit. An upgrade still needs explicit consent.",
@@ -111,6 +112,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["online_shopping"],
+      "benefit_tags": ["online_shopping", "cashback", "high_cashback", "airport_lounge", "easy_fee_waiver"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -180,6 +182,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["groceries", "bills", "fuel"],
+      "benefit_tags": ["groceries", "fuel", "bills", "reward_points", "low_annual_fee", "easy_fee_waiver", "entry_level"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -238,6 +241,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["travel", "dining"],
+      "benefit_tags": ["travel", "dining", "reward_points", "high_reward_points", "low_interest", "airport_lounge", "low_forex", "premium"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -304,6 +308,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["travel", "dining"],
+      "benefit_tags": ["travel", "dining", "low_interest", "airport_lounge", "low_forex", "premium"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -376,6 +381,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["online_shopping", "groceries"],
+      "benefit_tags": ["groceries", "online_shopping", "cashback", "high_cashback", "airport_lounge", "low_forex"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -446,6 +452,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["fuel", "groceries", "bills"],
+      "benefit_tags": ["groceries", "fuel", "bills", "reward_points", "low_annual_fee", "easy_fee_waiver", "entry_level"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -514,6 +521,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["groceries"],
+      "benefit_tags": ["groceries", "reward_points", "low_annual_fee", "easy_fee_waiver", "entry_level"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -584,6 +592,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["dining", "online_shopping"],
+      "benefit_tags": ["dining", "online_shopping", "cashback", "high_cashback", "low_annual_fee"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",
@@ -655,6 +664,7 @@
         "residency": ["IN"]
       },
       "target_segments": ["online_shopping", "dining"],
+      "benefit_tags": ["dining", "online_shopping", "cashback", "high_cashback", "low_annual_fee", "easy_fee_waiver", "entry_level"],
       "key_disclosures": [
         "Concept prototype built for HDFC Bank — not a live HDFC service. Product details are from public sources as of 2026-12-14.",
         "You may be eligible. Final approval depends on the bank's assessment and on explicit consent. This call does not approve a card or set a limit.",

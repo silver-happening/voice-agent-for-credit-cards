@@ -38,6 +38,7 @@ _SKIP_KEYS = frozenset(
         "note",
         "welcome_benefit",
         "target_segments",
+        "benefit_tags",
         "source_urls",
         "as_of",
         "last_updated",

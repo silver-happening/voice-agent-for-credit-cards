@@ -8,16 +8,22 @@ A card is only chosen from spend when its published income floor fits the
 income band on the record; a card with no published floor (invitation only)
 is never chosen from spend.
 Persona names and ``expected_*`` fields are ignored.
+
+``match_cards`` is the second entry point, for a live call. The caller states what they want,
+the model maps it to benefit tags, and this ranks the catalog by tag overlap. The same tags
+always give the same order.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from cardagent.contracts.card_product_schema import CardProduct
 from cardagent.knowledge.catalog import Catalog
+from cardagent.knowledge.tags import load_vocabulary
 
 Outcome = Literal["lead", "callback", "upgrade_consent", "info_only"]
 OfferKind = Literal["new_card", "upgrade", "fd_path"]
@@ -281,3 +287,97 @@ def _fit_reasons(fields: Mapping[str, object], card: CardProduct) -> tuple[str, 
     if matched:
         return (f"Spend matches {', '.join(matched)}.",)
     return ("Entry card. The record did not match a narrower spend segment.",)
+
+
+_MAX_MATCHES = 5
+_NO_FEE = 10**12
+
+
+def match_cards(
+    catalog: Catalog,
+    needs: object,
+    *,
+    income_band: str | None = None,
+    limit: int = 3,
+) -> dict[str, Any]:
+    """Rank cards by how many of the caller's needs their benefit tags cover.
+
+    A card is a candidate when it is not fixed-deposit backed, publishes an income floor
+    (invitation-only cards never show up) and, when an income band is given, that floor
+    is at or below the band's lower edge. Ranking is the number of needs matched, then the
+    lower annual fee, then catalog order, so equal needs always give equal results.
+    """
+    vocabulary = load_vocabulary()
+    if not isinstance(needs, list) or not needs or not all(isinstance(n, str) for n in needs):
+        return _refuse("invalid_needs", "Send needs as a non-empty list of tags.")
+    unknown = [tag for tag in needs if tag not in vocabulary]
+    if unknown:
+        valid = ", ".join(vocabulary)
+        return _refuse("unknown_tag", f"Unknown tag {', '.join(unknown)}. Use only: {valid}.")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= _MAX_MATCHES:
+        return _refuse("invalid_limit", f"limit must be a whole number from 1 to {_MAX_MATCHES}.")
+    if income_band is not None and income_band not in _BAND_FLOOR_INR:
+        return _refuse("invalid_income_band", "income_band_annual is not a known band.")
+    wanted = list(dict.fromkeys(needs))
+    fields: dict[str, object] = {} if income_band is None else {"income_band_annual": income_band}
+    ranked: list[tuple[tuple[int, int, int], CardProduct, list[str]]] = []
+    for position, card in enumerate(catalog.all()):
+        if card.eligibility.requires_fd or not _fits_income(card, fields):
+            continue
+        have = {tag.root for tag in card.benefit_tags}
+        matched = [tag for tag in wanted if tag in have]
+        if not matched:
+            continue
+        fee = card.annual_fee.amount_minor if card.annual_fee is not None else _NO_FEE
+        ranked.append(((-len(matched), fee, position), card, matched))
+    ranked.sort(key=lambda row: row[0])
+    cards = [
+        {
+            "card_id": card.id,
+            "name": card.name,
+            "matched_tags": matched,
+            "missing_tags": [tag for tag in wanted if tag not in matched],
+            "fit": _fit_line(matched, wanted),
+        }
+        for _, card, matched in ranked[:limit]
+    ]
+    return {"ok": True, "data": {"needs": wanted, "cards": cards}}
+
+
+def _fit_line(matched: list[str], wanted: list[str]) -> str:
+    said = ", ".join(tag.replace("_", " ") for tag in matched)
+    line = f"Covers {len(matched)} of {len(wanted)}: {said}."
+    missing = [tag.replace("_", " ") for tag in wanted if tag not in matched]
+    if missing:
+        line += f" Does not cover: {', '.join(missing)}."
+    return line
+
+
+def _refuse(code: str, message: str) -> dict[str, Any]:
+    return {"ok": False, "error": {"code": code, "message_for_agent": message}}
+
+
+_GENERIC_WORDS = frozenset(
+    {"hdfc", "plus", "card", "bank", "gold", "club", "black", "play", "credit"}
+)
+# How a caller or a transcript may say a card name that the id does not spell.
+_ALIASES: dict[str, tuple[str, ...]] = {
+    "hdfc-moneyback-plus": ("money back",),
+    "hdfc-indianoil": ("indian oil",),
+    "hdfc-tata-neu-infinity": ("tata neu",),
+    "hdfc-swiggy-ornge": ("orange", "swiggy"),
+    "hdfc-diners-club-black": ("diners club",),
+    "hdfc-pixel-play": ("pixel",),
+}
+
+
+def named_cards(text: str, catalog: Catalog) -> set[str]:
+    """Ids of catalog cards the caller's words name, such as "tell me about Millennia"."""
+    lowered = text.casefold()
+    found: set[str] = set()
+    for card in catalog.all():
+        keys = [part for part in card.id.split("-") if part not in _GENERIC_WORDS]
+        keys.extend(_ALIASES.get(card.id, ()))
+        if any(re.search(rf"(?<![a-z0-9]){re.escape(key)}(?![a-z0-9])", lowered) for key in keys):
+            found.add(card.id)
+    return found

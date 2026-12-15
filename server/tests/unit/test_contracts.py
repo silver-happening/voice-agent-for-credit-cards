@@ -224,9 +224,7 @@ def test_tool_partial_profile_omits_ids() -> None:
     tools = {tool["function"]["name"]: tool["function"]["parameters"] for tool in document["tools"]}
     profile = _schema("customer-profile")["properties"]
     fields = tools["update_customer_profile"]["properties"]["fields"]
-    overrides = tools["recommend_cards"]["properties"]["profile_overrides"]
     assert set(fields["properties"]) == set(profile) - {"customer_id", "visitor_id", "updated_at"}
-    assert fields["properties"] == overrides["properties"]
     for key, prop in fields["properties"].items():
         assert prop == profile[key]
     for key in FIXTURE_KEYS:
@@ -238,7 +236,7 @@ def test_tool_argument_examples() -> None:
     tools = {tool["function"]["name"]: tool["function"]["parameters"] for tool in document["tools"]}
     calls = {
         "update_customer_profile": {"fields": {"preferred_language": "en"}},
-        "recommend_cards": {},
+        "recommend_cards": {"needs": ["high_cashback", "low_annual_fee"], "limit": 3},
         "check_eligibility": {"card_id": "example-cashback"},
         "list_cards": {"query": "millennia", "limit": 5},
         "get_card_details": {"card_id": "example-cashback", "fields": ["annual_fee"]},

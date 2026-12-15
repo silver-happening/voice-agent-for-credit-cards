@@ -185,6 +185,7 @@ export const card_productChecked = {
     requires_fd: false,
   },
   target_segments: ["online_shopping"],
+  benefit_tags: ["online_shopping"],
   key_disclosures: ["These fees are schema examples, not a bank offer."],
   highlights: [
     "This is a schema example, not a live card.",

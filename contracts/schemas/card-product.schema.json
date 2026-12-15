@@ -18,6 +18,7 @@
     "fees",
     "eligibility",
     "target_segments",
+    "benefit_tags",
     "key_disclosures",
     "highlights",
     "highlights_hi",
@@ -339,6 +340,15 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "benefit_tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Matching tags from data/catalog/tags.yaml. Generated from the published figures by cardagent.knowledge.tags. Do not edit by hand.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
       }
     },
     "key_disclosures": {

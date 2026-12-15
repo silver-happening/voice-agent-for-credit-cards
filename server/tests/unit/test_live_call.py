@@ -73,6 +73,7 @@ def test_greeting_tools_exclude_a_lead_and_the_decision_tools() -> None:
 
 async def test_she_moves_to_close_only_after_the_three_lines() -> None:
     call = _call()
+    call.note_caller_line("Tell me about the Millennia card")  # a card must be ranked or named
     early = await call.dispatch(
         "move_stage",
         {"stage": "explain", "card_id": CARD},

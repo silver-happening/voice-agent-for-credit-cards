@@ -224,212 +224,59 @@
       "type": "function",
       "function": {
         "name": "recommend_cards",
-        "description": "Return the card on the record's offer when one is present. Score the catalog only when there is no offer and the call is not a service or complaint. Refuses with service_call when open_case is set. Does not read expected_top_card_id.",
+        "description": "Rank the catalog for what the caller wants. Map what they said to benefit tags and pass only those tags. Returns up to limit cards, best first, with the tags each matched and missed. The ranking is fixed: the same tags always give the same order, so pitch the first card and do not substitute another. Never read tag names aloud. Does not decide eligibility or approval. Cards that need a fixed deposit or are invitation only are never returned. Returns no cards when nothing matches; ask another question then. Tag meanings, caller phrase to tag: travel: travel, flights, hotels, trips, holidays; dining: restaurants, eating out, food delivery; groceries: groceries, supermarket, kirana, daily needs; fuel: petrol, diesel, fuel, car or bike running cost; online_shopping: online shopping, Amazon, Flipkart, apps, ecommerce; bills: bill payments, utilities, recharge, electricity; cashback: cashback, money back, direct savings; high_cashback: high cashback, best cashback, maximum savings; reward_points: reward points, points, redeem points; high_reward_points: best reward rate, lots of points on everything; low_interest: low interest, I sometimes carry a balance, cheap revolving rate; airport_lounge: airport lounge, lounge access, travel comfort; low_annual_fee: low fee, cheap card, no big annual charge; easy_fee_waiver: fee waiver, free card, waive the annual fee; low_forex: foreign spends, international use, low forex markup; premium: premium card, luxury, top-tier benefits; entry_level: first card, beginner, simple everyday card.",
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Optional profile overrides.",
+          "description": "The caller's needs as tags, and their income band when known.",
+          "required": [
+            "needs"
+          ],
           "properties": {
-            "profile_overrides": {
-              "type": "object",
-              "additionalProperties": false,
-              "description": "Optional fields the caller just corrected, for this call only. Same shape as update_customer_profile fields.",
-              "properties": {
-                "display_name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "Name already on the bank record."
-                },
-                "phone_e164": {
-                  "type": "string",
-                  "pattern": "^\\+[1-9]\\d{6,14}$",
-                  "description": "E.164 phone number, any country a bank record might carry."
-                },
-                "email": {
-                  "type": "string",
-                  "format": "email",
-                  "description": "Email address."
-                },
-                "age_band": {
-                  "type": "string",
-                  "enum": [
-                    "18-24",
-                    "25-34",
-                    "35-44",
-                    "45-59",
-                    "60+"
-                  ]
-                },
-                "employment_type": {
-                  "type": "string",
-                  "enum": [
-                    "salaried",
-                    "self_employed",
-                    "student",
-                    "retired",
-                    "homemaker"
-                  ]
-                },
-                "income_band_annual": {
-                  "type": "string",
-                  "enum": [
-                    "<3L",
-                    "3-6L",
-                    "6-12L",
-                    "12-25L",
-                    "25L+"
-                  ],
-                  "description": "Annual income band in INR lakhs."
-                },
-                "credit_score_band": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "<650",
-                    "650-749",
-                    "750+"
-                  ],
-                  "description": "none means the bank has no score on file. It is not JSON null."
-                },
-                "spend_categories": {
-                  "type": "array",
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "online_shopping",
-                      "travel",
-                      "dining",
-                      "fuel",
-                      "groceries",
-                      "bills",
-                      "business"
-                    ]
-                  }
-                },
-                "monthly_spend_band": {
-                  "type": "string",
-                  "enum": [
-                    "<10k",
-                    "10-25k",
-                    "25-50k",
-                    "50-100k",
-                    "100k+"
-                  ],
-                  "description": "Monthly card spend band, INR."
-                },
-                "existing_cards": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "A card the customer already holds, named as the bank sent it."
-                  }
-                },
-                "goals": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "preferred_language": {
-                  "type": "string",
-                  "enum": [
-                    "en",
-                    "hinglish"
-                  ]
-                },
-                "consent_marketing": {
-                  "type": "boolean"
-                },
-                "dnd_banking": {
-                  "type": "boolean",
-                  "description": "True when the customer has blocked banking promotional contact. Outbound does not start."
-                },
-                "source": {
-                  "type": "string",
-                  "enum": [
-                    "existing_customer",
-                    "web_lead",
-                    "outbound_campaign",
-                    "empty"
-                  ],
-                  "description": "Where the screen-pop came from. empty is a new visitor with no bank record."
-                },
-                "holds_hdfc_card": {
-                  "type": "boolean",
-                  "description": "True when the customer already holds an HDFC Bank credit card. A second card is not offered."
-                },
-                "offer": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "card_id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-                          "description": "Catalog card this offer is for."
-                        },
-                        "kind": {
-                          "type": "string",
-                          "enum": [
-                            "new_card",
-                            "upgrade",
-                            "fd_path"
-                          ],
-                          "description": "new_card, upgrade (needs explicit consent), or fd_path (fixed-deposit route, not an approval)."
-                        }
-                      },
-                      "required": [
-                        "card_id",
-                        "kind"
-                      ],
-                      "title": "CardOffer",
-                      "description": "Precomputed offer already on the record. The agent reads it and does not pick a different card."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Offer on the screen-pop. Null or omitted when the bank did not attach one."
-                },
-                "open_case": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "service",
-                            "complaint"
-                          ],
-                          "description": "service is a request such as a lost card. complaint is a dispute."
-                        },
-                        "summary": {
-                          "type": "string",
-                          "minLength": 1,
-                          "description": "What the case is about, in one short line."
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "summary"
-                      ],
-                      "title": "OpenCase",
-                      "description": "Open service request or complaint. The call answers it and does not cross-sell."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Open service request or complaint. Null or omitted when there is none."
-                }
+            "needs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Tags for what the caller asked for, from the list. Ask one question first if you have fewer than two.",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "travel",
+                  "dining",
+                  "groceries",
+                  "fuel",
+                  "online_shopping",
+                  "bills",
+                  "cashback",
+                  "high_cashback",
+                  "reward_points",
+                  "high_reward_points",
+                  "low_interest",
+                  "airport_lounge",
+                  "low_annual_fee",
+                  "easy_fee_waiver",
+                  "low_forex",
+                  "premium",
+                  "entry_level"
+                ]
               }
+            },
+            "income_band_annual": {
+              "type": "string",
+              "enum": [
+                "<3L",
+                "3-6L",
+                "6-12L",
+                "12-25L",
+                "25L+"
+              ],
+              "description": "Annual income band in INR lakhs, only when the caller said it. Omit otherwise."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "How many cards to return. Omit for 3."
             }
           }
         }
