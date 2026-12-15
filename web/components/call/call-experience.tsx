@@ -256,7 +256,7 @@ export function CallExperience({
             </div>
           ) : null}
         </header>
-        <section className="flex flex-1 flex-col items-center justify-center gap-7 px-6 pb-28 text-center">
+        <section className="flex flex-1 flex-col items-center justify-center gap-7 px-6 pb-28 text-center text-white">
           {live ? (
             <div className="rise-in flex flex-col items-center gap-7">
               <CallOrb phase={phase} level={muted ? 0 : level} />
@@ -264,11 +264,11 @@ export function CallExperience({
                 <p className="font-display text-[40px] leading-tight">
                   {statusWord}
                 </p>
-                <p className="mt-2 text-[15px] text-[#3d3d45]">
+                <p className="mt-2 text-[15px] text-white/85">
                   {muted ? "You are muted" : statusHint}
                 </p>
                 {stage ? (
-                  <p className="mt-1 text-xs text-[#5b5b63]">
+                  <p className="mt-1 text-xs text-white/70">
                     Stage: {stage.replaceAll("_", " ")}
                   </p>
                 ) : null}
@@ -298,7 +298,7 @@ export function CallExperience({
               <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-[68px]">
                 Talk to Dhwani
               </h1>
-              <p className="max-w-[460px] text-lg leading-relaxed text-[#2d2d35]">
+              <p className="max-w-[460px] text-lg leading-relaxed text-white/85">
                 Ask about HDFC Bank credit cards in Hindi, Hinglish or English.
                 Dhwani listens, answers and can pass you to a person.
               </p>
@@ -311,10 +311,10 @@ export function CallExperience({
                 Start call
               </button>
               {phase === "ended" ? (
-                <p className="text-sm text-[#3d3d45]">Call ended.</p>
+                <p className="text-sm text-white/85">Call ended.</p>
               ) : null}
               {failure ? (
-                <p role="alert" className="max-w-md text-sm text-[#b3261e]">
+                <p role="alert" className="max-w-md text-sm text-[#ffb4ab]">
                   {failureMessage(failure)}
                 </p>
               ) : null}

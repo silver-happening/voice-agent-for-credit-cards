@@ -7,7 +7,7 @@ export function RecordingIndicator({
 }) {
   if (declined) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-sm text-white/70" role="status">
         Recording stopped
       </p>
     );

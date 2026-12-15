@@ -8,7 +8,14 @@ from cardagent.contracts.guardrail_flag_schema import GuardrailFlag, Kind
 from cardagent.guardrails.checker import check_utterance
 from cardagent.knowledge.compliance import load_compliance
 
-_FACT = "Let me confirm that figure before I quote it."
+# Generic on purpose. The guard rotates through these so the same words are not
+# heard twice in a row on one call.
+FACT_LINES = (
+    "Let me double-check that for you.",
+    "I want to be sure about that one.",
+    "Let me verify that before I answer.",
+)
+_FACT = FACT_LINES[0]
 _PROMISE = "I can only say what is published for this card."
 _SECRET = "Please don't share that. This call doesn't need it."
 _STEER = "I can help with HDFC credit cards. What would you like to know?"

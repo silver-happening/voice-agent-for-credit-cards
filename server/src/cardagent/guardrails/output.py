@@ -16,7 +16,7 @@ from pipecat.frames.frames import (
 )
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
-from cardagent.guardrails.speak import spoken_sentence, take_sentences
+from cardagent.guardrails.speak import FACT_LINES, spoken_sentence, take_sentences
 
 Emit = Callable[..., None]
 CardId = Callable[[], str | None]
@@ -55,11 +55,16 @@ class SentenceGuard(FrameProcessor):
         self._buffer = ""
         self._head = ""
         self._first_sentence = True
+        self._fallbacks: set[str] = set()
+        self._fact_used = False
+        self._fact_turns = 0
 
     def _reset(self) -> None:
         self._buffer = ""
         self._head = ""
         self._first_sentence = True
+        self._fallbacks = set()
+        self._fact_used = False
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -122,6 +127,21 @@ class SentenceGuard(FrameProcessor):
         if head and not flags:
             # The first words were already spoken. Say only what is left.
             spoken = sentence.strip()
+        if flags:
+            # Several flagged sentences in one reply would each become the same
+            # safe line. Say it once per reply, and word it differently on the
+            # next reply so a call never hears the same line twice in a row.
+            if spoken in FACT_LINES:
+                if self._fact_used:
+                    spoken = ""
+                else:
+                    self._fact_used = True
+                    spoken = FACT_LINES[self._fact_turns % len(FACT_LINES)]
+                    self._fact_turns += 1
+            elif spoken in self._fallbacks:
+                spoken = ""
+            else:
+                self._fallbacks.add(spoken)
         elapsed_ms = (time.perf_counter() - started) * 1000
         if self._emit is not None:
             self._emit(
@@ -129,6 +149,8 @@ class SentenceGuard(FrameProcessor):
                 latency_ms=elapsed_ms,
                 flags=[flag.model_dump(mode="json") for flag in flags],
             )
-        if spoken and not spoken.endswith((" ", "\n")):
+        if not spoken:
+            return
+        if not spoken.endswith((" ", "\n")):
             spoken = f"{spoken} "
         await self.push_frame(LLMTextFrame(text=spoken), direction)

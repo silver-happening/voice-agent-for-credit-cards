@@ -46,7 +46,7 @@ from cardagent.conversation.flow import (
     record_answer,
     transition,
 )
-from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, task_message
+from cardagent.conversation.nodes import DECISION_TOOLS, allowed_tools, next_question, task_message
 from cardagent.conversation.state import QUESTIONS, CallState
 from cardagent.evals.outcome import final_outcome
 from cardagent.evals.store import store_score
@@ -108,6 +108,15 @@ def greeting_extra(
     return None
 
 
+def _told_line(told: dict[str, Any]) -> str:
+    """What the caller has said on this call, so the model sees it at once."""
+    parts: list[str] = []
+    for name, value in told.items():
+        shown = ", ".join(str(item) for item in value) if isinstance(value, list) else str(value)
+        parts.append(f"{name.replace('_', ' ')} {shown}")
+    return f"Told on this call: {'; '.join(parts)}" if parts else ""
+
+
 def default_index_dir() -> Path:
     raw = os.environ.get("INDEX_DIR", "").strip()
     if raw:
@@ -130,6 +139,8 @@ class LiveCall:
         self.furthest = StageReached.greeting
         self.customer_id: str | None = None
         self.call_stored = False
+        self._shown_question: str | None = None
+        self.told: dict[str, Any] = {}
         # Cards move_stage may pick: ranked by recommend_cards, named by the caller, or
         # the offer already on their record. The card in view is always allowed too.
         self.ranked: set[str] = set()
@@ -167,7 +178,9 @@ class LiveCall:
         """Notes and the current stage, appended to the system prompt."""
         name = self._card_name()
         task = task_message(self.state, card_name=name)
-        return f"{MARKER}{self.memory_text}\n\nCurrent stage:\n{task}"
+        told = _told_line(self.told)
+        notes = f"{self.memory_text}\n{told}" if told else self.memory_text
+        return f"{MARKER}{notes}\n\nCurrent stage:\n{task}"
 
     def refresh_prompt(self, context: LLMContext) -> None:
         messages = list(context.messages)
@@ -179,6 +192,9 @@ class LiveCall:
         updated["content"] = base + self.prompt_suffix()
         messages[0] = cast(LLMContextMessage, updated)
         context.set_messages(messages)
+        # The question the prompt now asks her to put to the caller, if any.
+        shown = next_question(self.state) if self.state.stage is StageReached.discovery else None
+        self._shown_question = shown[0] if shown else None
 
     def tool_schemas(self) -> list[FunctionSchema]:
         """Tools for this stage, plus moving to the next stage. No decision tools."""
@@ -367,6 +383,7 @@ class LiveCall:
         explanation from there. This saves a whole model round trip on the first turn.
         """
         if self.state.stage is not StageReached.greeting:
+            self._retire_asked_question(context)
             return
         before = self.state.stage
         try:
@@ -382,6 +399,20 @@ class LiveCall:
             by="server",
         )
         context.set_tools(ToolsSchema(standard_tools=self.tool_schemas()))
+        self.refresh_prompt(context)
+
+    def _retire_asked_question(self, context: LLMContext) -> None:
+        """Ask each discovery question once. The caller has now had their turn.
+
+        The prompt names the next blank question every turn. If the model does not
+        save the answer, that question would be named again on every turn. So a
+        question that was in the prompt for the last reply counts as asked, and
+        the next one takes its place.
+        """
+        shown = self._shown_question
+        if shown is None or shown in self.state.known_fields:
+            return
+        self.state = record_answer(self.state, shown)
         self.refresh_prompt(context)
 
     async def handle(self, params: FunctionCallParams) -> None:
@@ -543,6 +574,8 @@ class LiveCall:
                 "Do not store a PAN, Aadhaar number, card number, CVV, or OTP.",
             )
         self._remember(fields)
+        # Shown to the model from the next prompt on, even if the database write fails.
+        self.told.update({k: v for k, v in fields.items() if v not in (None, "", [])})
         if not self.call_stored or self.customer_id is None or self.params is None:
             return _fail(
                 "memory_unavailable",

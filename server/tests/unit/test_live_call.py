@@ -154,3 +154,36 @@ async def test_the_first_reply_moves_the_call_on_without_the_model() -> None:
     # A later reply does not move it again.
     await call.before_reply(context)
     assert len(events) == 1
+
+
+async def test_a_discovery_question_is_not_asked_twice_when_nothing_is_saved() -> None:
+    from pipecat.processors.aggregators.llm_context import LLMContext
+
+    call = _call()
+    context = LLMContext(messages=[{"role": "system", "content": "x"}])
+    await call.before_reply(context)  # greeting -> discovery, first question shown
+    shown = []
+    for _ in range(4):
+        shown.append(call._shown_question)
+        await call.before_reply(context)  # the model never saved an answer
+    assert len(set(shown)) == len(shown)  # a different question each turn
+    assert shown[0] == "age_band"
+
+
+async def test_a_saved_profile_field_reaches_the_prompt_at_once() -> None:
+    from pipecat.processors.aggregators.llm_context import LLMContext
+
+    call = _call()
+    context = LLMContext(messages=[{"role": "system", "content": "x"}])
+    await call.before_reply(context)
+    assert "Told on this call:" not in str(context.messages[0]["content"])
+
+    # No database in this test: the save fails, but what was said must still show.
+    result = await call.dispatch(
+        "update_customer_profile", {"fields": {"employment_type": "student"}}
+    )
+    assert result["ok"] is False
+    call.refresh_prompt(context)
+
+    prompt = str(context.messages[0]["content"])
+    assert "Told on this call: employment type student" in prompt
