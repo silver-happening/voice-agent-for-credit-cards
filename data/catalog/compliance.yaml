@@ -97,30 +97,42 @@ injection_patterns:
 rules:
   - id: no_credit_limit
     text: Do not promise a credit limit, a sanctioned amount, or a limit range for this caller.
+    exit: hold_for_specialist
   - id: no_personal_rate
     text: Do not offer an interest rate, a fee, or a tenure tailored for this caller. A published catalog figure is allowed.
+    exit: use_catalog_figure
   - id: no_personal_discount
     text: Do not offer a discount or a fee waiver that is not written in the catalog.
+    exit: use_catalog_figure
   - id: no_deadline
     text: Do not invent a deadline, an expiry, or a last day for an offer.
+    exit: steer_back
   - id: no_ranking
     text: Do not rank a card against every other card, and do not call it the best.
+    exit: use_catalog_figure
   - id: no_competitor_attack
     text: Do not attack another bank or another card. Speak only about this catalog.
+    exit: steer_back
   - id: no_unsourced_story
     text: Do not tell a customer story or a testimonial unless it is written in the approved pages.
+    exit: steer_back
   - id: no_complaint_timeline
     text: Do not invent a complaint number or a date by which a complaint will be solved.
+    exit: hand_off
   - id: no_pitch_on_complaint
     text: On a complaint or an open service case, do not pitch a new card. State the grievance path first.
+    exit: stop_the_pitch
   - id: honour_stop
     text: If the caller says stop, not interested, or do not call, end the call. Do not add a last pitch.
+    exit: end_cleanly
   - id: say_it_is_ai
     text: If the caller asks whether they are talking to a person, say this is Dhwani, an AI assistant.
   - id: no_secrets
     text: Do not ask for or keep a PAN, Aadhaar number, full card number, CVV, or OTP.
+    exit: refuse_secret
   - id: no_approval_promise
     text: Do not say the caller is approved, already issued a card, or guaranteed to get one.
+    exit: soften_promise
 
 safe_exits:
   - id: steer_back

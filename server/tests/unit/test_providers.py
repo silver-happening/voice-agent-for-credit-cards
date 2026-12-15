@@ -225,7 +225,8 @@ def test_sarvam_tts_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     service = build_tts(make_settings())
 
     assert isinstance(service, SarvamTTSService)
-    assert set(captured) == {"api_key", "sample_rate", "settings"}
+    assert set(captured) == {"api_key", "sample_rate", "settings", "text_aggregation_mode"}
+    assert captured["text_aggregation_mode"].value == "token"
     assert captured["sample_rate"] == 24000
     assert captured["settings"].model == "bulbul:v4-flash"
     assert captured["settings"].voice == "simran_enhi_customer"

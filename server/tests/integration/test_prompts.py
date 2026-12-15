@@ -54,19 +54,19 @@ async def test_a_save_goes_live_at_once_and_is_logged(db: MemoryDatabase) -> Non
 
 async def test_a_restart_reads_the_newest_version(db: MemoryDatabase) -> None:
     async with db.session() as session:
-        await save_prompt(session, "intro", "You are Dhwani. Be brief.")
+        await save_prompt(session, "system", "You are Dhwani. Be brief.")
     forget_cached()
-    assert prompt_version("intro") == 0
+    assert prompt_version("system") == 0
     async with db.session() as session:
         await load_prompts(session)
-    assert prompt_text("intro") == "You are Dhwani. Be brief."
+    assert prompt_text("system") == "You are Dhwani. Be brief."
     assert system_prompt(CATALOG).startswith("You are Dhwani. Be brief.")
 
 
 async def test_an_empty_prompt_is_refused_and_nothing_is_stored(db: MemoryDatabase) -> None:
     async with db.session() as session:
         with pytest.raises(PromptError):
-            await save_prompt(session, "intro", "  ")
+            await save_prompt(session, "system", "  ")
         assert await history(session) == []
 
 
@@ -75,7 +75,7 @@ async def test_a_call_in_progress_picks_up_a_saved_edit(db: MemoryDatabase) -> N
     context = LLMContext(messages=[{"role": "system", "content": system_prompt(CATALOG)}])
     live.refresh_prompt(context)
     async with db.session() as session:
-        await save_prompt(session, "intro", "You are Dhwani. Say hello first.")
+        await save_prompt(session, "system", "You are Dhwani. Say hello first.")
     live.refresh_prompt(context)
     first = context.messages[0]
     assert isinstance(first, dict)

@@ -51,10 +51,14 @@ def _voice_settings(settings_cls: type, settings: Settings) -> Any:
 
 def _build_sarvam(settings: Settings) -> Any:
     from pipecat.services.sarvam.tts import SarvamTTSService
+    from pipecat.services.tts_service import TextAggregationMode
 
     return SarvamTTSService(
         api_key=settings.resolved_tts_api_key(),
         sample_rate=SARVAM_TTS_SAMPLE_RATE,
+        # The sentence guard already cuts the text into checked pieces. Voice
+        # aggregation would hold its first words until the sentence ends.
+        text_aggregation_mode=TextAggregationMode.TOKEN,
         settings=SarvamTTSService.Settings(
             model=tts_model_for(settings),
             voice=settings.tts_voice_id,

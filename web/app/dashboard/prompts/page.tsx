@@ -14,7 +14,7 @@ export default function PromptsPage() {
   return (
     <PageFrame
       title="Prompts"
-      intro="A saved change is used by the next call, and by a call in progress at its next stage change. The compliance rules and card figures come from the data files and are not edited here."
+      intro="A saved change is used by the next call, and by a call in progress at its next stage change. The full prompt is one text, rules and card figures included, and is used exactly as saved. Card figures in it do not update when the catalog changes. The call notes and current stage are added after it on every call."
     >
       <Suspense fallback={<p>Loading prompts…</p>}>
         <PromptEditor />

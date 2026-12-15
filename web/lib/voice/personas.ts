@@ -14,7 +14,24 @@ export type DemoPersona = {
   phone_e164?: string | null;
 };
 
-export const DEMO_PERSONAS = demoPersonas as DemoPersona[];
+/** The caller types the picker offers, in this order. The rest stay in the data. */
+export const SHOWN_PERSONA_IDS = [
+  "retired-low-spend",
+  "online-shopper",
+  "homemaker",
+  "student",
+  "business-owner",
+  "fee-objection",
+] as const;
+
+/** Keeps only the offered caller types, in the offered order. */
+export function shownPersonas(list: DemoPersona[]): DemoPersona[] {
+  return SHOWN_PERSONA_IDS.flatMap((id) =>
+    list.filter((persona) => persona.persona_id === id),
+  );
+}
+
+export const DEMO_PERSONAS = shownPersonas(demoPersonas as DemoPersona[]);
 
 /** On unless `NEXT_PUBLIC_DEMO_PERSONAS_ENABLED=false`. */
 export function demoPersonasEnabled(value: string | undefined): boolean {
@@ -34,7 +51,8 @@ export async function loadPersonas(
       personas?: DemoPersona[];
     };
     if (!body.available || !body.personas?.length) return DEMO_PERSONAS;
-    return body.personas;
+    const shown = shownPersonas(body.personas);
+    return shown.length > 0 ? shown : body.personas;
   } catch {
     return DEMO_PERSONAS;
   }

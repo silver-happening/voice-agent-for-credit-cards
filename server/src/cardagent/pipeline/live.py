@@ -131,10 +131,13 @@ class LiveCall:
         self.call_stored = False
         self.memory_text = "What we know about this customer: nothing yet."
         self.greeting_line: str | None = None
+        self.caller_name: str | None = None
         self.recording = RecordingConsent.unknown
         self.outcome: str | None = None
         self.ending: str | None = None
         self.last_caller_line = ""
+        # Set by the call. When set, hanging up waits for the goodbye and a short gap.
+        self.on_end_call: Callable[[], None] | None = None
         self.client_tz = "Asia/Kolkata"
         self.params: CallStartParams | None = None
         self.caller_phone: str | None = None
@@ -301,7 +304,13 @@ class LiveCall:
                 outcome = None
         # The call only records a lead or a callback. "Not interested" and
         # "dropped" are decided from how it ended and the caller's last words.
-        outcome = final_outcome(outcome, reason, self.last_caller_line)
+        # Calling end_call is a deliberate ending, whatever reason the model named.
+        deliberate = self.ending is not None
+        outcome = final_outcome(
+            outcome,
+            EndReason.agent_end.value if deliberate else reason,
+            self.last_caller_line,
+        )
         self.outcome = outcome
         try:
             async with self._factory() as session:
@@ -387,6 +396,9 @@ class LiveCall:
             self.refresh_prompt(params.context)
         await params.result_callback(result)
         if result.get("ok") and params.function_name == "end_call":
+            if self.on_end_call is not None:
+                self.on_end_call()
+                return
             queue = getattr(params.pipeline_worker, "queue_frames", None)
             if queue is not None:
                 await queue([EndFrame()])
@@ -733,6 +745,9 @@ class LiveCall:
     def _apply_context(self, ctx: CustomerContext) -> None:
         self.memory_text = to_prompt(ctx)
         profile = ctx.profile
+        self.caller_name = (profile.display_name if profile is not None else None) or (
+            ctx.customer.display_name if ctx.customer is not None else None
+        )
         known: frozenset[str] = frozenset()
         case_line: str | None = None
         offer = False
@@ -808,10 +823,22 @@ class LiveMemory:
     def greeting_line(self) -> str | None:
         return self.live.greeting_line
 
+    @property
+    def caller_name(self) -> str | None:
+        return self.live.caller_name
+
 
 class LiveTools:
     def __init__(self, live: LiveCall) -> None:
         self.live = live
+
+    @property
+    def on_end_call(self) -> Callable[[], None] | None:
+        return self.live.on_end_call
+
+    @on_end_call.setter
+    def on_end_call(self, callback: Callable[[], None] | None) -> None:
+        self.live.on_end_call = callback
 
     def schemas(self) -> list[FunctionSchema]:
         return self.live.tool_schemas()

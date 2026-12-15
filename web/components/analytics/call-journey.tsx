@@ -9,6 +9,7 @@ import {
   toolLabel,
 } from "@/lib/analytics/labels";
 import type { JourneyItem } from "@/lib/analytics/types";
+import { Pill, StatPill } from "@/components/ui/pill";
 
 type Filter = "all" | "speech" | "steps" | "rules";
 
@@ -31,29 +32,59 @@ function inFilter(item: JourneyItem, filter: Filter): boolean {
 export function JourneySummary({ journey }: { journey: JourneyItem[] }) {
   const facts = useMemo(() => summarise(journey), [journey]);
   return (
-    <section className="flex flex-col gap-2" aria-label="Call at a glance">
-      <h3 className="font-medium">At a glance</h3>
+    <section
+      className="flex flex-col gap-3 rounded-2xl bg-white px-5 py-4"
+      aria-label="Call at a glance"
+    >
+      <h3 className="text-sm font-medium">At a glance</h3>
       {facts.path.length > 0 ? (
-        <p className="text-sm">
-          <span className="text-muted-foreground">Stages: </span>
-          {facts.path.map(stageLabel).join(" → ")}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {facts.path.map((stage, index) => (
+            <span
+              key={`${stage}-${index}`}
+              className="flex items-center gap-1.5"
+            >
+              {index > 0 ? (
+                <span aria-hidden className="text-muted-foreground">
+                  →
+                </span>
+              ) : null}
+              <Pill tone="info">{stageLabel(stage)}</Pill>
+            </span>
+          ))}
+        </div>
       ) : null}
-      <p className="text-sm">
-        <span className="text-muted-foreground">Tools: </span>
-        {facts.tools.length === 0
-          ? "none used"
-          : facts.tools
-              .map(([name, count]) => `${toolLabel(name)} ×${count}`)
-              .join(", ")}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {facts.lookups} lookups · {facts.interrupted} times cut off ·{" "}
-        {facts.rules} rule flags · {facts.handoffs} handoffs
-        {facts.slowest != null
-          ? ` · slowest reply ${msLabel(facts.slowest)}`
-          : ""}
-      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {facts.tools.length === 0 ? (
+          <StatPill label="Tools" value="none" tone="tool" />
+        ) : (
+          facts.tools.map(([name, count]) => (
+            <StatPill
+              key={name}
+              label={toolLabel(name)}
+              value={`×${count}`}
+              tone="tool"
+            />
+          ))
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        <StatPill label="Lookups" value={String(facts.lookups)} tone="lookup" />
+        <StatPill
+          label="Cut off"
+          value={String(facts.interrupted)}
+          tone={facts.interrupted > 0 ? "warn" : "neutral"}
+        />
+        <StatPill
+          label="Rule flags"
+          value={String(facts.rules)}
+          tone={facts.rules > 0 ? "bad" : "good"}
+        />
+        <StatPill label="Handoffs" value={String(facts.handoffs)} />
+        {facts.slowest != null ? (
+          <StatPill label="Slowest reply" value={msLabel(facts.slowest)} />
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -64,7 +95,7 @@ export function CallJourney({ journey }: { journey: JourneyItem[] }) {
 
   return (
     <section className="flex flex-col gap-3" aria-label="Call journey">
-      <h3 className="font-medium">Call journey</h3>
+      <h3 className="text-sm font-medium">Call journey</h3>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
         {FILTERS.map(([value, label]) => (
           <button
@@ -107,46 +138,55 @@ export function CallJourney({ journey }: { journey: JourneyItem[] }) {
 
 function Entry({ item }: { item: JourneyItem }) {
   switch (item.kind) {
-    case "said":
+    case "said": {
+      const caller = item.role === "user";
       return (
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">
-            {item.role === "user" ? "Caller" : "Dhwani"}
+        <div
+          className={`max-w-[90%] rounded-2xl px-4 py-2 text-sm ${
+            caller ? "bg-white" : "bg-[#2a2c33] text-white"
+          }`}
+        >
+          <span className="block text-xs opacity-60">
+            {caller ? "Caller" : "Dhwani"}
             {item.interrupted ? " · cut off" : ""}
-          </p>
-          <p>{item.text}</p>
+          </span>
+          {item.text}
         </div>
       );
+    }
     case "timing":
       return (
-        <p className="text-xs text-muted-foreground">
-          Reply {msLabel(item.reply_ms)} · model {msLabel(item.llm_ms)} · voice{" "}
-          {msLabel(item.voice_ms)}
-          {item.input_tokens ? ` · ${item.input_tokens} tokens in` : ""}
-        </p>
+        <div className="flex flex-wrap gap-1.5">
+          <StatPill label="Reply" value={msLabel(item.reply_ms)} />
+          <StatPill label="Model" value={msLabel(item.llm_ms)} />
+          <StatPill label="Voice" value={msLabel(item.voice_ms)} />
+          {item.input_tokens ? (
+            <StatPill label="Tokens in" value={String(item.input_tokens)} />
+          ) : null}
+        </div>
       );
     case "stage":
       return (
-        <p className="text-sm">
-          <span className="font-medium">Stage:</span>{" "}
-          {stageLabel(item.previous)} → {stageLabel(item.stage)}
-          {item.by === "server" ? " (set by the system)" : ""}
-          {item.card_id ? ` · card ${item.card_id}` : ""}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill tone="info">Stage</Pill>
+          <span className="text-sm">
+            {stageLabel(item.previous)} → {stageLabel(item.stage)}
+          </span>
+          {item.card_id ? <Pill>{item.card_id}</Pill> : null}
+        </div>
       );
     case "tool":
       return (
-        <div className="text-sm">
-          <p>
-            <span className="font-medium">Tool:</span> {toolLabel(item.name)}{" "}
-            <code className="text-xs text-muted-foreground">{item.name}</code>
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Pill tone={item.ok === false ? "bad" : "tool"}>Tool</Pill>
+            <span className="text-sm">{toolLabel(item.name)}</span>
             {item.ok === false ? (
-              <span className="text-destructive">
-                {" "}
-                · failed{item.error ? ` (${item.error})` : ""}
-              </span>
+              <Pill tone="bad">
+                failed{item.error ? `: ${item.error}` : ""}
+              </Pill>
             ) : null}
-          </p>
+          </div>
           {Object.keys(item.arguments).length > 0 ? (
             <details className="text-xs text-muted-foreground">
               <summary className="cursor-pointer">Details</summary>
@@ -159,36 +199,43 @@ function Entry({ item }: { item: JourneyItem }) {
       );
     case "lookup":
       return (
-        <p className="text-sm">
-          <span className="font-medium">Looked up:</span>{" "}
-          {item.chunk_ids.join(", ") || "nothing found"}
-          <span className="text-xs text-muted-foreground">
-            {" "}
-            · {msLabel(item.latency_ms)}
-          </span>
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill tone="lookup">Lookup</Pill>
+          <StatPill label="" value={msLabel(item.latency_ms)} />
+          {item.chunk_ids.length === 0 ? (
+            <span className="text-sm text-muted-foreground">nothing found</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              {item.chunk_ids.length} notes
+            </span>
+          )}
+        </div>
       );
     case "rule":
       return (
-        <p className="text-sm">
-          <span className="font-medium">Rule flagged:</span> {item.rule_id}
-          {item.action ? ` · ${item.action}` : ""}
-          {item.detail ? ` · ${item.detail}` : ""}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill tone="bad">Rule</Pill>
+          <span className="text-sm">{item.rule_id}</span>
+          {item.action ? <Pill>{item.action}</Pill> : null}
+        </div>
       );
     case "handoff":
       return (
-        <p className="text-sm">
-          <span className="font-medium">Handoff:</span>{" "}
-          {String(item.handoff_kind ?? "request passed to a person")}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill tone="warn">Handoff</Pill>
+          <span className="text-sm">
+            {String(item.handoff_kind ?? "passed to a person")}
+          </span>
+        </div>
       );
     default:
       return (
-        <p className="text-xs text-muted-foreground">
-          {item.label}
-          {item.detail ? ` · ${item.detail}` : ""}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill>{item.label}</Pill>
+          {item.detail ? (
+            <span className="text-xs text-muted-foreground">{item.detail}</span>
+          ) : null}
+        </div>
       );
   }
 }

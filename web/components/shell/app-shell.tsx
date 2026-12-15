@@ -113,8 +113,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </>
         )}
-        <div className="flex-1" />
-        {expanded ? (
+        {expanded && faqOpen ? null : <div className="flex-1" />}
+        {expanded && !faqOpen ? (
           <Link
             href="/privacy"
             className="px-2.5 pb-1 text-xs text-[#5b5b63] underline-offset-4 hover:underline"

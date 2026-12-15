@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { apiBase } from "@/lib/voice/offer";
 import type {
   CallScore,
+  Customer,
   FinishedCall,
   JourneyItem,
   SpokenLine,
@@ -26,6 +27,7 @@ type BoardState =
       turns: SpokenLine[];
       journey: JourneyItem[];
       score: CallScore | null;
+      customer: Customer | null;
     };
 
 export function AnalyticsBoard() {
@@ -64,6 +66,7 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
           turns?: SpokenLine[];
           journey?: JourneyItem[];
           score?: CallScore | null;
+          customer?: Customer | null;
         };
         if (!body.available) return { kind: "unavailable" } as const;
         if (callId) {
@@ -74,6 +77,7 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
             turns: body.turns ?? [],
             journey: body.journey ?? [],
             score: body.score ?? null,
+            customer: body.customer ?? null,
           };
         }
         return { kind: "list" as const, calls: body.calls ?? [] };
@@ -110,6 +114,7 @@ function AnalyticsLoader({ callId }: { callId: string | null }) {
         turns={state.turns}
         journey={state.journey}
         score={state.score}
+        customer={state.customer}
       />
     );
   }

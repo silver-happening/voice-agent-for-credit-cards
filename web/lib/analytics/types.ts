@@ -23,6 +23,7 @@ export type FinishedCall = {
   call_id: string;
   started_at: string;
   ended_at: string | null;
+  duration_s?: number | null;
   phone_e164: string | null;
   display_name: string | null;
   outcome: string | null;
@@ -165,4 +166,47 @@ export type Summary = {
       total: number;
     }[];
   };
+};
+
+export type CustomerFact = {
+  key: string;
+  value: unknown;
+  source: string;
+  confidence: number;
+};
+
+export type Customer = {
+  id: string;
+  name: string | null;
+  phone_e164: string | null;
+  email: string | null;
+  persona_id: string | null;
+  since: string | null;
+  calls: number;
+  profile: {
+    age_band: string | null;
+    employment_type: string | null;
+    income_band_annual: string | null;
+    credit_score_band: string | null;
+    monthly_spend_band: string | null;
+    spend_categories: string[] | null;
+    existing_cards: string[] | null;
+    goals: string[] | null;
+    preferred_language: string | null;
+    holds_hdfc_card: boolean | null;
+    consent_marketing: boolean | null;
+    dnd_banking: boolean | null;
+    source: string | null;
+  };
+  offer: { card_id?: string; kind?: string } | null;
+  open_case: Record<string, unknown> | null;
+  facts: CustomerFact[];
+  leads: {
+    card_id: string;
+    status: string;
+    intent: string;
+    city: string | null;
+    created_at: string | null;
+  }[];
+  callbacks: { scheduled_for: string | null; topic: string; status: string }[];
 };

@@ -33,8 +33,7 @@ from pipecat.turns.user_turn_strategies import UserTurnStrategies
 
 from cardagent.config import Settings
 from cardagent.knowledge.catalog import Catalog
-from cardagent.knowledge.compliance import rules_and_exits_prompt
-from cardagent.memory.prompts import prompt_text
+from cardagent.memory.prompts import default_system_prompt, prompt_text, render_greeting, saved_text
 from cardagent.pipeline.deps import BotDeps
 from cardagent.pipeline.interruptions import (
     BargeInUserTurnStartStrategy,
@@ -47,18 +46,20 @@ AUDIO_OUT_RATE = 24000
 
 
 def system_prompt(catalog: Catalog) -> str:
-    """Dhwani's instructions plus the figures she is allowed to say."""
-    intro = prompt_text("intro").strip() + "\n\n"
-    return intro + rules_and_exits_prompt() + catalog.compact_prompt()
+    """The full prompt: the saved text if there is one, else the built-in one."""
+    saved = saved_text("system")
+    if saved is not None:
+        return saved.strip()
+    return default_system_prompt(catalog)
 
 
-def greeting_text() -> str:
+def greeting_text(name: str | None = None) -> str:
     """Pre-written opener. It is spoken by TTS and is not an LLM call.
 
     It is short on purpose: say hello, say who is calling, ask how they are, then
     wait. Anything else waits for the caller's reply.
     """
-    return prompt_text("greeting")
+    return render_greeting(prompt_text("greeting"), name)
 
 
 def load_smart_turn_class() -> type[Any]:
