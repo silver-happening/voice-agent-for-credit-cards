@@ -40,6 +40,11 @@ def test_parse_accepts_fenced_json_and_think_block():
     assert verdict.rationale == "Short and correct."
 
 
+def test_parse_accepts_null_recommendation_fit_when_no_card_was_suggested():
+    verdict = parse_verdict(json.dumps({**GOOD, "recommendation_fit": None}))
+    assert verdict.scores["recommendation_fit"] is None
+
+
 @pytest.mark.parametrize(
     "patch",
     [
