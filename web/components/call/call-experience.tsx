@@ -45,7 +45,6 @@ import { Captions } from "./captions";
 import { CardPanel } from "./card-panel";
 import LiveAudio from "./live-audio";
 import { PersonaFan } from "./persona-fan";
-import { RecordingIndicator } from "./recording-indicator";
 import { StartDialog } from "./start-dialog";
 
 export function CallExperience({
@@ -63,7 +62,6 @@ export function CallExperience({
   const [card, setCard] = useState<CardFocusMessage | null>(null);
   const [toasts, setToasts] = useState<string[]>([]);
   const [stage, setStage] = useState<string | null>(null);
-  const [recordingOff, setRecordingOff] = useState(false);
   const [client, setClient] = useState<PipecatClient | null>(null);
   const [phone, setPhone] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -104,7 +102,6 @@ export function CallExperience({
     onCaption: () => undefined,
     onServer: () => undefined,
     onLevel: () => undefined,
-    onRecordingDeclined: () => undefined,
   });
 
   handlers.current = {
@@ -172,7 +169,6 @@ export function CallExperience({
     onLevel: (value) => {
       if (!mutedRef.current) setLevel(value);
     },
-    onRecordingDeclined: () => setRecordingOff(true),
   };
 
   const lockedPhone = persona?.phone_e164 ?? null;
@@ -185,7 +181,6 @@ export function CallExperience({
     if (!phoneE164) return;
     starting.current = true;
     setFailure(null);
-    setRecordingOff(false);
     setCard(null);
     setToasts([]);
     setStage(null);
@@ -247,14 +242,6 @@ export function CallExperience({
           <p role="status" className="sr-only">
             Call status: {PHASE_LABEL[phase]}
           </p>
-          {live || recordingOff ? (
-            <div className="rounded-full bg-white px-3.5 py-2">
-              <RecordingIndicator
-                active={live && !recordingOff}
-                declined={recordingOff && live}
-              />
-            </div>
-          ) : null}
         </header>
         <section className="flex flex-1 flex-col items-center justify-center gap-7 px-6 pb-28 text-center text-white">
           {live ? (
