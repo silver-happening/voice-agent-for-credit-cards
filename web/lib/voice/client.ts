@@ -336,7 +336,14 @@ async function noteOfferResponse(
       .catch(() => null);
     if (readVoiceUnavailable(body)) {
       capture.failure = { kind: "voice_unconfigured" };
+      return;
     }
+    const limit = readOfferLimit(body);
+    if (limit) {
+      capture.failure = { kind: limit };
+      return;
+    }
+    capture.failure = { kind: "unreachable" };
     return;
   }
   const body = await response

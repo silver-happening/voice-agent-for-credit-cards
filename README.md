@@ -13,11 +13,11 @@ cp .env.example .env
 make dev
 ```
 
-`make dev` starts Postgres 16, the API with reload on port 8000, and the Next.js dev server on port 3000.
+`make dev` starts Postgres 16, the API with reload on port 8000, and the Next.js dev server on port 3000. Open the call page on that same machine. The page talks to `/api` on port 3000; Next forwards those requests to the voice process.
 
 - Health check: http://localhost:8000/healthz
-- Call page placeholder: http://localhost:3000
-- Dashboard placeholder: http://localhost:3000/dashboard
+- Call page: http://localhost:3000
+- Dashboard: http://localhost:3000/dashboard
 
 `make up` starts only the dev database. The production stack is not part of this phase.
 

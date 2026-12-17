@@ -133,6 +133,11 @@ def test_cors_accepts_commas_and_json() -> None:
         "http://127.0.0.1:3000",
     ]
     assert parse_cors_origins('["https://demo.example"]') == ["https://demo.example"]
+    assert parse_cors_origins("") == [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://[::1]:3000",
+    ]
 
 
 async def test_loopback_host_never_waits_on_a_stun_query() -> None:
