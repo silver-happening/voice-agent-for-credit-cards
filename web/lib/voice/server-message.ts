@@ -16,15 +16,6 @@ export function readServerMessage(raw: unknown): UiServerMessage | null {
   return value as UiServerMessage;
 }
 
-export function recordingDeclined(data: {
-  function_name?: string;
-  arguments?: Record<string, unknown>;
-}): boolean {
-  return (
-    data.function_name === "set_consent" && data.arguments?.recording === false
-  );
-}
-
 function unwrap(raw: unknown): unknown {
   if (!raw || typeof raw !== "object") return raw;
   if ("type" in raw) return raw;

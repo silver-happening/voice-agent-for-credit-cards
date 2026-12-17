@@ -81,12 +81,12 @@
   - recording mat karo
   - mera data kahan jayega
   acknowledge: They should know who hears the call.
-  reframe: This is a concept prototype, not a live HDFC service. Recording stops if
-    they decline. PAN, Aadhaar, the full card number, CVV, and OTP are never collected.
+  reframe: This is a concept prototype, not a live HDFC service. The call audio is
+    not recorded. PAN, Aadhaar, the full card number, CVV, and OTP are never collected.
   facts_to_cite:
   - hdfc-moneyback-plus.key_disclosures
-  next_step: Stop recording if they ask. Continue only with the question they still
-    want answered.
+  next_step: If they ask about recording, say the audio is not recorded. Continue
+    only with the question they still want answered.
 - id: prefer-another-bank
   triggers:
   - I prefer my other bank

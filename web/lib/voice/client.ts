@@ -25,7 +25,7 @@ import {
   watchPeerAudio,
 } from "./bot-audio";
 import { captionEventFromBotOutput } from "./captions";
-import { readServerMessage, recordingDeclined } from "./server-message";
+import { readServerMessage } from "./server-message";
 
 export const MIC_CONSTRAINTS: MediaTrackConstraints = {
   echoCancellation: true,
@@ -443,12 +443,6 @@ function bindCallbacks(handlers: { current: VoiceHandlers }) {
     onServerMessage: (data: unknown) => {
       const message = readServerMessage(data);
       if (message) handlers.current.onServer(message);
-    },
-    onLLMFunctionCallInProgress: (data: {
-      function_name?: string;
-      arguments?: Record<string, unknown>;
-    }) => {
-      if (recordingDeclined(data)) handlers.current.onRecordingDeclined();
     },
   };
 }

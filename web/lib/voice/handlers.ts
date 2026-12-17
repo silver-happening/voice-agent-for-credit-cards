@@ -8,5 +8,4 @@ export type VoiceHandlers = {
   onCaption: (event: CaptionEvent) => void;
   onServer: (message: UiServerMessage) => void;
   onLevel: (level: number) => void;
-  onRecordingDeclined: () => void;
 };
