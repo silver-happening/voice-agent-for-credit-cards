@@ -94,7 +94,10 @@ export function CallJourney({ journey }: { journey: JourneyItem[] }) {
   const shown = journey.filter((item) => inFilter(item, filter));
 
   return (
-    <section className="flex flex-col gap-3" aria-label="Call journey">
+    <section
+      className="flex flex-col gap-3 rounded-2xl bg-white px-5 py-4"
+      aria-label="Call journey"
+    >
       <h3 className="text-sm font-medium">Call journey</h3>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
         {FILTERS.map(([value, label]) => (
