@@ -42,7 +42,7 @@ SCORE_NAMES = (
     "goal_progress",
     "language_match",
 )
-_NULLABLE = frozenset({"needs_discovery", "objection_handling"})
+_NULLABLE = frozenset({"needs_discovery", "recommendation_fit", "objection_handling"})
 
 RUBRIC = """\
 You grade one phone call between a voice agent and a caller about HDFC credit cards.
