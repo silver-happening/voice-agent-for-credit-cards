@@ -164,13 +164,6 @@ _NO_REPEAT = (
 )
 
 
-_FAQ_HINT = (
-    "If the caller asks something general that is not about one card (applying, documents, "
-    "approval, credit score, interest, paying a bill, a lost card, staying safe), call "
-    "search_faqs and answer in your own words from what it returns."
-)
-
-
 def allowed_tools(stage: StageReached) -> frozenset[str]:
     """Tool names this stage may call. Eligibility verdicts are never included."""
     return TOOLS[stage]
@@ -187,8 +180,6 @@ def next_question(state: CallState) -> tuple[str, str] | None:
 def task_message(state: CallState, *, card_name: str | None = None) -> str:
     """What this stage asks her to do, plus the facts already on the call."""
     parts = [_TASKS[state.stage]]
-    if state.stage is not StageReached.wrap_up:
-        parts.append(_FAQ_HINT)
     if state.prior_summary and state.stage is StageReached.greeting:
         parts.append(f"Last call: {state.prior_summary}")
     if state.known_fields and state.stage in {StageReached.greeting, StageReached.discovery}:

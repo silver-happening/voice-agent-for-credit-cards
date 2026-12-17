@@ -15,6 +15,7 @@ from cardagent.contracts.call_schema import StageReached
 from cardagent.conversation import allowed_tools, task_message
 from cardagent.conversation.flow import initial_state
 from cardagent.knowledge.catalog import load_catalog, repo_root
+from cardagent.memory.prompts import default_system_prompt
 from cardagent.pipeline.live import LiveCall
 from cardagent.tools.faqs import load_faqs, search_faqs
 
@@ -78,10 +79,10 @@ def test_the_tool_is_offered_in_every_stage_except_wrap_up() -> None:
         assert (stage is not StageReached.wrap_up) is ("search_faqs" in allowed_tools(stage)), stage
 
 
-def test_every_stage_prompt_tells_her_when_to_call_it() -> None:
+def test_the_system_prompt_says_when_to_call_it_and_stage_text_does_not_repeat_it() -> None:
+    assert "- search_faqs:" in default_system_prompt(load_catalog())
     for stage in StageReached:
-        text = task_message(replace(initial_state(), stage=stage))
-        assert ("search_faqs" in text) is (stage is not StageReached.wrap_up), stage
+        assert "search_faqs" not in task_message(replace(initial_state(), stage=stage)), stage
 
 
 async def test_the_live_call_answers_through_the_tool() -> None:
