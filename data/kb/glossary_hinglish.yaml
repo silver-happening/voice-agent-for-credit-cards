@@ -177,10 +177,10 @@
   maps_to: block card
 - term: band karo recording
   script: roman
-  maps_to: recording consent
+  maps_to: call recording
 - term: recording
   script: roman
-  maps_to: recording consent
+  maps_to: call recording
 - term: privacy
   script: roman
   maps_to: privacy
@@ -354,7 +354,7 @@
   maps_to: privacy
 - term: रिकॉर्डिंग
   script: devanagari
-  maps_to: recording consent
+  maps_to: call recording
 - term: कॉल बैक
   script: devanagari
   maps_to: callback
