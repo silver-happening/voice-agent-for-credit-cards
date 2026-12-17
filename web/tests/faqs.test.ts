@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { FAQS } from "../components/shell/faqs";
+import { FAQS, HIDDEN_FAQ_SOURCES } from "../components/shell/faqs";
 
 const KB = path.resolve(import.meta.dirname, "../../data/kb/faq");
 
@@ -17,6 +18,11 @@ function knowledgeBase(): Map<string, string> {
     }
   }
   return entries;
+}
+
+function fingerprint(section: string): string {
+  const flat = section.trim().split(/\s+/).join(" ");
+  return createHash("sha256").update(flat).digest("hex").slice(0, 12);
 }
 
 function amounts(text: string): string[] {
@@ -47,5 +53,34 @@ describe("sidebar FAQs", () => {
         expect(source, `${faq.id}: ${value}`).toContain(value);
       }
     }
+  });
+
+  it("notices when a knowledge base entry changes under a rewrite", () => {
+    for (const faq of FAQS) {
+      const actual = fingerprint(kb.get(faq.source) ?? "");
+      expect(
+        actual,
+        `${faq.id}: ${faq.source} changed. Read it again, update the answer if it no longer matches, then set sourceHash to "${actual}".`,
+      ).toBe(faq.sourceHash);
+    }
+  });
+
+  it("shows or deliberately hides every knowledge base FAQ", () => {
+    const shown = new Set(FAQS.map((faq) => faq.source));
+    const hidden = new Set(Object.keys(HIDDEN_FAQ_SOURCES));
+    for (const id of kb.keys()) {
+      expect(
+        shown.has(id) || hidden.has(id),
+        `${id} is in the knowledge base but neither in the sidebar nor in HIDDEN_FAQ_SOURCES`,
+      ).toBe(true);
+    }
+    for (const id of hidden) {
+      expect(
+        kb.has(id),
+        `HIDDEN_FAQ_SOURCES lists ${id}, which no longer exists`,
+      ).toBe(true);
+      expect(shown.has(id), `${id} is both shown and hidden`).toBe(false);
+    }
+    expect(shown.size + hidden.size).toBe(kb.size);
   });
 });

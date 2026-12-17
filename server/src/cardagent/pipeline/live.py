@@ -70,6 +70,7 @@ from cardagent.pipeline.deps import BotDeps, StubRetriever
 from cardagent.pipeline.turn_hook import TurnHook
 from cardagent.telemetry import TimingTelemetry
 from cardagent.tools.cards import get_card_details, list_cards
+from cardagent.tools.faqs import search_faqs
 from cardagent.tools.handoff import forward_request, record_handoff
 from cardagent.tools.recommend import match_cards, named_cards
 from cardagent.tools.saves import (
@@ -199,8 +200,7 @@ class LiveCall:
         notes = f"{self.memory_text}\n{told}" if told else self.memory_text
         if self.done:
             notes += (
-                f"\nAlready done on this call: {', '.join(self.done)}. "
-                "Do not ask for these again."
+                f"\nAlready done on this call: {', '.join(self.done)}. Do not ask for these again."
             )
         return f"{MARKER}{notes}\n\nCurrent stage:\n{task}"
 
@@ -490,6 +490,8 @@ class LiveCall:
                 )
             if name == "list_cards":
                 return self._list(args)
+            if name == "search_faqs":
+                return self._faqs(args)
             if name == "recommend_cards":
                 return self._recommend(args)
             if name == "get_card_details":
@@ -566,6 +568,11 @@ class LiveCall:
         if "limit" in args:
             kwargs["limit"] = args["limit"]
         return list_cards(self.catalog, **kwargs)
+
+    def _faqs(self, args: dict[str, Any]) -> dict[str, Any]:
+        if "limit" in args:
+            return search_faqs(args.get("query"), args["limit"])
+        return search_faqs(args.get("query"))
 
     def _recommend(self, args: dict[str, Any]) -> dict[str, Any]:
         kwargs: dict[str, Any] = {}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HDFC Bank AI case study: appendix</title>
+<meta name="author" content="Prepared for Sarvam AI's business team">
+<meta name="description" content="Where AI fits HDFC Bank's five-year plan: goals, five business verticals, KPI cause-chains, cost check, impact, roadmap, Sarvam stack, industry evidence, risks. As of 13 Dec 2026.">
+<style>
+@page{size:A4;margin:12mm 13mm 13mm}
+body{font:8.5pt/1.32 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#111;margin:0}
+h1{font-size:16pt;margin:0 0 3pt;line-height:1.15}
+h2{font-size:11.4pt;margin:9pt 0 4pt;padding-top:3pt;border-top:1.3pt solid #00463c;color:#00463c;break-after:avoid}
+h3{font-size:9.8pt;margin:7pt 0 3pt;break-after:avoid}
+p{margin:0 0 4pt}
+ul,ol{margin:0 0 4pt;padding-left:14pt}li{margin-bottom:1.5pt}
+table{border-collapse:collapse;width:100%;margin:2pt 0 5pt;font-size:7.6pt;line-height:1.24}
+th,td{border:0.5pt solid #9aa;padding:2pt 3.5pt;vertical-align:top;text-align:left}
+th{background:#e8f1ee}
+tr{break-inside:avoid}
+.r{text-align:right;white-space:nowrap}
+.meta{color:#444;font-size:8.4pt}
+.box{border:0.8pt solid #00463c;background:#f2f8f5;padding:4pt 7pt;margin:4pt 0}
+.warn{border-color:#c2402c;background:#fff4f1}
+.pb{break-before:page}
+.cols2{columns:2;column-gap:12pt}.cols2>li,.cols2>p{break-inside:avoid}
+.grey{color:#555}
+.pills{display:grid;grid-template-columns:repeat(5,1fr);gap:4pt;margin:3pt 0 5pt}.pill{display:flex;align-items:center;justify-content:center;text-align:center;border:0.7pt solid #00463c;background:#e8f1ee;color:#00463c;border-radius:9pt;padding:2pt 6pt;font-size:8pt;line-height:1.2}
+.band td{background:#e8f1ee;font-weight:bold}
+.uc{border:0.5pt solid #9aa;margin:0 0 3pt;font-size:7.6pt;line-height:1.24;break-inside:avoid}
+.uc .h{background:#e8f1ee;padding:2pt 3.5pt}
+.uc .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8pt;padding:2pt 3.5pt}
+.uc .f{padding:0 3.5pt 2pt}
+a{color:#00463c;word-break:break-all}
+</style>
+</head>
+<body>
+<h1>HDFC Bank AI case study: appendix</h1>
+<h2>Appendix A. Vertical-by-vertical detail</h2>
+<p>Full cause-chain tables, with context per vertical. FY31 values are annual base-case figures from §5; "counted in" rows show where a use case's value is booked so it is not double-counted.</p>
+<h3>A.1 Virtual Care (contact centre). Goals 3 and 5. FY31 value ₹80–340 Cr a year; 1,500–4,000 agent roles freed</h3>
+<p>Owner: Virtual Channels and Virtual Care group. Context (D): about 23 crore virtual-channel interactions in FY26; phone menu in 12 languages; Neev already has inbound voice and a card-complaints (CQR) agent.</p>
+<table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Share of contacts resolved without an agent (I)</td><td>Containment of routine requests</td><td>Inbound voice agent in 11+ languages for top requests (card block, statement, EMI, KYC status, dispute status), connected to core systems</td><td>Strong. Bajaj Finance ~65% of IVR and chat resolved by AI, IVR desk 91 → 30; DBS digibot resolves 9 in 10; IDFC FIRST call volume down to one-third (with journey fixes)</td><td>Replace</td><td>Saaras v4 streaming, Bulbul V4 Flash, Sarvam 105B on-premise, Prism</td></tr>
+<tr><td>Handle time and cost per contact (I)</td><td>Agent time on search, notes, summaries</td><td>Agent assist: live transcript, answers from policy, automatic summary and disposition</td><td>Medium. NatWest 70,000+ hours saved in retail; Kotak same team handles 20–30% more volume</td><td>Augment</td><td>Saaras v4, Sarvam 105B, Mayura</td></tr>
+<tr><td>Complaints (D: 6.28 lakh, +37%); same-day resolution</td><td>Misrouting, repeat calls, slow root-cause fixes</td><td>Classify every call and complaint (extending HDFC's CQR project), log a docket number automatically, surface root causes</td><td>Medium. Lloyds complaint sorting 5 min → ~1 s; IDFC FIRST complaints −16%</td><td>Replace</td><td>Saaras v4 batch, Sarvam 105B, Prism</td></tr>
+<tr><td>Conduct and mis-selling on calls (I)</td><td>Share of calls checked (today a small sample)</td><td>Check 100% of calls against scripts and RBI rules</td><td>Weak (no bank has published results); driven by 1 Jan 2027 rules</td><td>Expand</td><td>Saaras v4 batch with diarisation, Sarvam 105B</td></tr>
+</table>
+<p>Stays with people: complex complaints, bereavement and fraud victims, anyone who asks for a person.</p>
+
+<h3>A.2 Collections. Goals 4 and 3. FY31 value ₹240–900 Cr a year</h3>
+<p>Owner: Collections, Credit Intelligence and Control group. Context (D): slippages about ₹6,200 Cr a quarter (Q4 FY26); unsecured book about ₹3.6 lakh crore; AI collections bot launched Q2 FY27 with humans listening in.</p>
+<table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Early-overdue roll rate (I; not disclosed)</td><td>Contact rate × right-party contact × promise-to-pay × promise kept</td><td>Voice agent calls every account 1–30 days overdue in the borrower's language, 8 am–7 pm only; takes a promise to pay; sends a payment link; calls again before the promised date</td><td>Medium. IDFC FIRST bots at 0.7–1.0× human productivity in early buckets; Tata Capital AI collects 30% of EMIs in its pool; Sarvam claims 3× right-party contact (vendor)</td><td>Replace</td><td>Voice Agents (Workflows, Goals, custom SIP) or speech layer under Neev outbound voice; Prism for calling-hour and script gates</td></tr>
+<tr><td>Stage-2 provisions under expected-credit-loss rules (D: from 1 Apr 2027)</td><td>Accounts slipping past 30 days overdue</td><td>Full coverage of the 1–30 day bucket keeps accounts out of the 5% stage-2 floor</td><td>Medium (rule-driven; value flows through the roll rate)</td><td>Expand</td><td>As above</td></tr>
+<tr><td>Cost to collect (I)</td><td>Agency and in-house caller minutes</td><td>Early-bucket calls move from agencies to the voice agent; humans keep later buckets, hardship and field work</td><td>Medium. BCG: AI collections 30–40% cheaper with higher cure rates</td><td>Replace</td><td>As above</td></tr>
+<tr><td>Compliance with 1 Jan 2027 recovery rules (D)</td><td>Calling hours, recording, disclosure, harassment controls</td><td>Record and check every agency and bot call; hard-gate hours by borrower's local time; scripted agents cannot threaten or mislead</td><td>Medium (required by RBI)</td><td>Expand</td><td>Saaras v4 batch, Sarvam 105B scoring</td></tr>
+</table>
+<p>Stays with people: hardship negotiation, restructuring, field visits, legal recovery.</p>
+
+<h3>A.3 Retail assets and mortgages. Goals 2 and 1. FY31 value ₹240–1,080 Cr a year</h3>
+<p>Owners: Retail Assets group and Mortgage business. Context (D): retail loans ₹17.4 lakh crore (53% of loans); retail disbursements above ₹90,000 Cr in Q2 FY27; 98% of new home-loan customers open a savings account.</p>
+<table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Disbursements; lead-to-disbursal conversion (D/I)</td><td>Leads × applications completed × sanction × (1 − drop-off)</td><td>Call applicants who drop off within hours, in their language; name the missing document; book a branch or RM slot</td><td>Strong. Bajaj Finance over ₹5,520 Cr disbursed via bots in FY26; IDFC FIRST sales bots 1.5× human; HDFC already building voice-bot lead nurturing</td><td>Expand</td><td>Voice Agents or Neev outbound voice with Saaras v4 and Bulbul V4 Flash</td></tr>
+<tr><td>Turnaround time and first-time-right (D: TAT −10–15% in Q2 FY27)</td><td>Rework from missing or inconsistent documents</td><td>Read income, KYC, property and land-record documents, including regional languages; flag gaps before credit sees the file</td><td>Medium. Tata Capital credit memo 2 days → 20 min; Bajaj manual checks removed on 6.9 crore documents; Sarvam reports +50% on Odisha land records with a custom model (vendor)</td><td>Replace</td><td>Sarvam Vision 2.1, Extract (on-premise option), Akshar for review</td></tr>
+<tr><td>Loan complaints (D: 87,341, +35%)</td><td>Status calls, unclear next steps</td><td>Proactive status calls; complaint classification</td><td>Medium (as Virtual Care)</td><td>Replace</td><td>Shared with Virtual Care</td></tr>
+<tr><td>Deposits from home-loan customers (D: 50% of inherited customers bank with HDFC)</td><td>EMI from an HDFC account; salary routed in</td><td>Outbound calls to inherited home-loan customers who bank elsewhere (counted under Branch banking)</td><td>Medium. HDFC data: these customers hold 2–2.25× average balances</td><td>Expand</td><td>Voice Agents</td></tr>
+</table>
+<p>Stays with people: credit decisions (RBI guidance: AI recommends, people decide), legal title opinions, valuation.</p>
+
+<h3>A.4 Payments and cards. Goals 2, 4 and 5. FY31 value ₹130–630 Cr a year (activation only)</h3>
+<p>Owner: Payments business. Context (D): 26.3 million cards (largest issuer); payments about 32% of fees; card book +2.3% vs spends +13% (Q1 FY27); 1.4 million new cards in Q2 FY27; card complaints 1,43,894 (+24%).</p>
+<table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>New-card activation and 90-day spend (I)</td><td>Use in the first weeks</td><td>First-use call in the customer's language: set PIN, enable UPI on card, explain fees</td><td>Weak (vendor claims only). Break-even is 0.27 percentage points of new cards, so a holdout test is cheap</td><td>Expand</td><td>Voice Agents, Bulbul V4 Flash</td></tr>
+<tr><td>Card balances and EMI (D: book lagging spends)</td><td>EMI conversion of large spends; revolving balances</td><td>EMI conversion offers with suitability check and explicit consent (RBI rules from 1 Jan 2027)</td><td>Medium. Capital One AI concierge converts auto leads 55% better than a competitor tool. Not sized (upside)</td><td>Expand</td><td>Voice Agents, Prism consent gate</td></tr>
+<tr><td>Card complaints and disputes (D)</td><td>Repeat dispute-status calls</td><td>Dispute intake and status by voice through Neev's CQR agent, docket number every time</td><td>Medium (counted in Virtual Care)</td><td>Replace</td><td>Speech layer under Neev inbound voice</td></tr>
+<tr><td>Early delinquency (I)</td><td>Contact around the due date</td><td>Served by the Collections agent (counted there)</td><td>Medium</td><td>Replace</td><td>As Collections</td></tr>
+</table>
+<p>Stays with people: fraud investigations, limit decisions, retention offers to high-value customers.</p>
+
+<h3>A.5 Branch banking (deposits). Goals 1 and 3. FY31 value ₹470–1,800 Cr a year (least proven)</h3>
+<p>Owner: Branch Banking group. Context (D): 9,706 branches, half semi-urban and rural; about 80% of deposits come through branches; 1.7 million new liability relationships in Q2 FY27.</p>
+<table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>CASA ratio (D: 32%, goal ~38%)</td><td>New accounts × activation in first 90 days × balance built</td><td>Activation calls in the customer's language in weeks 1 and 4 (salary credit, UPI, auto-debit, nominee); flag falling balances to the RM</td><td>Weak. No bank has disclosed an AI-attributed deposit gain; BCG reports cross-sell +20–40% at unnamed AI-first banks. Test with a holdout</td><td>Expand</td><td>Voice Agents, Bulbul V4 Flash, Saaras v4</td></tr>
+<tr><td>Inherited home-loan customers banking with HDFC (D: 36% → 50%)</td><td>EMI from own account; salary routing</td><td>Outbound calls offering EMI auto-debit from an HDFC account</td><td>Medium. HDFC data: 2–2.25× balances; CASA from these customers ₹50,000 → ₹86,000 Cr</td><td>Expand</td><td>Voice Agents</td></tr>
+<tr><td>Customer visits per RM per day (D: up ~50% in Q2 FY27)</td><td>RM time lost to admin</td><td>Branch assistant: customer brief, next best action, notes dictated in a regional language into the CRM</td><td>Medium. NatWest RMs +30% customer time; Axis staff assistant resolves 81% of branch queries</td><td>Augment</td><td>Sarvam Dictate, Sarvam 105B, Mayura</td></tr>
+<tr><td>Account-opening complaints (D: 30,519, +45%)</td><td>KYC errors and rework</td><td>Check KYC documents at intake</td><td>Medium</td><td>Replace</td><td>Sarvam Vision 2.1, Extract</td></tr>
+</table>
+<p>Stays with people: selling, cash, KYC exceptions, customers who prefer a person.</p>
+
+<h2>Appendix B. How the five business verticals were chosen</h2>
+
+<p>Each of twelve business verticals was scored 1–5 on value at stake (25%), share of work AI can do or assist (25%), data and measurability (15%), customer risk, where 5 = low risk (10%), and fit with Indian-language voice and documents (25%). Scores are judgement, based on research into each unit's KPIs and AI fit.</p>
+<table>
+<tr><th>Business vertical</th><th class="r">Value</th><th class="r">AI share</th><th class="r">Data</th><th class="r">Risk</th><th class="r">Language and documents</th><th class="r">Weighted</th><th>Decision</th></tr>
+<tr><td>Customer service / Virtual Care</td><td class="r">4</td><td class="r">5</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r"><b>4.65</b></td><td>Selected</td></tr>
+<tr><td>Collections</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r">2</td><td class="r">5</td><td class="r"><b>4.45</b></td><td>Selected</td></tr>
+<tr><td>Retail assets and mortgages</td><td class="r">5</td><td class="r">4</td><td class="r">4</td><td class="r">3</td><td class="r">5</td><td class="r"><b>4.40</b></td><td>Selected (loan operations folded in)</td></tr>
+<tr><td>Payments and cards</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r">3</td><td class="r">4</td><td class="r"><b>4.30</b></td><td>Selected</td></tr>
+<tr><td>Operations (shared)</td><td class="r">4</td><td class="r">5</td><td class="r">4</td><td class="r">3</td><td class="r">4</td><td class="r">4.15</td><td>Enabler: its targets belong to lending and deposit verticals</td></tr>
+<tr><td>Branch banking</td><td class="r">5</td><td class="r">3</td><td class="r">4</td><td class="r">4</td><td class="r">4</td><td class="r"><b>4.00</b></td><td>Selected: owns goal 1 (CASA)</td></tr>
+<tr><td>Commercial and rural banking</td><td class="r">5</td><td class="r">3</td><td class="r">3</td><td class="r">3</td><td class="r">5</td><td class="r">4.00</td><td>Sixth vertical, added later</td></tr>
+<tr><td>Risk, fraud and compliance</td><td class="r">4</td><td class="r">4</td><td class="r">4</td><td class="r">2</td><td class="r">2</td><td class="r">3.30</td><td>Control layer</td></tr>
+<tr><td>IT and HR</td><td class="r">2</td><td class="r">4</td><td class="r">3</td><td class="r">4</td><td class="r">2</td><td class="r">2.85</td><td>Internal enabler</td></tr>
+<tr><td>Wholesale banking</td><td class="r">4</td><td class="r">2</td><td class="r">3</td><td class="r">3</td><td class="r">1</td><td class="r">2.50</td><td>Few customers, English, judgement-heavy</td></tr>
+<tr><td>Private banking and wealth</td><td class="r">3</td><td class="r">2</td><td class="r">3</td><td class="r">2</td><td class="r">2</td><td class="r">2.40</td><td>Low volume, suitability risk</td></tr>
+<tr><td>Treasury</td><td class="r">3</td><td class="r">2</td><td class="r">4</td><td class="r">3</td><td class="r">1</td><td class="r">2.40</td><td>No customer or language work</td></tr>
+</table>
+<p>With equal weights the top four are unchanged; only the fifth place (Branch banking vs Commercial and rural banking) is close.</p>
+
+<h3>Which goal each vertical moves</h3>
+<table>
+<tr><th>Business vertical</th><th>1 Deposits</th><th>2 Retail mix</th><th>3 Flat headcount</th><th>4 Credit cost</th><th>5 Trust</th></tr>
+<tr><td>Virtual Care</td><td></td><td></td><td>Main</td><td></td><td>Main</td></tr>
+<tr><td>Collections</td><td></td><td></td><td>Secondary</td><td>Main</td><td></td></tr>
+<tr><td>Retail assets</td><td>Secondary</td><td>Main</td><td>Secondary</td><td></td><td></td></tr>
+<tr><td>Payments and cards</td><td></td><td>Main</td><td></td><td>Secondary</td><td>Main</td></tr>
+<tr><td>Branch banking</td><td>Main</td><td></td><td>Main</td><td></td><td></td></tr>
+</table>
+
+<h2>Appendix C. Assumptions</h2>
+<table>
+<tr><th>ID</th><th>Assumption</th><th class="r">Low</th><th class="r">Base</th><th class="r">High</th><th>Basis</th></tr>
+<tr><td>A1</td><td>Term-deposit cost minus CASA cost</td><td class="r">3.5 pp</td><td class="r">4.0 pp</td><td class="r">4.5 pp</td><td>Cost of funds 4.4% (D); blended CASA cost ~2% (estimate)</td></tr>
+<tr><td>A2</td><td>CASA ratio points added by AI by FY31</td><td class="r">0.40</td><td class="r">0.75</td><td class="r">1.20</td><td>Share of the ~6 pp gap to ~38%; no AI-attributed deposit evidence exists</td></tr>
+<tr><td>A3</td><td>Agent-handled contacts a year</td><td class="r">8 cr</td><td class="r">10 cr</td><td class="r">12 cr</td><td>Of ~23 crore virtual-channel interactions (D)</td></tr>
+<tr><td>A4</td><td>Fully loaded agent cost a minute</td><td class="r">₹8</td><td class="r">₹10</td><td class="r">₹12</td><td>Salary, seat, tech, supervision, QA</td></tr>
+<tr><td>A5</td><td>Human handle time</td><td class="r">5 min</td><td class="r">5 min</td><td class="r">5 min</td><td></td></tr>
+<tr><td>A6</td><td>Agent-handled contacts the voice agent fully resolves</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>Bajaj ~65% AI resolution; DBS 90% digital</td></tr>
+<tr><td>A7</td><td>Agent-assist cut in handle time</td><td class="r">10%</td><td class="r">15%</td><td class="r">20%</td><td>NatWest, Kotak</td></tr>
+<tr><td>A8</td><td>Retail share of slippages</td><td class="r">60%</td><td class="r">60%</td><td class="r">60%</td><td>Slippages ~₹24,800 cr a year (D: Q4 FY26 × 4)</td></tr>
+<tr><td>A9</td><td>Fewer retail slippages from full early-bucket coverage</td><td class="r">2%</td><td class="r">4%</td><td class="r">6%</td><td>IDFC parity; Tata Capital 30% of EMIs collected by AI</td></tr>
+<tr><td>A10</td><td>Loss on an avoided slippage</td><td class="r">55%</td><td class="r">65%</td><td class="r">75%</td><td>Unsecured-heavy mix</td></tr>
+<tr><td>A11</td><td>Early-bucket calling spend a year</td><td class="r">₹300 cr</td><td class="r">₹400 cr</td><td class="r">₹500 cr</td><td>Not disclosed</td></tr>
+<tr><td>A12</td><td>Saving on that spend</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>BCG: 30–40%</td></tr>
+<tr><td>A13</td><td>Extra retail disbursement</td><td class="r">1%</td><td class="r">2%</td><td class="r">3%</td><td>Of ~₹3.6 lakh cr a year (D: Q2 × 4)</td></tr>
+<tr><td>A14</td><td>Years of extra disbursement on book at FY31</td><td class="r">2.5</td><td class="r">2.5</td><td class="r">2.5</td><td>Amortisation</td></tr>
+<tr><td>A15</td><td>Net margin after credit cost</td><td class="r">2.0%</td><td class="r">2.5%</td><td class="r">3.0%</td><td></td></tr>
+<tr><td>A16</td><td>Retail loan files a year</td><td class="r">0.8 cr</td><td class="r">1.0 cr</td><td class="r">1.2 cr</td><td>Implied average ticket ~₹3.6 lakh</td></tr>
+<tr><td>A17</td><td>Manual document cost per file</td><td class="r">₹300</td><td class="r">₹400</td><td class="r">₹500</td><td>~60 min of operations time</td></tr>
+<tr><td>A18</td><td>Document cost saved</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>Extraction plus first-time-right</td></tr>
+<tr><td>A19</td><td>Extra new cards active by day 90</td><td class="r">3 pp</td><td class="r">6 pp</td><td class="r">9 pp</td><td>Vendor claims higher and unverified</td></tr>
+<tr><td>A20</td><td>Net revenue per active card a year</td><td class="r">₹3,000</td><td class="r">₹4,000</td><td class="r">₹5,000</td><td>Interchange, fees, revolve</td></tr>
+<tr><td>A21</td><td>Activated cohorts on book at FY31</td><td class="r">2.5</td><td class="r">2.5</td><td class="r">2.5</td><td>~5.6 mn new cards a year (D)</td></tr>
+<tr><td>A22</td><td>Outbound AI minutes a year</td><td class="r">15 cr</td><td class="r">25 cr</td><td class="r">35 cr</td><td>At ₹3.25 + ₹0.40 telephony</td></tr>
+<tr><td>A23</td><td>Minutes transcribed for checking</td><td class="r">40 cr</td><td class="r">50 cr</td><td class="r">60 cr</td><td>At ₹0.59 + 20% for scoring</td></tr>
+<tr><td>A24</td><td>Document pages a year</td><td class="r">8 cr</td><td class="r">10 cr</td><td class="r">12 cr</td><td>At ₹1.75 a page</td></tr>
+<tr><td>A25</td><td>Fixed platform cost a year</td><td class="r">₹60 cr</td><td class="r">₹80 cr</td><td class="r">₹100 cr</td><td>GPUs, Neev integration, evaluation and model-risk staff</td></tr>
+<tr><td>A26</td><td>Volume growth FY26–31 (productivity-gap framing only)</td><td class="r"></td><td class="r">15%</td><td class="r"></td><td>Below the ~18–19% of the past five years (D)</td></tr>
+</table>
+
+<h2>Appendix D. HDFC figures used (all disclosed)</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Source</th></tr>
+<tr><td>Deposits</td><td>₹33,274 bn (+18.8% YoY, ~4 pts from FCNR swap window), Sep 2026</td><td>Q2 FY27 presentation and call</td></tr>
+<tr><td>CASA</td><td>₹10,519 bn; 32% (38% Sep 2023)</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Loans</td><td>Gross advances ₹32,195 bn; AUM mix retail 53%, small and mid-market 21%, wholesale 26%</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Profitability</td><td>NIM 3.32%; core cost-to-income 39.1%; ROA 1.78%; credit cost 44 bps; GNPA 1.11%</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>FY26</td><td>Net revenue ₹1,91,219 cr; PAT ₹74,671 cr; opex ₹72,660 cr</td><td>FY26 annual report</td></tr>
+<tr><td>Scale</td><td>9,706 branches (50% semi-urban and rural); 103.6 mn customers; 2,10,109 staff; total assets ₹45,778 bn</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Cards</td><td>26.3 mn cards (Mar 2026); 1.4 mn new in Q2 FY27; issuance share 21–22%</td><td>FY26 Form 20-F; Q4 FY26 and Q2 FY27 calls</td></tr>
+<tr><td>Complaints FY26</td><td>6,27,805 net reportable (+37%); cards 1,43,894; mobile/internet 1,71,092; loans 87,341; account opening 30,519</td><td>FY26 annual report, Annexure 6</td></tr>
+<tr><td>Virtual channels</td><td>~23 crore interactions FY26; IVR in 12 languages; WhatsApp banking over 1 crore monthly users</td><td>FY26 annual report</td></tr>
+<tr><td>AI</td><td>Neev in-house platform; 5 use cases in production, 14 in development (Apr 2026); collections bot Q2 FY27</td><td>Q4 FY26 and Q2 FY27 calls; annual report</td></tr>
+<tr><td>Home-loan cross-sell</td><td>Inherited customers with liabilities 36% → ~50%; balances 2–2.25×; CASA from them ₹50,000 → ₹86,000 cr</td><td>Q4 FY26 call</td></tr>
+</table>
+<p><b>Known gaps:</b> HDFC does not publish contact-centre volumes, cost per contact, containment, collection roll rates, card activation or revolve rates, or cost per loan file. The new CEO's strategy had not been published by 13 Dec 2026. Q3 FY27 results are due in January 2027.</p>
+
+<h2>Appendix E. Rules that shape the design</h2>
+<table>
+<tr><th>Rule</th><th>Date</th><th>What it requires of an AI deployment</th></tr>
+<tr><td>RBI recovery-conduct amendment</td><td>1 Jan 2027</td><td>Calls 8 am–7 pm; record both sides, keep six months; tell the borrower; no harassment</td></tr>
+<tr><td>RBI sales-practices amendment</td><td>1 Jan 2027</td><td>Explicit consent per product (default "No"); calls 9 am–7 pm (10 am–7 pm for cards); suitability; DND</td></tr>
+<tr><td>TRAI commercial-communications amendment</td><td>Sep 2026</td><td>AI voice calls are automated calls; pre-declare numbers; 1600-series for service, 140-series for promotions</td></tr>
+<tr><td>RBI guidance on responsible AI</td><td>10 Dec 2026</td><td>Disclose AI; human fallback; kill switch; AI inventory; AI recommends credit outcomes, people decide (voluntary)</td></tr>
+<tr><td>RBI model-risk guidance</td><td>3 Dec 2026</td><td>Inventory and tiering; independent validation including vendor models; retest after updates</td></tr>
+<tr><td>DPDP Rules</td><td>13 May 2027</td><td>Notice and purpose limits for recordings; 72-hour breach reporting; penalties up to ₹250 Cr</td></tr>
+<tr><td>Expected-credit-loss provisioning</td><td>1 Apr 2027</td><td>Stage-2 floor of 5% for unsecured loans</td></tr>
+</table>
+
+<h2>Appendix F. Sources</h2>
+<ol style="font-size:8.2pt">
+<li>HDFC Bank Q2 FY27 investor presentation: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2026-2027/quarter-2/q2fy27-earnings-presentation.pdf</li>
+<li>HDFC Bank Q2 FY27 earnings call, 17 Oct 2026: https://nsearchives.nseindia.com/corporate/HDFCBANK_23102026224657_SEintimationTranscriptofearningscall17oct2026.pdf</li>
+<li>HDFC Bank Q1 FY27 earnings call, 18 Jul 2026: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2026-2027/quarter-1/hdfc-bank-earnings-jul18-2026.pdf</li>
+<li>HDFC Bank Q4 FY26 earnings call, 18 Apr 2026: https://nsearchives.nseindia.com/corporate/HDFCBANK_24042026154113_SEintimationTranscriptofearningscall18April2026.pdf</li>
+<li>HDFC Bank Integrated Annual Report 2025-26: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2025-26/reports/HDFC_Bank_IR26.pdf</li>
+<li>HDFC Bank Form 20-F FY2026: https://www.sec.gov/Archives/edgar/data/0001144967/000119312526322004/d88195d20f.htm</li>
+<li>Sarvam API pricing: https://www.sarvam.ai/api-pricing ; docs changelog: https://docs.sarvam.ai/changelog/2026/8/18.md ; Voice Agents: https://www.sarvam.ai/products/voice-agents ; collections: https://www.sarvam.ai/solutions/collections ; Mahindra Finance story: https://www.sarvam.ai/stories/mahindra-finance-voice-agents ; Series B: https://www.sarvam.ai/announcing-series-b</li>
+<li>RBI Guidance on Responsible Adoption of AI, 10 Dec 2026: https://rbi.org.in/scripts/NotificationUser.aspx?Id=13782&amp;Mode=0</li>
+<li>RBI recovery-conduct amendment: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63305 ; sales-practices amendment: https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13485&amp;Mode=0 ; outsourcing directions: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13139 ; FREE-AI report: https://rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1306</li>
+<li>IDFC FIRST Integrated Annual Report 2025-26: https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/annual-report/Integrated-Annual-Report-FY-2025-2026.pdf</li>
+<li>Axis Bank Annual Report 2025-26: https://www.axis.bank.in/docs/default-source/annual-reports/for-axis-bank/annual-report-for-the-year-2025-2026.pdf</li>
+<li>Bajaj Finance and Tata Capital (analyst summary): https://indiafintech.substack.com/p/sell-before-they-build-it-ais-short</li>
+<li>DBS newsroom, 28 Jul 2026: https://www.dbs.com/newsroom/DBS_Gen_AI_enabled_virtual_assistants_reach_10_million_customers_and_go_agentic</li>
+<li>JPMorgan Chase 2025 Investor Day: https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/events/2025/jpmc-2025-investor-day/ccb.pdf</li>
+<li>BCG, Branches to bots: https://www.bcg.com/publications/2025/branches-to-bots-will-ai-transform-retail-banking ; Evident, Inside the 2026 AI Index: https://evidentinsights.com/bankingbrief/inside-the-2026-ai-index</li>
+<li>Commonwealth Bank reverses AI job cuts (ABC): https://www.abc.net.au/news/2025-08-21/cba-backtracks-on-ai-job-cuts-as-chatbot-lifts-call-volumes/105679492</li>
+<li>NPCI and HDFC FiMI model: https://www.retailbankerinternational.com/news/india-npci-hdfc-sovereign-ai-retail-banking-model/</li>
+</ol>
+<p class="meta">Research method: four research threads (HDFC priorities and baseline; business-vertical KPIs and AI fit; AI evidence at banks; Sarvam stack and regulation) using public sources, each claim tagged by source type. Sarvam proof points are Sarvam's own claims unless a bank confirmed them. Some third-party figures came from search summaries and should be re-checked before external use.</p>
+
+</body>
+</html>

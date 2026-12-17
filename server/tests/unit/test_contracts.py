@@ -49,6 +49,7 @@ TOOL_NAMES = [
     "check_eligibility",
     "list_cards",
     "get_card_details",
+    "search_faqs",
     "search_knowledge",
     "capture_lead",
     "schedule_callback",
@@ -240,6 +241,7 @@ def test_tool_argument_examples() -> None:
         "check_eligibility": {"card_id": "example-cashback"},
         "list_cards": {"query": "millennia", "limit": 5},
         "get_card_details": {"card_id": "example-cashback", "fields": ["annual_fee"]},
+        "search_faqs": {"query": "interest free period", "limit": 3},
         "search_knowledge": {"query": "annual fee", "card_id": "example-cashback"},
         "capture_lead": {
             "card_id": "example-cashback",

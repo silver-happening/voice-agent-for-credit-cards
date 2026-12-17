@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Dhwani works</title>
+<meta name="claude:search" content="A plain-language overview of Dhwani, a voice agent that talks to customers about credit cards in Hindi and English. Two simple diagrams on a dark plum page show where the system lives and the six steps of every reply, followed by a table of the AI models used and what each one does. Like a one-page explainer or system overview for business readers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--rose:#ff8fa3;--dusk:#b4a3c9;--line:#3a2a44}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 64px}
+h1{font:300 clamp(32px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 16px;max-width:22ch}
+h2{font:500 28px/1.15 "Inter Tight",Inter,sans-serif;margin:60px 0 8px}
+p{max-width:68ch;margin:0 0 12px;color:#ece4f2}
+.figs{display:flex;flex-wrap:wrap;gap:16px 48px;margin:28px 0 8px}
+.figs div{font-size:15px;color:var(--dusk);max-width:16ch}
+.figs b{display:block;font:300 44px/1 "Inter Tight",sans-serif;color:var(--ink);margin-bottom:4px}
+.figs .r b{color:var(--rose)}
+figure{margin:20px 0 0}
+svg{display:block;width:100%;height:auto;font-family:Inter,sans-serif}
+figcaption{font-size:15px;color:var(--dusk);margin-top:12px;max-width:75ch}
+.k{color:var(--rose)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--dusk);padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td b{display:block}
+td small{color:var(--dusk);font-size:14px}
+.sv{color:var(--rose)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 28px;margin-top:20px}
+.notes div{border-top:1px solid var(--line);padding-top:14px}
+.notes h3{font:600 16px/1.3 Inter,sans-serif;margin:0 0 6px}
+.notes p{font-size:15px;color:var(--dusk);margin:0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dusk);font-size:13px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>Dhwani talks to customers using one rented server and Sarvam AI</h1>
+<p>A customer opens a link, talks in Hindi, English or a mix of both, and Dhwani answers out loud like a sales agent on a call. She asks about their needs, suggests an HDFC credit card, answers questions and records the lead. This page shows what happens behind the scenes.</p>
+<div class="figs">
+<div><b>1</b>small rented server runs the website, the conversation and the records</div>
+<div class="r"><b>3</b>AI services from Sarvam AI: hearing, thinking and speaking</div>
+<div><b>0</b>apps to install: it works in the browser</div>
+</div>
+
+<h2>Architecture</h2>
+<figure>
+<svg viewBox="0 0 1200 450" role="img" aria-label="The customer's phone or laptop opens the website on our server and holds a live voice conversation with it. Our server holds the website, the voice engine and the database. For every reply, the voice engine asks Sarvam AI to understand the speech, decide what to say and speak it.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff8fa3"/></marker>
+</defs>
+
+<rect x="20" y="105" width="240" height="250" rx="18" fill="#2a1a33" stroke="#fff" stroke-width="1.5"/>
+<text x="140" y="145" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">Customer</text>
+<text x="140" y="168" text-anchor="middle" font-size="13" fill="#b4a3c9">phone or laptop</text>
+<g font-size="15" fill="#fff" text-anchor="middle">
+<text x="140" y="225">Opens a link</text>
+<text x="140" y="262">Talks</text>
+<text x="140" y="299">Hears Dhwani reply</text>
+</g>
+
+<rect x="360" y="30" width="480" height="390" rx="20" fill="#b4a3c9" fill-opacity=".08" stroke="#b4a3c9" stroke-width="1.5"/>
+<text x="385" y="66" font-size="20" font-weight="600" fill="#fff">Our server</text>
+<text x="385" y="88" font-size="13" fill="#b4a3c9">rented from DigitalOcean</text>
+
+<rect x="390" y="110" width="420" height="66" rx="12" fill="#2a1a33" stroke="#fff"/>
+<text x="410" y="139" font-size="16" font-weight="600" fill="#fff">Website</text>
+<text x="410" y="161" font-size="13" fill="#b4a3c9">the call page, plus a dashboard of results</text>
+
+<rect x="390" y="196" width="420" height="104" rx="12" fill="#2a1a33" stroke="#fff" stroke-width="2"/>
+<text x="410" y="228" font-size="16" font-weight="600" fill="#fff">Voice engine</text>
+<text x="410" y="251" font-size="13" fill="#b4a3c9">runs the conversation, tracks the sales stage</text>
+<text x="410" y="270" font-size="13" fill="#b4a3c9">and fact-checks every reply</text>
+<text x="410" y="290" font-size="13" font-weight="600" fill="#fff">listens with Silero VAD + Smart Turn v3</text>
+
+<rect x="390" y="330" width="420" height="66" rx="12" fill="#2a1a33" stroke="#fff"/>
+<text x="410" y="359" font-size="16" font-weight="600" fill="#fff">Database</text>
+<text x="410" y="381" font-size="13" fill="#b4a3c9">keeps every call, customer and lead</text>
+<line x1="600" y1="300" x2="600" y2="328" stroke="#fff" marker-end="url(#a)"/>
+<text x="610" y="320" font-size="12" fill="#b4a3c9">saves</text>
+
+<rect x="940" y="30" width="240" height="390" rx="20" fill="#3a1a2e" stroke="#ff8fa3" stroke-width="1.5"/>
+<text x="1060" y="66" text-anchor="middle" font-size="20" font-weight="600" fill="#ff8fa3">Sarvam AI</text>
+<g text-anchor="middle">
+<text x="1060" y="140" font-size="17" font-weight="600" fill="#fff">Ears</text><text x="1060" y="162" font-size="13" fill="#f3c6d0">understands speech</text><text x="1060" y="184" font-size="14" font-weight="600" fill="#ff8fa3">Saaras v4</text>
+<text x="1060" y="235" font-size="17" font-weight="600" fill="#fff">Brain</text><text x="1060" y="257" font-size="13" fill="#f3c6d0">decides what to say</text><text x="1060" y="279" font-size="14" font-weight="600" fill="#ff8fa3">Sarvam-105B</text>
+<text x="1060" y="330" font-size="17" font-weight="600" fill="#fff">Voice</text><text x="1060" y="352" font-size="13" fill="#f3c6d0">speaks the reply</text><text x="1060" y="374" font-size="14" font-weight="600" fill="#ff8fa3">Bulbul v4</text>
+</g>
+
+<line x1="260" y1="143" x2="388" y2="143" stroke="#fff" marker-end="url(#a)"/>
+<text x="310" y="133" text-anchor="middle" font-size="13" fill="#fff">opens</text>
+<line x1="262" y1="248" x2="388" y2="248" stroke="#ff8fa3" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="310" y="236" text-anchor="middle" font-size="13" fill="#ff8fa3">live voice</text>
+<line x1="812" y1="248" x2="938" y2="248" stroke="#ff8fa3" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="890" y="236" text-anchor="middle" font-size="13" fill="#ff8fa3">each reply</text>
+</svg>
+<figcaption>The conversation itself stays between the customer and our server. Only the hearing, thinking and speaking are sent to <span class="k">Sarvam AI</span>, a few times per reply.</figcaption>
+</figure>
+
+<h2>What happens every time the customer speaks</h2>
+<figure>
+<svg viewBox="0 0 1200 470" role="img" aria-label="Step 1, our server listens and notices when the customer has finished. Step 2, Sarvam AI turns speech into text. Step 3, our server adds what it knows about the customer and the sales stage. Step 4, Sarvam AI writes the reply. Step 5, our server fact-checks it against the official card list. Step 6, Sarvam AI speaks it in a Hindi-English voice.">
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker>
+</defs>
+<g font-size="13.5">
+<rect x="30" y="50" width="340" height="160" rx="16" fill="#2a1a33" stroke="#fff"/>
+<text x="54" y="92" font-size="22" font-weight="600" fill="#fff">1 · Listen</text>
+<text x="54" y="124" fill="#ece4f2">Hears the customer and notices</text>
+<text x="54" y="145" fill="#ece4f2">when they've finished speaking.</text>
+<text x="54" y="186" font-size="12.5" fill="#b4a3c9">Our server · small free models</text>
+
+<rect x="430" y="50" width="340" height="160" rx="16" fill="#3a1a2e" stroke="#ff8fa3" stroke-width="1.5"/>
+<text x="454" y="92" font-size="22" font-weight="600" fill="#ff8fa3">2 · Understand</text>
+<text x="454" y="124" fill="#ece4f2">Turns the speech into text, even</text>
+<text x="454" y="145" fill="#ece4f2">when Hindi and English are mixed.</text>
+<text x="454" y="186" font-size="12.5" fill="#f3c6d0">Sarvam AI · Saaras</text>
+
+<rect x="830" y="50" width="340" height="160" rx="16" fill="#2a1a33" stroke="#fff"/>
+<text x="854" y="92" font-size="22" font-weight="600" fill="#fff">3 · Recall</text>
+<text x="854" y="124" fill="#ece4f2">Adds what we know about this</text>
+<text x="854" y="145" fill="#ece4f2">customer and the stage of the sale.</text>
+<text x="854" y="186" font-size="12.5" fill="#b4a3c9">Our server · database</text>
+
+<rect x="830" y="280" width="340" height="160" rx="16" fill="#3a1a2e" stroke="#ff8fa3" stroke-width="1.5"/>
+<text x="854" y="322" font-size="22" font-weight="600" fill="#ff8fa3">4 · Think</text>
+<text x="854" y="354" fill="#ece4f2">Writes Dhwani's next line: a question,</text>
+<text x="854" y="375" fill="#ece4f2">a card suggestion or an answer.</text>
+<text x="854" y="416" font-size="12.5" fill="#f3c6d0">Sarvam AI · Sarvam-105B</text>
+
+<rect x="430" y="280" width="340" height="160" rx="16" fill="#2a1a33" stroke="#fff"/>
+<text x="454" y="322" font-size="22" font-weight="600" fill="#fff">5 · Fact-check</text>
+<text x="454" y="354" fill="#ece4f2">Checks every fee and benefit against</text>
+<text x="454" y="375" fill="#ece4f2">the official card list before speaking.</text>
+<text x="454" y="416" font-size="12.5" fill="#b4a3c9">Our server · fixed rules</text>
+
+<rect x="30" y="280" width="340" height="160" rx="16" fill="#3a1a2e" stroke="#ff8fa3" stroke-width="1.5"/>
+<text x="54" y="322" font-size="22" font-weight="600" fill="#ff8fa3">6 · Speak</text>
+<text x="54" y="354" fill="#ece4f2">Says the line out loud in a natural</text>
+<text x="54" y="375" fill="#ece4f2">Hindi-English voice called Simran.</text>
+<text x="54" y="416" font-size="12.5" fill="#f3c6d0">Sarvam AI · Bulbul</text>
+</g>
+<g stroke="#fff" stroke-width="2" marker-end="url(#b)">
+<line x1="370" y1="130" x2="426" y2="130"/>
+<line x1="770" y1="130" x2="826" y2="130"/>
+<line x1="1000" y1="210" x2="1000" y2="276"/>
+<line x1="830" y1="360" x2="774" y2="360"/>
+<line x1="430" y1="360" x2="374" y2="360"/>
+</g>
+<path d="M200,280V214" stroke="#b4a3c9" stroke-width="1.5" stroke-dasharray="5 5" fill="none" marker-end="url(#b)"/>
+<text x="212" y="252" font-size="13" fill="#b4a3c9">then listens again</text>
+</svg>
+<figcaption>If the customer interrupts, Dhwani stops talking and goes back to step 1.</figcaption>
+</figure>
+
+<h2>The models used</h2>
+<table class="stack">
+<thead><tr><th>Job</th><th>Model</th><th>Who runs it</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td><b>Know when the customer has finished</b><small>so she doesn't cut them off</small></td><td>Silero and Smart Turn<small>small open-source models</small></td><td>Our server</td><td>Free</td></tr>
+<tr><td><b>Understand speech</b><small>Hindi, English or both in one sentence</small></td><td class="sv">Saaras v4</td><td class="sv">Sarvam AI</td><td>Pay per use</td></tr>
+<tr><td><b>Decide what to say</b><small>follows the sales script and card rules</small></td><td class="sv">Sarvam-105B</td><td class="sv">Sarvam AI</td><td>Pay per use</td></tr>
+<tr><td><b>Speak the reply</b><small>female Hindi-English voice, "Simran"</small></td><td class="sv">Bulbul v4</td><td class="sv">Sarvam AI</td><td>Pay per use</td></tr>
+</tbody>
+</table>
+
+<h2>Good to know</h2>
+<div class="notes">
+<div><h3>One AI provider, easy to change</h3><p>All three paid services come from Sarvam AI under one account. Each can be switched to another provider, such as OpenAI, Google, Anthropic or ElevenLabs, with a settings change and no new code.</p></div>
+<div><h3>She can't make up card facts</h3><p>Fees, interest rates and benefits are checked against the official card list before Dhwani says them. Wrong numbers are stopped.</p></div>
+<div><h3>Protected against misuse</h3><p>Each person can start up to 10 calls an hour, which keeps strangers from running up the AI bill.</p></div>
+<div><h3>Not switched on yet</h3><p>Searching a larger library of card documents is built but not turned on. Today she answers from the card list and her script.</p></div>
+</div>
+</main>
+</body>
+</html>

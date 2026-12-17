@@ -310,6 +310,7 @@ class Name(StrEnum):
     check_eligibility = "check_eligibility"
     list_cards = "list_cards"
     get_card_details = "get_card_details"
+    search_faqs = "search_faqs"
     search_knowledge = "search_knowledge"
     capture_lead = "capture_lead"
     schedule_callback = "schedule_callback"

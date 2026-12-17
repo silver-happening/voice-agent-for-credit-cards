@@ -112,6 +112,7 @@ const TOOL: Record<string, string> = {
   check_eligibility: "Checked eligibility",
   list_cards: "Listed the cards",
   get_card_details: "Looked up a card",
+  search_faqs: "Looked up the FAQs",
   search_knowledge: "Searched the card notes",
   capture_lead: "Saved a lead",
   schedule_callback: "Booked a callback",

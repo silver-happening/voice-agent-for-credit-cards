@@ -237,7 +237,7 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "description": "Tags for what the caller asked for, from the list. Pass two or more. With only one, ask one question about what else they want first; if they add nothing, pass the one you have.",
+              "description": "Tags for what the caller asked for, from the list. Pass only when the caller has told you two or more things they want from a card (a benefit, or what they spend on). Map what they said to these tags and pass only these tags.",
               "items": {
                 "type": "string",
                 "enum": [
@@ -358,6 +358,34 @@
           "required": [
             "card_id"
           ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_faqs",
+        "description": "Look up the customer FAQ list for a general question that is not about one specific card: applying, documents, eligibility and approval, credit score, interest and the interest-free period, late and cash advance fees, paying a bill, the minimum due, credit limits, reward expiry, lounge access, a lost card, and staying safe. Pass the caller's question in English as a few key words. Returns up to limit FAQs, best first, each with a ready answer. Answer in your own words from the FAQ answer and keep its figures exactly. If none of them answers the question, do not guess: say a specialist will confirm and use forward_request. For one named card's own fee, reward or eligibility, use get_card_details instead.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The question and how many FAQs to return.",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The caller's question in English, as a few key words."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "How many FAQs to return. Omit for 4."
+            }
+          }
         }
       }
     },

@@ -1,0 +1,319 @@
+{
+ "inputs": {
+  "deposits_bn": 33274,
+  "casa_ratio": 0.32,
+  "new_liab_rel_mn_yr": 6.8,
+  "retail_disb_cr_yr": 360000,
+  "slippage_cr_yr": 24800,
+  "new_cards_mn_yr": 5.6,
+  "net_revenue_fy26_cr": 191219,
+  "pat_fy26_cr": 74671,
+  "total_assets_cr": 4577800,
+  "opex_fy26_cr": 72660,
+  "virtual_interactions_cr": 23,
+  "voice_agent_per_min": 3.25,
+  "telephony_per_min": 0.4,
+  "stt_batch_diar_per_min": 0.59,
+  "extract_per_page": 1.75
+ },
+ "assumptions": {
+  "casa_spread": [
+   0.035,
+   0.04,
+   0.045
+  ],
+  "casa_pp_from_ai": [
+   0.004,
+   0.0075,
+   0.012
+  ],
+  "agent_contacts_cr": [
+   8,
+   10,
+   12
+  ],
+  "human_cost_per_min": [
+   8,
+   10,
+   12
+  ],
+  "aht_min": [
+   5,
+   5,
+   5
+  ],
+  "containment": [
+   0.25,
+   0.35,
+   0.45
+  ],
+  "aht_cut": [
+   0.1,
+   0.15,
+   0.2
+  ],
+  "retail_share_slippage": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "slippage_cut": [
+   0.02,
+   0.04,
+   0.06
+  ],
+  "lgd": [
+   0.55,
+   0.65,
+   0.75
+  ],
+  "telecollect_spend_cr": [
+   300,
+   400,
+   500
+  ],
+  "telecollect_cut": [
+   0.25,
+   0.35,
+   0.45
+  ],
+  "disb_uplift": [
+   0.01,
+   0.02,
+   0.03
+  ],
+  "book_multiple": [
+   2.5,
+   2.5,
+   2.5
+  ],
+  "net_margin": [
+   0.02,
+   0.025,
+   0.03
+  ],
+  "loan_files_cr": [
+   0.8,
+   1.0,
+   1.2
+  ],
+  "doc_cost_per_file": [
+   300,
+   400,
+   500
+  ],
+  "doc_cut": [
+   0.25,
+   0.35,
+   0.45
+  ],
+  "activation_lift": [
+   0.03,
+   0.06,
+   0.09
+  ],
+  "rev_per_active_card": [
+   3000,
+   4000,
+   5000
+  ],
+  "cohorts_on_book": [
+   2.5,
+   2.5,
+   2.5
+  ],
+  "outbound_ai_min_cr": [
+   15,
+   25,
+   35
+  ],
+  "qa_min_cr": [
+   40,
+   50,
+   60
+  ],
+  "pages_cr": [
+   8,
+   10,
+   12
+  ],
+  "platform_fixed_cr": [
+   60,
+   80,
+   100
+  ]
+ },
+ "results": {
+  "low": {
+   "branch": 466,
+   "service": 82,
+   "collections": 239,
+   "collections_credit": 164,
+   "collections_cost": 75,
+   "retail": 240,
+   "retail_nii": 180,
+   "retail_ops": 60,
+   "cards": 126,
+   "run_cost": 157,
+   "gross": 1153,
+   "net": 996,
+   "net_pct_revenue": 0.52,
+   "pat_uplift_pct": 1.0,
+   "roa_bps": 1.6,
+   "vc_fte": 1500.0,
+   "cumulative_net": 2639
+  },
+  "base": {
+   "branch": 998,
+   "service": 185,
+   "collections": 527,
+   "collections_credit": 387,
+   "collections_cost": 140,
+   "retail": 590,
+   "retail_nii": 450,
+   "retail_ops": 140,
+   "cards": 336,
+   "run_cost": 224,
+   "gross": 2636,
+   "net": 2412,
+   "net_pct_revenue": 1.26,
+   "pat_uplift_pct": 2.4,
+   "roa_bps": 4.0,
+   "vc_fte": 2700.0,
+   "cumulative_net": 6392
+  },
+  "high": {
+   "branch": 1797,
+   "service": 344,
+   "collections": 895,
+   "collections_credit": 670,
+   "collections_cost": 225,
+   "retail": 1080,
+   "retail_nii": 810,
+   "retail_ops": 270,
+   "cards": 630,
+   "run_cost": 291,
+   "gross": 4746,
+   "net": 4455,
+   "net_pct_revenue": 2.33,
+   "pat_uplift_pct": 4.5,
+   "roa_bps": 7.3,
+   "vc_fte": 4000.0,
+   "cumulative_net": 11806
+  }
+ },
+ "ramp": {
+  "FY27": 0.05,
+  "FY28": 0.25,
+  "FY29": 0.55,
+  "FY30": 0.8,
+  "FY31": 1.0
+ },
+ "unit_economics": [
+  {
+   "id": "service",
+   "unit": "Virtual Care",
+   "use": "Inbound voice agent for routine requests",
+   "type": "Replace",
+   "unit_of_work": "per resolved call",
+   "today": 50,
+   "ai": 28.8,
+   "basis_today": "5 min x Rs 10/min fully loaded agent",
+   "basis_ai": "Bot resolves 60% of calls routed to it (3 min x Rs 3.65); the other 40% cost 1.5 bot min + a 5 min human call",
+   "test": "Pays only if the bot fully resolves at least 13% of the calls routed to it",
+   "passes": true
+  },
+  {
+   "id": "collections",
+   "unit": "Collections",
+   "use": "Early-overdue (1-30 days) reminder and promise-to-pay calls",
+   "type": "Replace",
+   "unit_of_work": "per connected call",
+   "today": 30,
+   "ai": 10.9,
+   "basis_today": "Agency or in-house tele-caller, about 3 min talk plus dialling, Rs 8-10/min",
+   "basis_ai": "2 min x Rs 3.65; 15% handed to a human for 3 min at Rs 8/min",
+   "test": "AI cost per connected call below the agency cost, and promise-to-pay kept rate at least at human parity (IDFC FIRST reports 0.7-1.0x human productivity)",
+   "passes": true
+  },
+  {
+   "id": "retail",
+   "unit": "Retail assets",
+   "use": "Document reading and completeness check for loan files",
+   "type": "Replace",
+   "unit_of_work": "per loan file",
+   "today": 400,
+   "ai": 72.0,
+   "basis_today": "About 60 min of ops time at ~Rs 7/min (Rs 400 a file)",
+   "basis_ai": "25 pages x Rs 1.75 (Sarvam Extract) + 20% of files need a 20 min human review",
+   "test": "AI cost per file below manual cost, with field accuracy validated on HDFC files before the maker step is removed",
+   "passes": true
+  },
+  {
+   "id": "qa",
+   "unit": "Virtual Care, Collections",
+   "use": "Checking every call for conduct and mis-selling",
+   "type": "Expand",
+   "unit_of_work": "per call checked",
+   "today": 50,
+   "ai": 2.8,
+   "basis_today": "A human QA reviewer: about 7 min per call at ~Rs 7/min; today only a 1-3% sample is checked",
+   "basis_ai": "4 min call transcribed with diarisation (Rs 0.59/min) + scoring (+20%)",
+   "test": "Per call, AI is far cheaper than a human check. But total spend rises because coverage goes from a sample to 100%; justified by the 1 Jan 2027 recording rules, complaint-triggered number suspension under TRAI rules, and penalties",
+   "passes": null
+  },
+  {
+   "id": "cards",
+   "unit": "Cards",
+   "use": "First-use and activation calls to new cards",
+   "type": "Expand",
+   "unit_of_work": "per new card called",
+   "today": 0,
+   "ai": 10.9,
+   "basis_today": "Not done at scale today (no current cost to beat)",
+   "basis_ai": "One 3 min call per new card",
+   "test": "Break-even: calling all ~5.6 mn new cards a year costs about Rs 6 crore; it pays if it activates 15,330 more cards (0.27 pp of new cards) at Rs 4,000 a year each",
+   "passes": null
+  },
+  {
+   "id": "branch",
+   "unit": "Branch banking",
+   "use": "Activation calls to new savings accounts and home-loan customers",
+   "type": "Expand",
+   "unit_of_work": "per account called",
+   "today": 0,
+   "ai": 21.9,
+   "basis_today": "Not done at scale today",
+   "basis_ai": "Two 3 min calls per account",
+   "test": "Break-even: calling all ~6.8 mn new relationships twice costs about Rs 15 crore; it pays if 124,100 more accounts (1.82 pp) hold Rs 30,000 more in CASA, worth Rs 1,200 a year each",
+   "passes": null
+  },
+  {
+   "id": "leads",
+   "unit": "Retail assets",
+   "use": "Calling loan applicants who dropped off",
+   "type": "Expand",
+   "unit_of_work": "per drop-off called",
+   "today": 0,
+   "ai": 21.9,
+   "basis_today": "Partly done by human tele-sales; HDFC says voice bots for this are under implementation",
+   "basis_ai": "Two 3 min calls per drop-off",
+   "test": "Break-even: at about Rs 22 per drop-off called, one converted Rs 4 lakh personal loan (~Rs 10,000 a year net) covers ~450 calls, so conversion must exceed ~0.2%",
+   "passes": null
+  },
+  {
+   "id": "assist",
+   "unit": "Virtual Care, Branch banking",
+   "use": "Agent assist and branch assistant",
+   "type": "Augment",
+   "unit_of_work": "per staff member a month",
+   "today": 0,
+   "ai": 1000,
+   "basis_today": "Staff time spent searching, note-taking and summarising",
+   "basis_ai": "Assumed Rs 500-1,500 a month per user for on-prem model inference and speech",
+   "test": "30 minutes a day saved is worth ~Rs 5,500 a month at Rs 500/hr; passes only if that time is moved to selling or serving, not absorbed",
+   "passes": true
+  }
+ ],
+ "breakeven_containment_pct": 13
+}

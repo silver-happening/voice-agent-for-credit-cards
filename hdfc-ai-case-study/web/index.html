@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>HDFC Bank AI case study: where AI fits the bank's five-year plan</title>
+<meta name="description" content="Where AI fits HDFC Bank's five-year plan: goals, five business verticals, use cases with impact and cost, value by FY31, sequencing FY27–FY31, the Sarvam stack, industry evidence and risks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e12; --bg2:#121318; --card:#16171d; --card2:#1b1c23; --line:#26272f; --line2:#32333d;
+  --ink:#ececf1; --ink2:#b9bac6; --mut:#80828f;
+  --indigo:#9aa0ff; --indigo-s:#5b5fe0; --peri:#3a3d7a; --orange:#f0904f;
+  --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:15px/1.6 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-width:1100px}
+a{color:var(--indigo)}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px} li{margin-bottom:6px}
+b,strong{color:var(--ink);font-weight:600}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:12px 32px;
+  background:rgba(13,14,18,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font:500 18px/1 var(--serif);color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand span{color:var(--mut)}
+.spacer{flex:1}
+.dl{position:relative}
+.icon-btn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:.15s}
+.icon-btn:hover{border-color:var(--indigo);color:var(--indigo)}
+.menu{position:absolute;right:0;top:48px;width:240px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:6px;
+  box-shadow:0 20px 50px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(-6px);pointer-events:none;transition:.16s}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none}
+.menu a:hover{background:#24252e}
+.menu a svg{color:var(--indigo)}
+.menu b{display:block;font-weight:600;font-size:14px}.menu small{color:var(--mut);font-size:12px}
+
+/* layout: contents sidebar + report column */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;max-width:1340px;margin:0 auto;padding:0 32px}
+.toc{position:sticky;top:72px;align-self:start;padding:28px 0 20px;max-height:calc(100vh - 72px);overflow:auto}
+.toc .mini{margin-bottom:12px}
+.nav{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+.nav a{display:flex;gap:12px;font-size:13.5px;color:var(--mut);text-decoration:none;padding:7px 14px;margin-left:-1px;border-left:2px solid transparent}
+.nav a b{font:500 11.5px/1.9 var(--mono);color:#5d5f6b;min-width:26px}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);border-left-color:var(--indigo)}
+.nav a.on b{color:var(--indigo)}
+main{min-width:0;max-width:1040px}
+
+/* cover */
+.cover{padding:32px 0 24px;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-block;font:500 11.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo)}
+.eyebrow b{font-weight:500;color:var(--mut);margin-right:8px}
+.cover h1{font:400 50px/1.08 var(--serif);letter-spacing:-1.2px;margin:12px 0 14px;max-width:860px}
+.cover-sub{font-size:17px;color:var(--ink2);max-width:700px;margin-bottom:26px}
+.meta{display:flex;gap:0;flex-wrap:wrap;font:12px var(--mono);color:var(--mut);margin-bottom:36px}
+.meta span{padding-right:14px;margin-right:14px;border-right:1px solid var(--line2)}
+.meta span:last-child{border:0}
+.keyfig{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.keyfig>div{padding:20px 20px 20px 0}
+.keyfig>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.k-num{display:block;font:400 38px/1.1 var(--serif);letter-spacing:-.8px;color:var(--ink)}
+.k-num small{font-size:18px;color:var(--mut)}
+.k-lab{display:block;font-size:13px;color:var(--mut);margin-top:6px;line-height:1.4}
+
+/* sections */
+.sec{padding:36px 0 12px;border-bottom:1px solid var(--line)}
+.sec-head{max-width:780px;margin-bottom:20px}
+.sec-head h2{font:400 34px/1.15 var(--serif);letter-spacing:-.6px;margin:10px 0 10px}
+.lead{font-size:16px;color:var(--ink2);margin:0}
+h3{font:600 15.5px/1.35 var(--sans);margin:0 0 8px}
+h3.sub{font:400 24px/1.2 var(--serif);margin:36px 0 16px}
+.mini{display:block;font:500 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.grey{color:var(--mut)}
+
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g6{grid-template-columns:repeat(6,1fr)} .s2{grid-column:span 2} .s3{grid-column:span 3}
+.grid.tight{gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative;transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.idx{font:500 12px var(--mono);color:var(--mut);display:block;margin-bottom:10px}
+.card.sum p{color:var(--ink2);font-size:14.5px;margin:0}
+.card.sum.wide{margin-bottom:12px;background:linear-gradient(120deg,#1d1a22,#181a28)}
+.card.sum.wide p{margin-bottom:14px}
+
+/* pills */
+.pills{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.pill{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);font-size:13.5px;line-height:1.35;color:var(--ink2)}
+
+/* goals */
+.goal{display:flex;flex-direction:column}
+.goal.star{background:linear-gradient(150deg,#22244a,#16171d 70%);border-color:#34376a}
+.g-name{font-weight:600;font-size:14.5px;color:var(--ink)}
+.g-kpi{font:400 40px/1.1 var(--serif);letter-spacing:-1px;margin-top:14px}
+.goal.star .g-kpi{color:var(--indigo)}
+.g-lab{font-size:13px;color:var(--mut);margin-bottom:14px}
+.g-tgt{font-size:14px;color:var(--ink2);margin-top:auto;padding-top:12px;border-top:1px dashed var(--line2)}
+
+/* details */
+.more{margin-top:12px}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:500;color:var(--indigo);padding-top:10px;border-top:1px solid var(--line)}
+.more summary::-webkit-details-marker{display:none}
+.chev{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;flex:none}
+.more[open] .chev{transform:rotate(-135deg) translateY(-1px)}
+.more-body{padding-top:12px;font-size:14.5px;color:var(--ink2);animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.sec > .more{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:2px 20px 14px;margin-top:12px}
+.sec > .more > summary{border-top:0;font-size:15px;color:var(--ink);padding:14px 0 2px}
+.sec > .more > summary .chev{color:var(--mut)}
+.more.inline{margin-top:4px}
+.more.inline summary{border:0;padding:0;font-size:12.5px;justify-content:flex-start}
+.more.inline .more-body{padding:6px 0 4px;font-size:13.5px}
+
+/* charts */
+.chart{background:var(--bg2);margin-bottom:12px}
+.c-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:3px;background:#3a3b46;display:inline-block;margin-left:8px}
+.dot.on{background:var(--indigo)} .dot.range{background:var(--peri)}
+.bar-row{display:grid;grid-template-columns:220px 1fr 44px;align-items:center;gap:14px;padding:5px 0;font-size:13.5px;color:var(--mut)}
+.bar-row.on{color:var(--ink);font-weight:500}
+.b-track{height:8px;background:#1f2028;border-radius:999px;overflow:hidden}
+.b-fill{display:block;height:100%;background:#3a3b46;border-radius:999px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1)}
+.bar-row.on .b-fill{background:linear-gradient(90deg,var(--indigo-s),var(--indigo))}
+.b-val{font:500 13px var(--mono);text-align:right}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.prio{display:flex;flex-direction:column}
+.prio .p-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rank{width:26px;height:26px;border-radius:999px;border:1px solid var(--line2);color:var(--indigo);display:grid;place-items:center;font:500 12px var(--mono)}
+.score{font:400 24px/1 var(--serif)} .score small{font-size:13px;color:var(--mut)}
+.score.sm{font-size:18px}
+.prio p{font-size:13.5px;color:var(--ink2)}
+.prio .chips{margin-top:auto}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chips .mini{margin:0 4px 0 0}
+.chip{font:500 11.5px var(--mono);background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:1px 8px;color:var(--ink2)}
+.lo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.lo-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.lo p{font-size:14px;margin:0}
+
+/* tabs + filters */
+.tabs{display:inline-flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:14px}
+.tab{border:0;background:none;padding:8px 16px;border-radius:999px;font:500 14px var(--sans);color:var(--ink2);cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab .count{font:500 11px var(--mono);background:var(--card2);border-radius:999px;padding:1px 7px;color:var(--mut)}
+.tab.on{background:var(--ink);color:var(--bg)}
+.tab.on .count{background:rgba(0,0,0,.12);color:var(--bg)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.fchip{border:1px solid var(--line2);background:none;border-radius:999px;padding:5px 12px;font:13px var(--sans);color:var(--ink2);cursor:pointer}
+.fchip.on{border-color:var(--indigo);color:var(--indigo);background:rgba(154,160,255,.08)}
+.panel{display:none}.panel.on{display:block;animation:fade .25s ease}
+.panel-lead{font:400 20px var(--serif);color:var(--ink2);margin-bottom:14px}
+.uc{display:flex;flex-direction:column}
+.uc.hide{display:none}
+.uc-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:12px}
+.vchip{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--indigo);background:rgba(154,160,255,.1);border-radius:999px;padding:4px 10px}
+.grade{font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid}
+.g-strong{color:#0d0e12;background:var(--indigo);border-color:var(--indigo)}
+.g-med{color:var(--indigo);border-color:#4a4d8a}
+.g-weak{color:var(--orange);border-color:#6e4528}
+.uc h3{font:400 21px/1.25 var(--serif)}
+.uc-change{font-size:14.5px;color:var(--ink2)}
+.uc-impact{margin-top:auto;padding:12px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.uc-impact span:last-child{font:400 24px/1.2 var(--serif)}
+.uc-impact.big span:last-child{color:var(--orange)}
+.uc-impact.muted span:last-child{font:500 14px var(--sans);color:var(--mut)}
+.kv{margin-bottom:10px}.kv p{margin:0}
+
+/* value */
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font:500 13px var(--sans);color:var(--ink2);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.v-row{display:grid;grid-template-columns:210px 1fr 96px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.v-row:last-child{border:0}
+.v-name{font-weight:500;font-size:14px}
+.v-name small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;line-height:1.35}
+.v-track{height:12px;border-radius:999px;background:#1f2028;position:relative;overflow:hidden}
+.v-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#c9682c,var(--orange));transition:width .55s cubic-bezier(.2,.7,.2,1)}
+.v-fill.neg{background:#44465a}
+.v-val{font:500 14px var(--mono);text-align:right}
+.v-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding:14px 16px;background:var(--card2);border:1px solid var(--line2);border-radius:12px}
+.v-total b{font:400 30px var(--serif);color:var(--orange)}
+.lbh{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px;color:var(--mut)}
+.lbh li{margin:0;padding:10px 12px;background:var(--card);border-radius:10px}
+.mean p{font-size:14.5px;color:var(--ink2);margin:0}
+.ramp{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:end;height:220px;padding:0 6px;border-bottom:1px solid var(--line2)}
+.r-col{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.r-range{position:absolute;left:22%;right:22%;background:var(--peri);opacity:.6;border-radius:6px 6px 0 0}
+.r-base{position:relative;width:44%;background:linear-gradient(180deg,var(--indigo),var(--indigo-s));border-radius:6px 6px 0 0}
+.r-lab{position:absolute;bottom:-26px;font:500 12px var(--mono);color:var(--mut)}
+.r-val{position:absolute;top:0;left:50%;font:500 12px var(--mono);color:var(--ink);transform:translate(-50%,-20px);white-space:nowrap}
+.note{font-size:13.5px;color:var(--mut);margin:40px 0 0}
+
+/* sequence */
+.q p{margin:0;font-size:14.5px}
+.q .idx{width:26px;height:26px;border-radius:999px;border:1px solid var(--line2);color:var(--indigo);display:grid;place-items:center;margin-bottom:12px}
+.gantt{font-size:13px}
+.g-years,.g-row{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
+.g-years>div{display:grid;grid-template-columns:repeat(5,1fr);font:500 12px var(--mono);color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:8px}
+.g-row{padding:8px 0}
+.gt-lab{font:500 12px var(--mono);color:var(--ink)}.gt-lab small{display:block;font-size:10.5px;color:var(--mut);line-height:1.3}
+.g-track{position:relative;height:32px;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),var(--line) calc(20% - 1px) 20%)}
+.g-bar{position:absolute;top:0;bottom:0;border-radius:8px;color:#0d0e12;font-weight:500;font-size:12.5px;padding:0 12px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-bar.p1{background:var(--indigo)} .g-bar.p2{background:#7c80f0} .g-bar.p3{background:var(--orange)}
+.phases{margin-top:12px}
+.phase{display:flex;flex-direction:column}
+.phase .eyebrow{margin-bottom:8px}
+.phase.p3 .eyebrow{color:var(--orange)}
+.phase h3{font:400 20px/1.25 var(--serif)}
+.ph-list{list-style:none;padding:0;margin:6px 0 12px}
+.ph-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.check{margin-top:auto;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink2)}
+.check p{margin:0}
+
+/* stack */
+.layers{display:grid;gap:8px}
+.layer{display:grid;grid-template-columns:220px 1fr 1.4fr;gap:20px;align-items:start;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font-size:14px}
+.layer:nth-child(1){border-left:3px solid var(--indigo)}
+.layer:nth-child(2){border-left:3px solid #7c80f0}
+.layer:nth-child(3){border-left:3px solid #5b5fe0}
+.layer:nth-child(4){border-left:3px solid var(--orange)}
+.l-name{font:400 20px/1.2 var(--serif)}
+.l-sarvam{color:var(--ink)} .l-hdfc{color:var(--ink2)}
+
+/* industry */
+.bank{display:flex;flex-direction:column}
+.bank h3{font:400 19px/1.25 var(--serif)}
+.bank p{font-size:14px;color:var(--ink2)}
+.src{margin-top:auto;font:500 10.5px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.low{background:#1c1612;border-color:#3a2a1e;margin-bottom:8px}
+.low .mini{color:var(--orange)}
+.low ul{columns:2;column-gap:28px;margin:6px 0 0;color:var(--ink2)}
+.low li{break-inside:avoid;font-size:14.5px}
+.dir h3{font:400 19px/1.25 var(--serif)}.dir p{font-size:14px;color:var(--ink2)}
+
+/* risks */
+.risk{display:flex;flex-direction:column}
+.risk h3{font:400 19px/1.25 var(--serif)}
+.rule{font-size:14px;color:var(--ink2);padding:12px 14px;background:rgba(154,160,255,.07);border-left:2px solid var(--indigo);border-radius:2px 10px 10px 2px}
+.risk .more{margin-top:auto;padding-top:12px}
+
+/* appendix + tables */
+.more.app{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:2px 20px 14px;margin-top:10px}
+.more.app>summary{border:0;font:400 19px var(--serif);color:var(--ink);padding:14px 0 4px}
+.more.app h3{font:600 15px var(--sans);margin:18px 0 8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0 14px;background:var(--bg2)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:600;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+.band td{background:#1d1e2a;color:var(--ink);font-weight:600}
+
+footer{display:flex;justify-content:space-between;padding:40px 0 60px;color:var(--mut);font-size:13.5px}
+footer a{color:var(--ink2);text-decoration:none}
+
+/* section 3: bigger cards, popup, rubric */
+.prio h3{font:400 22px/1.25 var(--serif);margin-bottom:12px}
+.prio .kv{margin-bottom:12px}
+.prio .kv p{font-size:14px;color:var(--ink2)}
+.caveat{font-size:13px;color:var(--orange);margin:0 0 12px}
+.hint{font-size:13px;color:var(--mut);margin:-6px 0 12px}
+.bar-row{cursor:pointer;border-radius:8px;transition:background .12s}
+.bar-row:hover,.bar-row.act,.bar-row:focus-visible{background:rgba(154,160,255,.07);outline:none}
+.pop{position:absolute;left:254px;width:450px;z-index:30;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.75);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .14s,transform .14s;font-size:13.5px;color:var(--ink2)}
+.pop.show{opacity:1;visibility:visible;transform:none}
+.pop-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.pop-h b{display:block;font:400 19px/1.25 var(--serif);color:var(--ink);margin-bottom:6px}
+.tag{font:500 11px var(--mono);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;color:var(--mut)}
+.tag.on{color:#0d0e12;background:var(--indigo);border-color:var(--indigo)}
+.pop-s{font:400 30px/1 var(--serif);color:var(--ink)} .pop-s small{font-size:14px;color:var(--mut)}
+.pq{display:grid;grid-template-columns:1fr 70px 138px;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.pq-t{color:var(--ink)}
+.pq-d{display:flex;gap:3px}
+.pq-d i{width:11px;height:6px;border-radius:2px;background:#2b2c36}
+.pq-d i.f{background:var(--indigo)}
+.pq-m{font:500 12px var(--mono);text-align:right;color:var(--mut)} .pq-m b{color:var(--ink)}
+.pq-total{border-top:1px solid var(--line2)} .pq-total .pq-t{font-weight:600}
+.pop-why{margin:10px 0 6px;font-size:13.5px}
+.pop-note{margin:0;font-size:12px;color:var(--mut);line-height:1.5}
+.rubric{display:grid;gap:8px;margin:10px 0 14px}
+.rb{display:grid;grid-template-columns:200px 1fr 90px;align-items:center;gap:18px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.rb-t{display:flex;align-items:center;gap:10px}
+.rb-t b{font-size:14.5px}
+.rb-w{font:500 11.5px var(--mono);color:var(--indigo);background:rgba(154,160,255,.1);border-radius:999px;padding:2px 8px}
+.rb p{margin:0;font-size:14px}
+.rb-bar{display:block;height:6px;border-radius:999px;background:#1f2028;overflow:hidden}
+.rb-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo-s),var(--indigo));border-radius:999px}
+
+#verticals .sec-head + .more{margin:0 0 14px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">HDFC Bank</a><span class="spacer"></span>
+  <div class="dl">
+    <button class="icon-btn" id="dlbtn" aria-haspopup="true" aria-expanded="false" aria-label="Download PDFs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button>
+    <div class="menu" id="dlmenu" role="menu">
+      <a role="menuitem" href="hdfc-ai-case-study-main.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span><b>Case study</b><small>PDF · 6 pages</small></span></a>
+      <a role="menuitem" href="hdfc-ai-case-study-appendix.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span><b>Appendix</b><small>PDF · 5 pages</small></span></a>
+    </div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc"><span class="mini">Contents</span><nav class="nav"><a href="#summary"><b>01</b>Summary</a><a href="#goals"><b>02</b>Goals</a><a href="#verticals"><b>03</b>Verticals</a><a href="#use-cases"><b>04</b>Use cases</a><a href="#sequence"><b>05</b>Sequence</a><a href="#stack"><b>06</b>Stack</a><a href="#industry"><b>07</b>Industry</a><a href="#risks"><b>08</b>Risks</a><a href="#appendix"><b>A–F</b>Appendix</a></nav></aside>
+<main>
+
+<section class="cover" id="top">
+  <span class="eyebrow">Case study</span>
+  <h1>HDFC Bank: where AI fits the bank's five-year plan</h1>
+  <p class="cover-sub">Where AI can help HDFC Bank reach its five-year goals, which use cases matter most, what AI changes in each, and how the work could be sequenced.</p>
+  <div class="keyfig">
+    <div><span class="k-num">+1.3%</span><span class="k-lab">AI could add about 1.3% to the bank's yearly income</span></div>
+    <div><span class="k-num">~2,700</span><span class="k-lab">full-time jobs' worth of contact-centre time saved by AI</span></div>
+    <div><span class="k-num">2×</span><span class="k-lab">output per employee needed in five years. The last five years gave 1.45×</span></div>
+  </div>
+</section>
+<section id="summary" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>01</b> Summary</span><h2>The case in five points</h2></div>
+<div class="card sum wide"><span class="idx">01</span><h3>HDFC's goals for the next five years</h3><p>The bank's main aim is to increase profits from its current assets. Five goals sit under that:</p><div class="pills"><span class="pill">Bring in more deposits</span><span class="pill">Lend more to individuals and small businesses</span><span class="pill">Grow without hiring more people</span><span class="pill">Keep bad loans low as new rules come in</span><span class="pill">Improve service and customer trust</span></div></div>
+<div class="grid g2"><div class="card sum"><span class="idx">02</span><h3>The productivity gap</h3><p>Over the past five years HDFC's headcount grew about 10% a year, while output per employee rose about 1.45×. HDFC does not plan to grow its team, so if the bank keeps growing at its current pace, output per employee must roughly double over the next five years. AI can support this growth.</p></div><div class="card sum"><span class="idx">03</span><h3>Five business verticals carry most of the AI value</h3><p>Virtual Care (contact centre), Collections, Retail assets and mortgages, Payments and cards, Branch banking. All have huge volumes of calls and documents, much of it in Indian languages.</p></div><div class="card sum"><span class="idx">04</span><h3>Three ways AI is used</h3><p>To replace a manual task, to support staff, or to start new work the bank does not do today. Where AI replaces a task, it costs less than the manual way. Where it starts new work, total spending rises, but small gains cover it.</p></div><div class="card sum"><span class="idx">05</span><h3>Where Sarvam fits</h3><p>HDFC already runs its own AI platform, Neev, with voice tools and a live collections bot. Sarvam's speech, language and document tools could sit underneath it, hosted inside the bank. Collections and call checking are natural starting points, because from 1 Jan 2027 RBI's rules set the hours banks may call customers, require calls to be recorded and require a customer's clear yes before anything is sold.</p></div></div>
+</section>
+<section id="goals" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>02</b> Goals</span><h2>HDFC's long-term goals</h2><p class="lead">One north star and five goals, with where the bank is today and where management wants it.</p></div>
+<div class="grid g3"><div class="card goal star"><span class="g-name">North star: Return on Assets (ROA)</span><span class="g-kpi">1.78%</span><span class="g-lab">return on assets</span><div class="g-tgt"><span class="mini">Where management wants it</span>"ROA is what we should focus on" (CFO); profit growth at or above balance-sheet growth <span class="grey">(Q4 FY26 call)</span></div><details class="more "><summary><span>What ROA means</span><i class="chev"></i></summary><div class="more-body"><p>1.78% (Q2 FY27); 1.94% (FY26). ROA is the yearly profit earned for every ₹100 of assets the bank holds: about ₹1.78.</p></div></details></div><div class="card goal"><span class="g-name">1. Win back low-cost deposits</span><span class="g-kpi">32%</span><span class="g-lab">of deposits in savings and current accounts</span><div class="g-tgt"><span class="mini">Where management wants it</span>Back near ~38% "over the next two, three years" <span class="grey">(Q1, Q2 FY27 calls)</span></div><details class="more "><summary><span>Deposit mix</span><i class="chev"></i></summary><div class="more-body"><p>Of every ₹100 customers keep with the bank, only ₹32 sits in savings and current accounts, down from ₹38 in 2023. More people are locking money into fixed deposits, which cost the bank more interest.</p></div></details></div><div class="card goal"><span class="g-name">2. Lend more to retail and small business</span><span class="g-kpi">53%</span><span class="g-lab">of loans are retail</span><div class="g-tgt"><span class="mini">Where management wants it</span>Retail near ~60% <span class="grey">(Q1 FY27 call)</span></div><details class="more "><summary><span>Loan mix</span><i class="chev"></i></summary><div class="more-body"><p>Retail 53% of loans; small and mid-market 21%; wholesale 26%</p></div></details></div><div class="card goal"><span class="g-name">3. Grow on flat headcount</span><span class="g-kpi">2.10 lakh</span><span class="g-lab">staff</span><div class="g-tgt"><span class="mini">Where management wants it</span>Headcount stays flat for three to four years. People doing back-office work (processing and paperwork behind the scenes) move to front-line jobs that deal with customers directly, in branches and on the phone <span class="grey">(Q2 FY27 call)</span></div><details class="more "><summary><span>Staff numbers</span><i class="chev"></i></summary><div class="more-body"><p>2,10,109 staff; down 3,343 in FY26; attrition 23.1%</p></div></details></div><div class="card goal"><span class="g-name">4. Keep credit costs low</span><span class="g-kpi">0.44%</span><span class="g-lab">credit cost a year</span><div class="g-tgt"><span class="mini">Where management wants it</span>Expected-credit-loss rules from 1 Apr 2027 (5% floor on unsecured stage 2) <span class="grey">(Q2 FY27 call)</span></div><details class="more "><summary><span>Credit cost and NPA</span><i class="chev"></i></summary><div class="more-body"><p>Credit cost is 0.44% a year: the share of the bank's loans it sets aside money for each year because some borrowers may not repay. Gross NPA (GNPA) is 1.11%: the share of all loans where the borrower has stopped paying for 90 days or more.</p></div></details></div><div class="card goal"><span class="g-name">5. Improve service and customer trust</span><span class="g-kpi">6.28 lakh</span><span class="g-lab">complaints a year (+37%)</span><div class="g-tgt"><span class="mini">Where management wants it</span>Same-day resolution drive since May 2026 <span class="grey">(FY26 annual report)</span></div><details class="more "><summary><span>Complaint breakdown</span><i class="chev"></i></summary><div class="more-body"><p>6,27,805 complaints (+37%): mobile/internet +71%, cards +24%, loans +35%</p></div></details></div></div>
+</section>
+<section id="verticals" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>03</b> Where AI fits</span><h2>Five business verticals where AI makes the most sense</h2><p class="lead">Twelve business verticals were marked out of 5 on five weighted questions. The five with the highest scores are the priority list.</p></div>
+<details class="more "><summary><span>How the scoring worked</span><i class="chev"></i></summary><div class="more-body"><p>Twelve areas of the bank (the business verticals) were looked at, and each was marked from 1 to 5 on five questions.</p><div class="rubric"><div class="rb"><div class="rb-t"><b>Value at stake</b><span class="rb-w">25%</span></div><p>How much money is at stake?</p><span class="rb-bar"><i style="width:100%"></i></span></div><div class="rb"><div class="rb-t"><b>AI share</b><span class="rb-w">25%</span></div><p>How much of the work can AI do or help with?</p><span class="rb-bar"><i style="width:100%"></i></span></div><div class="rb"><div class="rb-t"><b>Data</b><span class="rb-w">15%</span></div><p>Is there good data, and can results be measured?</p><span class="rb-bar"><i style="width:60%"></i></span></div><div class="rb"><div class="rb-t"><b>Customer risk</b><span class="rb-w">10%</span></div><p>How risky is it for customers if the AI gets something wrong? A higher mark means safer.</p><span class="rb-bar"><i style="width:40%"></i></span></div><div class="rb"><div class="rb-t"><b>Language fit</b><span class="rb-w">25%</span></div><p>Does the work involve Indian-language speech and paperwork, where Sarvam is strong?</p><span class="rb-bar"><i style="width:100%"></i></span></div></div><p>The marks were added up using these weights. The five highest-scoring areas became the priority list below.</p></div></details>
+<div class="card chart"><div class="c-head"><span class="mini">Score out of 5</span><span class="legend"><i class="dot on"></i>Chosen<i class="dot"></i>Not chosen</span></div><p class="hint">Hover over or click any bar to see how its score was worked out.</p><div class="bar-row on" data-i="0" tabindex="0" role="button" aria-label="How the Virtual Care score was worked out"><span class="b-lab">Virtual Care</span><span class="b-track"><span class="b-fill" style="width:93.0%"></span></span><span class="b-val">4.65</span></div><div class="bar-row on" data-i="1" tabindex="0" role="button" aria-label="How the Collections score was worked out"><span class="b-lab">Collections</span><span class="b-track"><span class="b-fill" style="width:89.0%"></span></span><span class="b-val">4.45</span></div><div class="bar-row on" data-i="2" tabindex="0" role="button" aria-label="How the Retail assets and mortgages score was worked out"><span class="b-lab">Retail assets and mortgages</span><span class="b-track"><span class="b-fill" style="width:88.0%"></span></span><span class="b-val">4.40</span></div><div class="bar-row on" data-i="3" tabindex="0" role="button" aria-label="How the Payments and cards score was worked out"><span class="b-lab">Payments and cards</span><span class="b-track"><span class="b-fill" style="width:86.0%"></span></span><span class="b-val">4.30</span></div><div class="bar-row" data-i="4" tabindex="0" role="button" aria-label="How the Operations as a whole score was worked out"><span class="b-lab">Operations as a whole</span><span class="b-track"><span class="b-fill" style="width:83.0%"></span></span><span class="b-val">4.15</span></div><div class="bar-row on" data-i="5" tabindex="0" role="button" aria-label="How the Branch banking score was worked out"><span class="b-lab">Branch banking</span><span class="b-track"><span class="b-fill" style="width:80.0%"></span></span><span class="b-val">4.00</span></div><div class="bar-row" data-i="6" tabindex="0" role="button" aria-label="How the Commercial and rural banking score was worked out"><span class="b-lab">Commercial and rural banking</span><span class="b-track"><span class="b-fill" style="width:80.0%"></span></span><span class="b-val">4.00</span></div><div class="bar-row" data-i="7" tabindex="0" role="button" aria-label="How the Risk, fraud and compliance score was worked out"><span class="b-lab">Risk, fraud and compliance</span><span class="b-track"><span class="b-fill" style="width:66.0%"></span></span><span class="b-val">3.30</span></div><div class="bar-row" data-i="8" tabindex="0" role="button" aria-label="How the IT and HR score was worked out"><span class="b-lab">IT and HR</span><span class="b-track"><span class="b-fill" style="width:57.0%"></span></span><span class="b-val">2.85</span></div><div class="bar-row" data-i="9" tabindex="0" role="button" aria-label="How the Wholesale banking score was worked out"><span class="b-lab">Wholesale banking</span><span class="b-track"><span class="b-fill" style="width:50.0%"></span></span><span class="b-val">2.50</span></div><div class="bar-row" data-i="10" tabindex="0" role="button" aria-label="How the Private banking and wealth score was worked out"><span class="b-lab">Private banking and wealth</span><span class="b-track"><span class="b-fill" style="width:48.0%"></span></span><span class="b-val">2.40</span></div><div class="bar-row" data-i="11" tabindex="0" role="button" aria-label="How the Treasury score was worked out"><span class="b-lab">Treasury</span><span class="b-track"><span class="b-fill" style="width:48.0%"></span></span><span class="b-val">2.40</span></div><div class="pop" id="pop" role="dialog" aria-live="polite"></div></div>
+<div class="grid g3"><div class="card prio"><div class="p-top"><span class="rank">1</span><span class="score">4.65<small>/5</small></span></div><h3>Virtual Care</h3><div class="kv"><span class="mini">The problem</span><p>About 23 crore calls, chats and messages reach the bank every year, in 12 languages. Most are routine questions such as blocking a card, checking a statement or loan status, and complaints rose 37% last year.</p></div><div class="kv"><span class="mini">How AI fits</span><p>A voice assistant answers the routine questions in the customer's own language, so staff handle only the harder calls. While staff are on a call, AI shows the answer and writes the summary. It can also sort every complaint and check calls against the rules. Neev already has the first pieces in place.</p></div><div class="chips"><span class="mini">Bank goals</span><span class="chip">3</span><span class="chip">5</span></div></div><div class="card prio"><div class="p-top"><span class="rank">2</span><span class="score">4.45<small>/5</small></span></div><h3>Collections</h3><div class="kv"><span class="mini">The problem</span><p>When customers miss a payment, a huge number of early reminder calls have to go out, most of them following the same script. New RBI rules from 1 Jan 2027 also limit calling hours and require every call to be recorded and checked.</p></div><div class="kv"><span class="mini">How AI fits</span><p>AI calls customers a few days after a missed payment, in their language and only in allowed hours. It asks when they will pay and sends a payment link. People keep the hard cases, such as customers in hardship, restructuring and legal recovery.</p></div><div class="chips"><span class="mini">Bank goals</span><span class="chip">4</span><span class="chip">3</span></div></div><div class="card prio"><div class="p-top"><span class="rank">3</span><span class="score">4.40<small>/5</small></span></div><h3>Retail assets and mortgages</h3><div class="kv"><span class="mini">The problem</span><p>Applicants drop out halfway, and loan files come back for missing or inconsistent papers. This slows down about ₹3.6 lakh crore of loans a year, and many of the documents are in regional languages.</p></div><div class="kv"><span class="mini">How AI fits</span><p>AI reads salary slips, ID and property papers, including regional-language ones, and flags what is missing before a person looks at the file. It also calls applicants who drop off, within hours, and helps them finish. Credit decisions stay with people.</p></div><div class="chips"><span class="mini">Bank goals</span><span class="chip">2</span><span class="chip">1</span></div></div><div class="card prio"><div class="p-top"><span class="rank">4</span><span class="score">4.30<small>/5</small></span></div><h3>Payments and cards</h3><div class="kv"><span class="mini">The problem</span><p>HDFC has 26.3 million cards and adds about 1.4 million a quarter. Card spending is growing at 13%, but card balances only at 2.3%, and card complaints rose 24%.</p></div><div class="kv"><span class="mini">How AI fits</span><p>AI makes a first-use call in the customer's language to set the PIN, switch on UPI on the card and explain fees. It can offer EMI on large purchases, with the customer's clear yes, and give dispute status by voice with a ticket number straight away.</p></div><div class="chips"><span class="mini">Bank goals</span><span class="chip">2</span><span class="chip">4</span><span class="chip">5</span></div></div><div class="card prio"><div class="p-top"><span class="rank">5</span><span class="score">4.00<small>/5</small></span></div><h3>Branch banking</h3><div class="kv"><span class="mini">The problem</span><p>Branch banking owns the goal of bringing in more savings and current account money. About 80% of deposits come through 9,706 branches, half of them semi-urban or rural, and relationship managers lose time to admin work.</p></div><div class="kv"><span class="mini">How AI fits</span><p>AI calls new account holders in their language in the first weeks, to help set up salary credit and UPI, and flags falling balances. A branch assistant gives staff a short brief on each customer, and they dictate notes in their own language. Selling, cash and KYC exceptions stay with people.</p></div><p class="caveat">Least proven of the five: no bank has yet shown AI bringing in more deposits.</p><div class="chips"><span class="mini">Bank goals</span><span class="chip">1</span><span class="chip">3</span></div></div></div>
+<details class="more "><summary><span>Why the other seven were left out</span><i class="chev"></i></summary><div class="more-body"><div class="grid g2 tight"><div class="lo"><div class="lo-h"><b>Operations as a whole</b><span class="score sm">4.15</span></div><p>AI fits well here, but operations has no KPIs of its own. Each vertical has different KPIs, and its operations team works towards those. So the AI work is counted inside those verticals, not listed twice.</p></div><div class="lo"><div class="lo-h"><b>Commercial and rural banking</b><span class="score sm">4.00</span></div><p>A strong fit, because customers speak local languages and use paper documents. It tied with Branch banking at 4.00, but its data is patchier and its customers vary a lot, so Branch banking went first. It is planned as a sixth vertical later in the sequence (Phase 3, section 5).</p></div><div class="lo"><div class="lo-h"><b>Risk, fraud and compliance</b><span class="score sm">3.30</span></div><p>Important, but the main tools (credit scoring, spotting fraud in transactions) work on numbers, not speech or documents, so Sarvam's tools are a small part. A mistake here can also cost the bank a lot, so it acts as the rule-setter for the other verticals instead.</p></div><div class="lo"><div class="lo-h"><b>IT and HR</b><span class="score sm">2.85</span></div><p>These serve the bank's own staff, not customers, so they do little for the five goals. Many software vendors already offer AI tools for them.</p></div><div class="lo"><div class="lo-h"><b>Wholesale banking</b><span class="score sm">2.50</span></div><p>Few, very large corporate customers. Documents are mostly in English, deals rest on judgement and relationships, and there are few calls or forms to automate.</p></div><div class="lo"><div class="lo-h"><b>Private banking and wealth</b><span class="score sm">2.40</span></div><p>Few clients, and the advice has to suit each person, so a wrong AI answer could mean mis-selling. Low volume means little to gain.</p></div><div class="lo"><div class="lo-h"><b>Treasury</b><span class="score sm">2.40</span></div><p>The bank's own trading and money management, run on numbers and models. There are no customer calls or documents for AI to take over.</p></div></div></div></details>
+</section>
+<section id="use-cases" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>04</b> Use cases</span><h2>What AI changes in each business vertical, and what it costs</h2><p class="lead">AI is used in three ways. Pick one, filter by vertical, and open any card for the working.</p></div>
+<div class="tabs"><button class="tab on" data-tab="t0">Replaces a manual task<span class="count">6</span></button><button class="tab" data-tab="t1">Supports staff<span class="count">2</span></button><button class="tab" data-tab="t2">Starts new work<span class="count">7</span></button></div>
+<div class="filters"><button class="fchip on" data-v="all">All verticals</button><button class="fchip" data-v="v-virtual-care">Virtual Care</button><button class="fchip" data-v="v-collections">Collections</button><button class="fchip" data-v="v-retail-assets">Retail assets</button><button class="fchip" data-v="v-payments-and-cards">Payments and cards</button><button class="fchip" data-v="v-branch-banking">Branch banking</button></div>
+<div class="panel on" id="t0"><p class="panel-lead">AI replaces a manual task</p><div class="grid g2"><div class="card uc v-virtual-care"><div class="uc-top"><span class="vchip">Virtual Care</span><span class="grade g-strong">Strong evidence</span></div><h3>Share of customer calls fully handled without a person</h3><p class="uc-change">A voice assistant answers common questions (block a card, check a statement, loan status) in the customer's own language. Staff handle only the harder calls.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹137 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹137 Cr a year (net of voice costs). Assumes AI fully handles 35 in 100 of the 10 crore calls agents take each year, saving about ₹39 on each (₹50 by a person, about ₹11 by AI).</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per call that comes in: today ₹50, with AI ₹28.8.</b> <b>Today:</b> a 5-minute call at ₹10 a minute. <b>AI:</b> the assistant fully handles 6 in 10 calls in 3 minutes at ₹3.65 a minute. For the other 4, it spends 1.5 minutes and then a person takes a 5-minute call.</p></div><div class="kv"><span class="mini">Evidence</span><p>Bajaj Finance has AI settle about 65% of calls and chats; DBS about 9 in 10 questions</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Understands and speaks Indian languages on phone calls (Saaras, Bulbul); Sarvam 105B works out the answer; Prism checks it is safe</p></div><div class="kv"><span class="mini">Bank goal</span><p>Trust; Grow without hiring</p></div></div></details></div><div class="card uc v-virtual-care"><div class="uc-top"><span class="vchip">Virtual Care</span><span class="grade g-med">Medium evidence</span></div><h3>Number of complaints (up 37% last year)</h3><p class="uc-change">AI listens to every call, sorts the complaint, opens a ticket by itself and shows what keeps going wrong.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Not counted in totals</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Not counted in the totals. Fewer repeat calls and quicker fixes should help the complaints that rose 37%, but no solid number exists yet.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> no separate cost worked out; it uses the same call-to-text step as checking every call (below).</p></div><div class="kv"><span class="mini">Evidence</span><p>Lloyds cut complaint sorting from 5 minutes to about 1 second</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Turns calls into text (Saaras); Sarvam 105B sorts them</p></div><div class="kv"><span class="mini">Bank goal</span><p>Trust</p></div></div></details></div><div class="card uc v-collections"><div class="uc-top"><span class="vchip">Collections</span><span class="grade g-med">Medium evidence</span></div><h3>Customers who miss a payment and fall further behind</h3><p class="uc-change">AI calls customers a few days after a missed payment, in their language and only in allowed hours. It asks when they will pay and sends a payment link.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹387 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹387 Cr a year. Assumes early calls cut new late-paying accounts by 4% of the ₹24,800 Cr that slips into default each year (60% of it retail), and the bank usually loses about 65% of what slips.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> see the reminder-call cost in the next block.</p></div><div class="kv"><span class="mini">Evidence</span><p>IDFC FIRST's bots get 70–100% of what human callers achieve; Tata Capital's AI collects 30% of the EMIs in its group</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents, or the speech layer under Neev's calling tool; Prism keeps calls within the rules</p></div><div class="kv"><span class="mini">Bank goal</span><p>Keep bad loans low; Grow without hiring</p></div></div></details></div><div class="card uc v-collections"><div class="uc-top"><span class="vchip">Collections</span><span class="grade g-med">Medium evidence</span></div><h3>Cost of chasing payments</h3><p class="uc-change">Early reminder calls move from outside agencies to AI. People keep the hard cases.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹140 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹140 Cr a year. Assumes ₹400 Cr is spent on early reminder calls today and AI cuts that by 35%.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per call that connects: today ₹30, with AI ₹10.9.</b> <b>Today:</b> about 3 minutes of talking plus dialling time, at ₹8–10 a minute. <b>AI:</b> 2 minutes at ₹3.65, plus 15 in 100 calls passed to a person for 3 minutes at ₹8.</p></div><div class="kv"><span class="mini">Evidence</span><p>BCG says 30–40% cheaper</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Same as above</p></div><div class="kv"><span class="mini">Bank goal</span><p>Keep bad loans low</p></div></div></details></div><div class="card uc v-retail-assets"><div class="uc-top"><span class="vchip">Retail assets</span><span class="grade g-med">Medium evidence</span></div><h3>Time to approve a loan, and files that are right the first time</h3><p class="uc-change">AI reads salary slips, ID and property papers, including regional-language ones, and flags what is missing before a person reviews the file.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹140 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹140 Cr a year. About 1 crore loan files a year, ₹400 of checking cost each, and AI cuts that by 35%. Faster approval is an extra benefit that is not counted.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per loan file: today ₹400, with AI ₹72.</b> <b>Today:</b> about 60 minutes of an operations person's time at ₹7 a minute. <b>AI:</b> 25 pages at ₹1.75, plus 1 in 5 files given a 20-minute human check.</p></div><div class="kv"><span class="mini">Evidence</span><p>Tata Capital cut a credit note from 2 days to 20 minutes</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Reads documents (Sarvam Vision, Extract); Akshar for human review</p></div><div class="kv"><span class="mini">Bank goal</span><p>Lend more to individuals and small businesses</p></div></div></details></div><div class="card uc v-payments-and-cards"><div class="uc-top"><span class="vchip">Payments and cards</span><span class="grade g-med">Medium evidence</span></div><h3>Card complaints (up 24%)</h3><p class="uc-change">A customer asks about a disputed payment by voice and gets the status and a ticket number straight away.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Counted elsewhere</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Counted under Virtual Care, so not added again.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> counted under the Virtual Care voice assistant above.</p></div><div class="kv"><span class="mini">Evidence</span><p>same evidence as Virtual Care</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Speech layer under Neev's card-complaints assistant</p></div><div class="kv"><span class="mini">Bank goal</span><p>Trust</p></div></div></details></div></div></div><div class="panel" id="t1"><p class="panel-lead">AI supports staff</p><div class="grid g2"><div class="card uc v-virtual-care"><div class="uc-top"><span class="vchip">Virtual Care</span><span class="grade g-med">Medium evidence</span></div><h3>Time spent on each call</h3><p class="uc-change">AI listens along, shows the staff member the right answer and writes the call summary, so they do not have to search or type.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹49 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹49 Cr a year. Assumes AI trims 15% off the time of the 65 in 100 calls that still need a person.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per staff member, per month: today ₹not applicable, with AI ₹500–1,500.</b> <b>Today:</b> nothing is replaced; staff keep their work. <b>AI:</b> an estimate of the cost to run the AI for one person. <b>Value:</b> 30 minutes saved a day is worth about ₹5,500 a month at ₹500 an hour, but only if that time goes into serving or selling.</p></div><div class="kv"><span class="mini">Evidence</span><p>NatWest saved 70,000+ hours; Kotak's teams handle 20–30% more calls</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Live speech-to-text (Saaras); Sarvam 105B; Mayura translates</p></div><div class="kv"><span class="mini">Bank goal</span><p>Grow without hiring</p></div></div></details></div><div class="card uc v-branch-banking"><div class="uc-top"><span class="vchip">Branch banking</span><span class="grade g-med">Medium evidence</span></div><h3>Time relationship managers spend with customers</h3><p class="uc-change">An assistant prepares a short brief on each customer. The manager dictates notes in their own language and they are filed automatically.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Not counted in totals</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Not valued in the totals. The benefit is more time with customers, which should help deposits (counted under Branch banking).</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> same as live help for staff in the block above.</p></div><div class="kv"><span class="mini">Evidence</span><p>NatWest managers got 30% more customer time; Axis's staff assistant answers 81% of queries</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Dictation (Sarvam Dictate); Sarvam 105B; Mayura</p></div><div class="kv"><span class="mini">Bank goal</span><p>Bring in more everyday customer money; Grow without hiring</p></div></div></details></div></div></div><div class="panel" id="t2"><p class="panel-lead">AI starts new work the bank does not do today</p><div class="grid g2"><div class="card uc v-virtual-care v-collections"><div class="uc-top"><span class="vchip">Virtual Care and Collections</span><span class="grade g-weak">Weak evidence</span></div><h3>Calls checked for following the rules</h3><p class="uc-change">Today only 1–3 in 100 calls are checked. AI can check every call for rule breaks and wrong promises.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Not counted in totals</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>No rupee gain counted. It adds about ₹35 Cr a year in cost, but RBI's rules from 1 Jan 2027 require recording, and it lowers the risk of fines and blocked phone numbers.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per call checked: today ₹50 (only 1–3 in 100 calls checked), with AI ₹2.8.</b> <b>Today:</b> a reviewer spends about 7 minutes a call at ₹7 a minute. <b>AI:</b> a 4-minute call turned into text at ₹0.59 a minute, plus 20% for scoring. Checking every call adds about ₹35 Cr a year in total.</p></div><div class="kv"><span class="mini">Evidence</span><p>no bank has published results; new RBI rules from 1 Jan 2027 make it necessary</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Turns calls into text and tells speakers apart (Saaras); Sarvam 105B scores them</p></div><div class="kv"><span class="mini">Bank goal</span><p>Trust</p></div></div></details></div><div class="card uc v-collections"><div class="uc-top"><span class="vchip">Collections</span><span class="grade g-med">Medium evidence</span></div><h3>Accounts slipping past 30 days late</h3><p class="uc-change">Calling everyone early keeps more accounts from crossing 30 days late, the point where new rules make the bank set aside more money.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Counted elsewhere</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Included in the ₹387 Cr above, so not added again.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> uses the same reminder calls costed above.</p></div><div class="kv"><span class="mini">Evidence</span><p>depends on the reminder calls above</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Same as above</p></div><div class="kv"><span class="mini">Bank goal</span><p>Keep bad loans low</p></div></div></details></div><div class="card uc v-retail-assets"><div class="uc-top"><span class="vchip">Retail assets</span><span class="grade g-strong">Strong evidence</span></div><h3>Share of applicants who finish their loan</h3><p class="uc-change">AI calls applicants who stop halfway within hours, says which document is missing and books a time to complete it.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹450 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹450 Cr a year. Assumes 2 more in every 100 rupees of loans get completed (about ₹7,200 Cr of extra loans a year), and the bank earns about 2.5% on them over roughly 2.5 years.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per applicant called: today ₹partly done by sales staff, with AI ₹21.9.</b> <b>Today:</b> some human follow-up. <b>AI:</b> two 3-minute calls at ₹3.65 a minute.</p></div><div class="kv"><span class="mini">Evidence</span><p>Bajaj Finance gave out ₹5,520 Cr of loans through bots; IDFC FIRST's sales bots did 1.5× what people did</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents; Saaras and Bulbul for voice</p></div><div class="kv"><span class="mini">Bank goal</span><p>Lend more to individuals and small businesses</p></div></div></details></div><div class="card uc v-payments-and-cards"><div class="uc-top"><span class="vchip">Payments and cards</span><span class="grade g-weak">Weak evidence</span></div><h3>New cards that actually get used</h3><p class="uc-change">AI calls new cardholders in the first weeks to set the PIN, switch on UPI and explain fees.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹336 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹336 Cr a year. Assumes 6 more in every 100 new cards get used (about 3.4 lakh more cards a year), each worth about ₹4,000 a year in fees and interest to the bank, over 2.5 years of new cards.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per new card: today ₹none, with AI ₹10.9.</b> <b>Today:</b> not done. <b>AI:</b> one 3-minute call at ₹3.65 a minute.</p></div><div class="kv"><span class="mini">Evidence</span><p>vendor claims only, so a test against a group not called is needed</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents</p></div><div class="kv"><span class="mini">Bank goal</span><p>Lend more to individuals and small businesses</p></div></div></details></div><div class="card uc v-payments-and-cards"><div class="uc-top"><span class="vchip">Payments and cards</span><span class="grade g-med">Medium evidence</span></div><h3>Card EMI on big purchases</h3><p class="uc-change">AI offers to turn a large purchase into EMI, but only with the customer's clear yes and if the offer suits them.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Not counted in totals</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Not counted. This is extra upside if customers say yes.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> not worked out separately.</p></div><div class="kv"><span class="mini">Evidence</span><p>Capital One converted 55% more car-loan leads with an AI assistant</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents; Prism checks consent</p></div><div class="kv"><span class="mini">Bank goal</span><p>Lend more to individuals and small businesses</p></div></div></details></div><div class="card uc v-branch-banking"><div class="uc-top"><span class="vchip">Branch banking</span><span class="grade g-weak">Weak evidence</span></div><h3>Share of money held in savings and current accounts</h3><p class="uc-change">AI calls new account holders in week 1 and week 4 to help them set up salary credit, UPI and auto-debit, so the account is really used.</p><div class="uc-impact big"><span class="mini">Impact a year</span><span>₹998 Cr</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>About ₹998 Cr a year, but the least proven. Assumes AI moves 0.75 percentage points more of the bank's ₹33 lakh crore deposits into savings and current accounts (about ₹25,000 Cr), saving about 4% a year in interest.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost per account: today ₹none, with AI ₹21.9.</b> <b>Today:</b> not done at scale. <b>AI:</b> two 3-minute calls at ₹3.65 a minute.</p></div><div class="kv"><span class="mini">Evidence</span><p>no bank has shown a deposit gain from AI</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents; Bulbul; Saaras</p></div><div class="kv"><span class="mini">Bank goal</span><p>Bring in more everyday customer money</p></div></div></details></div><div class="card uc v-branch-banking"><div class="uc-top"><span class="vchip">Branch banking</span><span class="grade g-med">Medium evidence</span></div><h3>Home-loan customers who also bank with HDFC (now 36%, aiming for 50%)</h3><p class="uc-change">AI calls home-loan customers who bank elsewhere and offers to pay the EMI from an HDFC account.</p><div class="uc-impact muted"><span class="mini">Impact a year</span><span>Counted elsewhere</span></div><details class="more "><summary><span>Impact, cost and evidence</span><i class="chev"></i></summary><div class="more-body"><div class="kv"><span class="mini">Impact</span><p>Included in the deposit figure above, so not added again.</p></div><div class="kv"><span class="mini">Cost</span><p><b>Cost:</b> not worked out separately.</p></div><div class="kv"><span class="mini">Evidence</span><p>HDFC's own data shows these customers keep 2–2.25× the average balance</p></div><div class="kv"><span class="mini">How Sarvam fits</span><p>Voice Agents</p></div><div class="kv"><span class="mini">Bank goal</span><p>Bring in more everyday customer money</p></div></div></details></div></div></div>
+<details class="more "><summary><span>How to read these cards</span><i class="chev"></i></summary><div class="more-body"><p>Each block is one use case. Its top line names the business vertical, the measure AI is meant to improve, and the bank goal it serves. Evidence: <b>Strong</b> = two or more banks have shared results; <b>Medium</b> = one bank or a consulting firm; <b>Weak</b> = only claims from vendors, so it needs a test first.</p><p>Every AI use is checked against what it replaces. Where AI <b>replaces a manual task</b>, it has to cost less than doing the task by hand. Where it <b>supports staff</b>, the time saved must be used for something useful. Where it <b>starts new work</b>, there is no cost today to beat, so the new value has to be bigger than what the AI costs. Costs are in rupees. AI prices are Sarvam's published rates (about ₹3–3.50 a minute for a voice call, ₹0.59 a minute to turn a recording into text, ₹1–2.50 a page to read documents) plus ₹0.40 a minute for the phone line. What a person costs is an estimate, because HDFC does not publish it.</p></div></details>
+</section>
+<section id="sequence" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>05</b> Prioritization</span><h2>How the work should be sequenced, FY27–FY31</h2><p class="lead">Work that is required or that others build on comes first; proven, cost-saving work next; support for staff after that; new work with weaker evidence only after a small test; and AI that takes actions on its own last.</p></div>
+<div class="grid g4"><div class="card q"><span class="idx">1</span><p>Is it needed by a deadline, or do other things depend on it?</p></div><div class="card q"><span class="idx">2</span><p>Does it replace a manual task at lower cost?</p></div><div class="card q"><span class="idx">3</span><p>How strong is the evidence from other banks?</p></div><div class="card q"><span class="idx">4</span><p>How much could go wrong for customers?</p></div></div>
+<div class="card chart"><div class="gantt"><div class="g-years"><span></span><div><span>FY27</span><span>FY28</span><span>FY29</span><span>FY30</span><span>FY31</span></div></div><div class="g-row"><span class="gt-lab">Phase 1<small>Q4 FY27 to FY28</small></span><span class="g-track"><span class="g-bar p1" style="left:15.0%;width:25.0%" title="Groundwork, and start where AI pays">Groundwork, and start where AI pays</span></span></div><div class="g-row"><span class="gt-lab">Phase 2<small>FY28 to FY29</small></span><span class="g-track"><span class="g-bar p2" style="left:20.0%;width:40.0%" title="Talk to customers at scale">Talk to customers at scale</span></span></div><div class="g-row"><span class="gt-lab">Phase 3<small>FY30 to FY31</small></span><span class="g-track"><span class="g-bar p3" style="left:60.0%;width:40.0%" title="AI that completes tasks; smaller towns">AI that completes tasks; smaller towns</span></span></div></div></div>
+<div class="grid g3 phases"><div class="card phase p1"><span class="eyebrow"><b>Phase 1 (Q4 FY27 to FY28)</b></span><h3>Lay the groundwork and start where AI already pays</h3><ul class="ph-list"><li><b>Head-to-head test on HDFC's own call recordings</b> <span class="grey">· All voice work</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>Real phone recordings in each language are run through Sarvam and the bank's current system. The number of words each gets wrong is counted.</p><p><span class="mini">Why now</span> Shows whether the technology works on real, noisy calls before money is committed</p></div></details></li><li><b>Speech layer built into Neev, hosted inside the bank</b> <span class="grey">· All voice work</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>HDFC's own platform gets the ability to understand and speak Indian languages, with data staying in the bank's systems.</p><p><span class="mini">Why now</span> Every later voice use case reuses it</p></div></details></li><li><b>Check every collection and sales call</b> <span class="grey">· Collections, Virtual Care</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>All calls are recorded, turned into text and checked for rule breaks.</p><p><span class="mini">Why now</span> New RBI rules start on 1 Jan 2027</p></div></details></li><li><b>Reminder calls in 11 languages, with a comparison group</b> <span class="grey">· Collections</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>HDFC's existing collections bot is extended to more languages. Some customers are still called by people, to compare results.</p><p><span class="mini">Why now</span> Good evidence, lower cost, direct effect on bad loans</p></div></details></li><li><b>Live help for call-centre staff</b> <span class="grey">· Virtual Care</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>AI shows answers and writes call summaries while staff stay in charge.</p><p><span class="mini">Why now</span> Low risk and quick to show results</p></div></details></li><li><b>Reading loan documents</b> <span class="grey">· Retail assets</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>AI checks files for missing or inconsistent papers before a person looks.</p><p><span class="mini">Why now</span> Cuts cost and speeds up approvals</p></div></details></li></ul><div class="check"><span class="mini">Checkpoint</span><p>the AI gets no more words wrong than the current system in each language; customers keep their payment promises at least as often as with human callers; AI cost per call is below agency cost; fewer loan files come back for rework.</p></div></div><div class="card phase p2"><span class="eyebrow"><b>Phase 2 (FY28 to FY29)</b></span><h3>Talk to customers at scale</h3><ul class="ph-list"><li><b>Voice assistant for the 20 most common requests, cards first</b> <span class="grey">· Virtual Care, Payments and cards</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>Customers get answers by voice, in their language, without waiting for a person.</p><p><span class="mini">Why now</span> Needs the Phase 1 speech layer; card complaints are rising</p></div></details></li><li><b>Welcome calls</b> <span class="grey">· Payments and cards, Branch banking</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>New cardholders, new savings-account holders and home-loan customers who bank elsewhere get a call, with their consent recorded and calls made from official number series.</p><p><span class="mini">Why now</span> Evidence is weaker, so each campaign is tested against customers who are not called</p></div></details></li><li><b>Calls to loan applicants who drop off</b> <span class="grey">· Retail assets</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>Applicants who stop halfway are called quickly and helped to finish.</p><p><span class="mini">Why now</span> Bajaj Finance and IDFC FIRST show this works</p></div></details></li><li><b>Assistant for branch staff</b> <span class="grey">· Branch banking</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>Staff in small-town and rural branches get customer briefs and can dictate notes in their language.</p><p><span class="mini">Why now</span> Frees time for customers once call-centre staff are also supported</p></div></details></li></ul><div class="check"><span class="mini">Checkpoint</span><p>the voice assistant fully handles at least 25 in 100 calls sent to it (it only needs 13 to break even); customer satisfaction is not lower; complaints per lakh calls are not higher; each calling campaign beats its comparison group by more than it costs.</p></div></div><div class="card phase p3"><span class="eyebrow"><b>Phase 3 (FY30 to FY31)</b></span><h3>AI that completes tasks, and reaching smaller towns and villages</h3><ul class="ph-list"><li><b>AI that finishes tasks</b> <span class="grey">· Payments and cards, Retail assets, Virtual Care</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>AI files a dispute, converts a purchase to EMI or updates a loan on its own. A person approves big steps, and there is a stop switch.</p><p><span class="mini">Why now</span> Needs trust built in Phases 1 and 2; more can go wrong, so it comes last</p></div></details></li><li><b>Voice onboarding and document reading for small-business and farm customers</b> <span class="grey">· Commercial and rural banking</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>Customers can apply by voice in their own language and the AI reads their papers.</p><p><span class="mini">Why now</span> Reuses the speech and document tools already built</p></div></details></li><li><b>Spot and keep customers who may move their money away</b> <span class="grey">· Branch banking</span><details class="more inline"><summary><span>What happens and why now</span><i class="chev"></i></summary><div class="more-body"><p>AI notices falling balances and the bank reaches out in time.</p><p><span class="mini">Why now</span> Builds on the customer insight tool</p></div></details></li></ul><div class="check"><span class="mini">Checkpoint</span><p>every AI is listed in a central inventory, independently tested as RBI's model-risk guidance expects, and a person can undo its action in one step.</p></div></div></div>
+<details class="more "><summary><span>How the verticals depend on each other</span><i class="chev"></i></summary><div class="more-body"><ul><li><b>Home loans feed deposits.</b> 98% of new home-loan customers open a savings account. So the loan work in Retail assets comes before the deposit calls in Branch banking, which depend on a steady flow of new home-loan customers.</li><li><b>More lending means more late payments.</b> Pushing card and personal loans raises the number of customers who fall behind. So the collections AI is built in Phase 1, before the lending push of Phase 2.</li><li><b>Selling and collecting calls need call checking first.</b> Without recorded consent and checked calls, complaints could get the bank's phone numbers blocked. So call checking is the first item in Phase 1.</li><li><b>Work freed in Virtual Care moves staff to branches.</b> Helping call-centre staff in Phase 1 and the voice assistant in Phase 2 free people for customer-facing roles, so headcount can stay flat.</li><li><b>One document-reading tool serves three verticals.</b> It is built once for Retail assets in Phase 1, then reused for Branch banking and, in Phase 3, Commercial and rural banking.</li></ul></div></details>
+<details class="more "><summary><span>Building blocks that several verticals share</span><i class="chev"></i></summary><div class="more-body"><div class="grid g2 tight"><div class="lo"><b>Indian-language speech layer</b><p>Software that understands customers on the phone and speaks back in their language <span class="grey">Used by: Virtual Care, Collections, Retail assets, Cards, Branch banking.</span></p></div><div class="lo"><b>Call recording, checking and consent</b><p>Records every call, checks it against the rules and keeps proof that the customer agreed <span class="grey">Used by: Virtual Care, Collections, Cards, Branch banking.</span></p></div><div class="lo"><b>Document reading</b><p>Reads forms and papers, including handwritten and regional-language ones <span class="grey">Used by: Retail assets, Branch banking, later Commercial and rural banking.</span></p></div><div class="lo"><b>Customer insight</b><p>Suggests the right next offer or action for each customer <span class="grey">Used by: Retail assets, Cards, Branch banking.</span></p></div><div class="lo"><b>Oversight of AI</b><p>Testing, record-keeping and a way to switch AI off, as RBI expects <span class="grey">Used by: All.</span></p></div></div></div></details>
+</section>
+<section id="stack" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>06</b> Stack</span><h2>The Sarvam stack, and how it works with Neev</h2><p class="lead">Neev is HDFC's own AI platform. It has layers for what customers see, for specific tasks, for general abilities like voice, for safety checks and for the underlying models. Sarvam's tools can slot into the layers where HDFC needs them.</p></div>
+<div class="layers"><div class="layer"><div class="l-name">Domain agents</div><div class="l-hdfc"><span class="mini">HDFC has</span>CQR agent, KYC agent, collections bot</div><div class="l-sarvam"><span class="mini">Sarvam component</span>Optional: Voice Agents (workflows, goals, custom SIP), deployed in HDFC's cloud</div></div><div class="layer"><div class="l-name">Capability layer</div><div class="l-hdfc"><span class="mini">HDFC has</span>Inbound and outbound voice, document retrieval</div><div class="l-sarvam"><span class="mini">Sarvam component</span>Sarvam Vision 2.1 and Extract (fields with location and confidence, on-prem option); Sarvam Dictate; Akshar for review</div></div><div class="layer"><div class="l-name">Core: guardrails and evaluation</div><div class="l-hdfc"><span class="mini">HDFC has</span>Prompt hub, evaluation, observability, audit</div><div class="l-sarvam"><span class="mini">Sarvam component</span>Prism: routing, intent and policy checks in 44 ms; Apache-2.0</div></div><div class="layer"><div class="l-name">Models and infrastructure</div><div class="l-hdfc"><span class="mini">HDFC has</span>Speech-to-text, text-to-speech, LLMs incl. open-source, GPUs</div><div class="l-sarvam"><span class="mini">Sarvam component</span>Saaras v4 (23 languages, code-mix, 8 kHz phone audio, streaming under 150 ms); Bulbul V4 Flash (voice output); Sarvam 105B (open weights, single GPU on-prem); Mayura and Sarvam-Translate</div></div></div>
+</section>
+<section id="industry" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>07</b> Industry</span><h2>How the industry uses AI</h2><p class="lead">Measured results from banks in India and abroad, the setbacks, and where things are heading.</p></div>
+<div class="grid g4"><div class="card bank"><h3>Bajaj Finance (India)</h3><p>~65% of IVR and chat resolved by AI, IVR desk 91 → 30; ₹5,520 cr disbursed via bots; 6.9 crore documents without manual checks </p><span class="src">Company, via analyst summary</span></div><div class="card bank"><h3>IDFC FIRST (India)</h3><p>Collections bots 0.7–1.0× human; sales bots 1.5× </p><span class="src">Bank</span></div><div class="card bank"><h3>Axis Bank (India)</h3><p>Staff assistant resolves 81% of branch queries; aims for AI on more than half of calls by FY27 </p><span class="src">Bank</span></div><div class="card bank"><h3>Tata Capital (India)</h3><p>AI collects 30% of EMIs in its pool; credit memo 2 days → 20 min </p><span class="src">Earnings call, via analyst summary</span></div><div class="card bank"><h3>DBS (Singapore)</h3><p>Digibot resolves 9 in 10 queries; ~S$1 bn AI value in 2025 </p><span class="src">Bank</span></div><div class="card bank"><h3>JPMorgan Chase (US)</h3><p>Servicing calls per account −30%; ops headcount −10% over five years as business grows 25%+ </p><span class="src">Bank</span></div><div class="card bank"><h3>HSBC; CBA; Morgan Stanley</h3><p>AML alerts −60%; scam losses −20%; 98% of advisor teams use the assistant </p><span class="src">Banks, partly via vendors</span></div></div>
+<div class="card low"><span class="mini">Some lowlights</span><ul><li>Klarna rehired people after over-automating customer service.</li><li>Commonwealth Bank reversed 45 job cuts linked to a voice bot in 2025, after call volumes went up.</li><li>IDFC FIRST's collections bots match human callers but are not better.</li><li>Most Indian figures on collections and activation come from vendors, with no comparison group.</li></ul></div>
+<h3 class="sub">Where the industry is heading, 2026–28</h3>
+<div class="grid g3"><div class="card dir"><h3>From assistants that suggest to agents that act</h3><p>Early AI tools answered questions. New ones carry out the task, such as filing a dispute or changing a limit, with a person approving big steps.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>BCG expects agents to make up 17% of AI's value in 2025 and 29% by 2028. DBS began offering agent-style assistants in July 2026.</p><p><span class="mini">For HDFC</span> Today's assistants and reminder bots are the first step. Phase 3 of the sequence is where agents that complete tasks come in.</p></div></details></div><div class="card dir"><h3>Voice becomes the main way to bank in India</h3><p>Many customers prefer speaking in their own language to typing in English. Banks and the government are building voice banking for 22 languages.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>RBI and the Bhashini project are building "Banking Bhashini". HDFC's phone menu already works in 12 languages.</p><p><span class="mini">For HDFC</span> Voice is where the largest volumes sit, so it is where AI can help most.</p></div></details></div><div class="card dir"><h3>Models built and hosted inside India</h3><p>Banks want AI that runs on their own or in-country servers, so that customer data does not leave the country.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>NPCI and HDFC released the FiMI model in September 2026. Sarvam and IDFC FIRST opened a joint lab the same month.</p><p><span class="mini">For HDFC</span> HDFC can choose between its own models and outside ones. Outside tools must show better results on HDFC's data.</p></div></details></div><div class="card dir"><h3>AI used to catch AI-driven fraud</h3><p>Criminals use AI for fake voices and mule accounts, so banks use AI to spot them.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>RBI's MuleHunter.AI tool is already live in 26+ banks. Commonwealth Bank says scam losses fell 20%.</p><p><span class="mini">For HDFC</span> Fraud is outside this study's five verticals, but it competes for the same AI budget and skills.</p></div></details></div><div class="card dir"><h3>Tighter rules on AI</h3><p>Regulators want banks to know where AI is used, tell customers when they talk to AI, keep a human option and be able to switch AI off.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>RBI's responsible-AI guidance (10 Dec 2026) and model-risk guidance (3 Dec 2026).</p><p><span class="mini">For HDFC</span> Every AI use needs paperwork and testing, which adds time and cost to each rollout.</p></div></details></div><div class="card dir"><h3>Flat headcount while volumes grow</h3><p>Banks plan to serve far more customers with about the same staff. Some that cut too quickly had to reverse.</p><details class="more "><summary><span>Examples, and what it could mean for HDFC</span><i class="chev"></i></summary><div class="more-body"><p>JPMorgan expects operations headcount to fall about 10% in five years while business grows 25%+. Commonwealth Bank reversed 45 job cuts in 2025.</p><p><span class="mini">For HDFC</span> HDFC's goal of growing without hiring is in line with this, but it needs steady rollout and checks on service quality.</p></div></details></div></div>
+</section>
+<section id="risks" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>08</b> Risks</span><h2>Risks, and the hard rules for each</h2><p class="lead">Each risk below is paired with a rule that must hold. These are written as yes-or-no tests: either the AI meets the rule or it does not go live.</p></div>
+<div class="grid g3"><div class="card risk"><h3>Calling at the wrong time</h3><div class="rule"><b>The system must block any call outside these hours, using the customer's local time.</b> No exceptions, and no manual override by the AI.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>From 1 Jan 2027 RBI allows collection calls only between 8 am and 7 pm, and sales calls between 9 am and 7 pm (10 am to 7 pm for credit cards). RBI fined HDFC in 2024, partly over calling at wrong times.</p></div></details></div><div class="card risk"><h3>Calls not recorded or customer not told</h3><div class="rule"><b>No call goes out without recording switched on and a recording notice at the start.</b> If recording fails, the call stops.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>RBI requires both sides of a recovery call to be recorded and kept for 6 months, and the customer to be told.</p></div></details></div><div class="card risk"><h3>Selling without a clear yes</h3><div class="rule"><b>The AI must never offer or sign anyone up for a product without a recorded yes.</b> The default answer is no.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>From 1 Jan 2027 RBI requires a customer's explicit yes for each product. Silence does not count.</p></div></details></div><div class="card risk"><h3>Customer cannot reach a person</h3><div class="rule"><b>The AI must say it is an AI, and must pass the customer to a person whenever they ask or the AI is unsure.</b></div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>RBI's AI guidance expects a human option. A customer stuck with a bot is a trust and complaint risk.</p></div></details></div><div class="card risk"><h3>AI makes a loan decision</h3><div class="rule"><b>The AI must never approve or reject a loan.</b> A named person signs off every credit decision.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>RBI's guidance is that AI may recommend, but people decide.</p></div></details></div><div class="card risk"><h3>Phone numbers get blocked</h3><div class="rule"><b>Service and collection calls must use 1600-series numbers and promotions 140-series numbers only.</b> A campaign pauses automatically when complaints pass a limit set in advance.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>The telecom regulator treats AI calls as automated calls. Enough complaints can get all of a sender's numbers switched off.</p></div></details></div><div class="card risk"><h3>Bought AI changes without warning</h3><div class="rule"><b>No update goes live until it passes tests on HDFC's own examples.</b> The version is locked in between.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>RBI holds the bank responsible for AI it buys, and a supplier's update can change how it behaves.</p></div></details></div><div class="card risk"><h3>Customer data leaves the bank</h3><div class="rule"><b>The AI must run inside the bank's own systems or cloud in India.</b> Recordings are deleted after the retention period, and are never used to train AI without customer permission.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>RBI's outsourcing rules require data to stay under the bank's control, and India's privacy law applies from 13 May 2027 (penalties up to ₹250 Cr).</p></div></details></div><div class="card risk"><h3>AI cannot be stopped</h3><div class="rule"><b>A person must be able to switch off any AI in one step</b>, using a switch that sits outside the AI itself.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>An AI making mistakes at scale could reach thousands of customers in an hour.</p></div></details></div><div class="card risk"><h3>The gains do not show up</h3><div class="rule"><b>Every new calling idea runs against a comparison group first.</b> It expands only if the gain is bigger than the cost.</div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>No bank has shown that AI brings in more deposits or gets more cards used, so these estimates could be too high.</p></div></details></div><div class="card risk"><h3>HDFC prefers to build its own</h3><div class="rule"><b>Outside AI is used only where it beats HDFC's current tool on HDFC's own test data.</b></div><details class="more "><summary><span>What can go wrong</span><i class="chev"></i></summary><div class="more-body"><p>HDFC built Neev and co-built the FiMI model with NPCI, so outside AI has to earn its place.</p></div></details></div></div>
+</section>
+<section id="appendix" class="sec">
+<div class="sec-head"><span class="eyebrow"><b>A–F</b> Appendix</span><h2>Appendix</h2><p class="lead">Vertical-by-vertical detail, scoring, assumptions, HDFC figures, rules and sources.</p></div>
+<details class="more app"><summary><span>Appendix A. Vertical-by-vertical detail</span><i class="chev"></i></summary><div class="more-body">
+<p>Full cause-chain tables, with context per vertical. FY31 values are annual base-case figures from §5; "counted in" rows show where a use case's value is booked so it is not double-counted.</p>
+<h3>A.1 Virtual Care (contact centre). Goals 3 and 5. FY31 value ₹80–340 Cr a year; 1,500–4,000 agent roles freed</h3>
+<p>Owner: Virtual Channels and Virtual Care group. Context (D): about 23 crore virtual-channel interactions in FY26; phone menu in 12 languages; Neev already has inbound voice and a card-complaints (CQR) agent.</p>
+<div class="tw"><table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Share of contacts resolved without an agent (I)</td><td>Containment of routine requests</td><td>Inbound voice agent in 11+ languages for top requests (card block, statement, EMI, KYC status, dispute status), connected to core systems</td><td>Strong. Bajaj Finance ~65% of IVR and chat resolved by AI, IVR desk 91 → 30; DBS digibot resolves 9 in 10; IDFC FIRST call volume down to one-third (with journey fixes)</td><td>Replace</td><td>Saaras v4 streaming, Bulbul V4 Flash, Sarvam 105B on-premise, Prism</td></tr>
+<tr><td>Handle time and cost per contact (I)</td><td>Agent time on search, notes, summaries</td><td>Agent assist: live transcript, answers from policy, automatic summary and disposition</td><td>Medium. NatWest 70,000+ hours saved in retail; Kotak same team handles 20–30% more volume</td><td>Augment</td><td>Saaras v4, Sarvam 105B, Mayura</td></tr>
+<tr><td>Complaints (D: 6.28 lakh, +37%); same-day resolution</td><td>Misrouting, repeat calls, slow root-cause fixes</td><td>Classify every call and complaint (extending HDFC's CQR project), log a docket number automatically, surface root causes</td><td>Medium. Lloyds complaint sorting 5 min → ~1 s; IDFC FIRST complaints −16%</td><td>Replace</td><td>Saaras v4 batch, Sarvam 105B, Prism</td></tr>
+<tr><td>Conduct and mis-selling on calls (I)</td><td>Share of calls checked (today a small sample)</td><td>Check 100% of calls against scripts and RBI rules</td><td>Weak (no bank has published results); driven by 1 Jan 2027 rules</td><td>Expand</td><td>Saaras v4 batch with diarisation, Sarvam 105B</td></tr>
+</table></div>
+<p>Stays with people: complex complaints, bereavement and fraud victims, anyone who asks for a person.</p>
+
+<h3>A.2 Collections. Goals 4 and 3. FY31 value ₹240–900 Cr a year</h3>
+<p>Owner: Collections, Credit Intelligence and Control group. Context (D): slippages about ₹6,200 Cr a quarter (Q4 FY26); unsecured book about ₹3.6 lakh crore; AI collections bot launched Q2 FY27 with humans listening in.</p>
+<div class="tw"><table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Early-overdue roll rate (I; not disclosed)</td><td>Contact rate × right-party contact × promise-to-pay × promise kept</td><td>Voice agent calls every account 1–30 days overdue in the borrower's language, 8 am–7 pm only; takes a promise to pay; sends a payment link; calls again before the promised date</td><td>Medium. IDFC FIRST bots at 0.7–1.0× human productivity in early buckets; Tata Capital AI collects 30% of EMIs in its pool; Sarvam claims 3× right-party contact (vendor)</td><td>Replace</td><td>Voice Agents (Workflows, Goals, custom SIP) or speech layer under Neev outbound voice; Prism for calling-hour and script gates</td></tr>
+<tr><td>Stage-2 provisions under expected-credit-loss rules (D: from 1 Apr 2027)</td><td>Accounts slipping past 30 days overdue</td><td>Full coverage of the 1–30 day bucket keeps accounts out of the 5% stage-2 floor</td><td>Medium (rule-driven; value flows through the roll rate)</td><td>Expand</td><td>As above</td></tr>
+<tr><td>Cost to collect (I)</td><td>Agency and in-house caller minutes</td><td>Early-bucket calls move from agencies to the voice agent; humans keep later buckets, hardship and field work</td><td>Medium. BCG: AI collections 30–40% cheaper with higher cure rates</td><td>Replace</td><td>As above</td></tr>
+<tr><td>Compliance with 1 Jan 2027 recovery rules (D)</td><td>Calling hours, recording, disclosure, harassment controls</td><td>Record and check every agency and bot call; hard-gate hours by borrower's local time; scripted agents cannot threaten or mislead</td><td>Medium (required by RBI)</td><td>Expand</td><td>Saaras v4 batch, Sarvam 105B scoring</td></tr>
+</table></div>
+<p>Stays with people: hardship negotiation, restructuring, field visits, legal recovery.</p>
+
+<h3>A.3 Retail assets and mortgages. Goals 2 and 1. FY31 value ₹240–1,080 Cr a year</h3>
+<p>Owners: Retail Assets group and Mortgage business. Context (D): retail loans ₹17.4 lakh crore (53% of loans); retail disbursements above ₹90,000 Cr in Q2 FY27; 98% of new home-loan customers open a savings account.</p>
+<div class="tw"><table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>Disbursements; lead-to-disbursal conversion (D/I)</td><td>Leads × applications completed × sanction × (1 − drop-off)</td><td>Call applicants who drop off within hours, in their language; name the missing document; book a branch or RM slot</td><td>Strong. Bajaj Finance over ₹5,520 Cr disbursed via bots in FY26; IDFC FIRST sales bots 1.5× human; HDFC already building voice-bot lead nurturing</td><td>Expand</td><td>Voice Agents or Neev outbound voice with Saaras v4 and Bulbul V4 Flash</td></tr>
+<tr><td>Turnaround time and first-time-right (D: TAT −10–15% in Q2 FY27)</td><td>Rework from missing or inconsistent documents</td><td>Read income, KYC, property and land-record documents, including regional languages; flag gaps before credit sees the file</td><td>Medium. Tata Capital credit memo 2 days → 20 min; Bajaj manual checks removed on 6.9 crore documents; Sarvam reports +50% on Odisha land records with a custom model (vendor)</td><td>Replace</td><td>Sarvam Vision 2.1, Extract (on-premise option), Akshar for review</td></tr>
+<tr><td>Loan complaints (D: 87,341, +35%)</td><td>Status calls, unclear next steps</td><td>Proactive status calls; complaint classification</td><td>Medium (as Virtual Care)</td><td>Replace</td><td>Shared with Virtual Care</td></tr>
+<tr><td>Deposits from home-loan customers (D: 50% of inherited customers bank with HDFC)</td><td>EMI from an HDFC account; salary routed in</td><td>Outbound calls to inherited home-loan customers who bank elsewhere (counted under Branch banking)</td><td>Medium. HDFC data: these customers hold 2–2.25× average balances</td><td>Expand</td><td>Voice Agents</td></tr>
+</table></div>
+<p>Stays with people: credit decisions (RBI guidance: AI recommends, people decide), legal title opinions, valuation.</p>
+
+<h3>A.4 Payments and cards. Goals 2, 4 and 5. FY31 value ₹130–630 Cr a year (activation only)</h3>
+<p>Owner: Payments business. Context (D): 26.3 million cards (largest issuer); payments about 32% of fees; card book +2.3% vs spends +13% (Q1 FY27); 1.4 million new cards in Q2 FY27; card complaints 1,43,894 (+24%).</p>
+<div class="tw"><table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>New-card activation and 90-day spend (I)</td><td>Use in the first weeks</td><td>First-use call in the customer's language: set PIN, enable UPI on card, explain fees</td><td>Weak (vendor claims only). Break-even is 0.27 percentage points of new cards, so a holdout test is cheap</td><td>Expand</td><td>Voice Agents, Bulbul V4 Flash</td></tr>
+<tr><td>Card balances and EMI (D: book lagging spends)</td><td>EMI conversion of large spends; revolving balances</td><td>EMI conversion offers with suitability check and explicit consent (RBI rules from 1 Jan 2027)</td><td>Medium. Capital One AI concierge converts auto leads 55% better than a competitor tool. Not sized (upside)</td><td>Expand</td><td>Voice Agents, Prism consent gate</td></tr>
+<tr><td>Card complaints and disputes (D)</td><td>Repeat dispute-status calls</td><td>Dispute intake and status by voice through Neev's CQR agent, docket number every time</td><td>Medium (counted in Virtual Care)</td><td>Replace</td><td>Speech layer under Neev inbound voice</td></tr>
+<tr><td>Early delinquency (I)</td><td>Contact around the due date</td><td>Served by the Collections agent (counted there)</td><td>Medium</td><td>Replace</td><td>As Collections</td></tr>
+</table></div>
+<p>Stays with people: fraud investigations, limit decisions, retention offers to high-value customers.</p>
+
+<h3>A.5 Branch banking (deposits). Goals 1 and 3. FY31 value ₹470–1,800 Cr a year (least proven)</h3>
+<p>Owner: Branch Banking group. Context (D): 9,706 branches, half semi-urban and rural; about 80% of deposits come through branches; 1.7 million new liability relationships in Q2 FY27.</p>
+<div class="tw"><table>
+<tr><th>Target</th><th>What moves it</th><th>What AI changes</th><th>Evidence</th><th>Type</th><th>Sarvam components</th></tr>
+<tr><td>CASA ratio (D: 32%, goal ~38%)</td><td>New accounts × activation in first 90 days × balance built</td><td>Activation calls in the customer's language in weeks 1 and 4 (salary credit, UPI, auto-debit, nominee); flag falling balances to the RM</td><td>Weak. No bank has disclosed an AI-attributed deposit gain; BCG reports cross-sell +20–40% at unnamed AI-first banks. Test with a holdout</td><td>Expand</td><td>Voice Agents, Bulbul V4 Flash, Saaras v4</td></tr>
+<tr><td>Inherited home-loan customers banking with HDFC (D: 36% → 50%)</td><td>EMI from own account; salary routing</td><td>Outbound calls offering EMI auto-debit from an HDFC account</td><td>Medium. HDFC data: 2–2.25× balances; CASA from these customers ₹50,000 → ₹86,000 Cr</td><td>Expand</td><td>Voice Agents</td></tr>
+<tr><td>Customer visits per RM per day (D: up ~50% in Q2 FY27)</td><td>RM time lost to admin</td><td>Branch assistant: customer brief, next best action, notes dictated in a regional language into the CRM</td><td>Medium. NatWest RMs +30% customer time; Axis staff assistant resolves 81% of branch queries</td><td>Augment</td><td>Sarvam Dictate, Sarvam 105B, Mayura</td></tr>
+<tr><td>Account-opening complaints (D: 30,519, +45%)</td><td>KYC errors and rework</td><td>Check KYC documents at intake</td><td>Medium</td><td>Replace</td><td>Sarvam Vision 2.1, Extract</td></tr>
+</table></div>
+<p>Stays with people: selling, cash, KYC exceptions, customers who prefer a person.</p>
+
+</div></details><details class="more app"><summary><span>Appendix B. How the five business verticals were chosen</span><i class="chev"></i></summary><div class="more-body">
+
+<p>Each of twelve business verticals was scored 1–5 on value at stake (25%), share of work AI can do or assist (25%), data and measurability (15%), customer risk, where 5 = low risk (10%), and fit with Indian-language voice and documents (25%). Scores are judgement, based on research into each unit's KPIs and AI fit.</p>
+<div class="tw"><table>
+<tr><th>Business vertical</th><th class="r">Value</th><th class="r">AI share</th><th class="r">Data</th><th class="r">Risk</th><th class="r">Language and documents</th><th class="r">Weighted</th><th>Decision</th></tr>
+<tr><td>Customer service / Virtual Care</td><td class="r">4</td><td class="r">5</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r"><b>4.65</b></td><td>Selected</td></tr>
+<tr><td>Collections</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r">2</td><td class="r">5</td><td class="r"><b>4.45</b></td><td>Selected</td></tr>
+<tr><td>Retail assets and mortgages</td><td class="r">5</td><td class="r">4</td><td class="r">4</td><td class="r">3</td><td class="r">5</td><td class="r"><b>4.40</b></td><td>Selected (loan operations folded in)</td></tr>
+<tr><td>Payments and cards</td><td class="r">5</td><td class="r">4</td><td class="r">5</td><td class="r">3</td><td class="r">4</td><td class="r"><b>4.30</b></td><td>Selected</td></tr>
+<tr><td>Operations (shared)</td><td class="r">4</td><td class="r">5</td><td class="r">4</td><td class="r">3</td><td class="r">4</td><td class="r">4.15</td><td>Enabler: its targets belong to lending and deposit verticals</td></tr>
+<tr><td>Branch banking</td><td class="r">5</td><td class="r">3</td><td class="r">4</td><td class="r">4</td><td class="r">4</td><td class="r"><b>4.00</b></td><td>Selected: owns goal 1 (CASA)</td></tr>
+<tr><td>Commercial and rural banking</td><td class="r">5</td><td class="r">3</td><td class="r">3</td><td class="r">3</td><td class="r">5</td><td class="r">4.00</td><td>Sixth vertical, added later</td></tr>
+<tr><td>Risk, fraud and compliance</td><td class="r">4</td><td class="r">4</td><td class="r">4</td><td class="r">2</td><td class="r">2</td><td class="r">3.30</td><td>Control layer</td></tr>
+<tr><td>IT and HR</td><td class="r">2</td><td class="r">4</td><td class="r">3</td><td class="r">4</td><td class="r">2</td><td class="r">2.85</td><td>Internal enabler</td></tr>
+<tr><td>Wholesale banking</td><td class="r">4</td><td class="r">2</td><td class="r">3</td><td class="r">3</td><td class="r">1</td><td class="r">2.50</td><td>Few customers, English, judgement-heavy</td></tr>
+<tr><td>Private banking and wealth</td><td class="r">3</td><td class="r">2</td><td class="r">3</td><td class="r">2</td><td class="r">2</td><td class="r">2.40</td><td>Low volume, suitability risk</td></tr>
+<tr><td>Treasury</td><td class="r">3</td><td class="r">2</td><td class="r">4</td><td class="r">3</td><td class="r">1</td><td class="r">2.40</td><td>No customer or language work</td></tr>
+</table></div>
+<p>With equal weights the top four are unchanged; only the fifth place (Branch banking vs Commercial and rural banking) is close.</p>
+
+<h3>Which goal each vertical moves</h3>
+<div class="tw"><table>
+<tr><th>Business vertical</th><th>1 Deposits</th><th>2 Retail mix</th><th>3 Flat headcount</th><th>4 Credit cost</th><th>5 Trust</th></tr>
+<tr><td>Virtual Care</td><td></td><td></td><td>Main</td><td></td><td>Main</td></tr>
+<tr><td>Collections</td><td></td><td></td><td>Secondary</td><td>Main</td><td></td></tr>
+<tr><td>Retail assets</td><td>Secondary</td><td>Main</td><td>Secondary</td><td></td><td></td></tr>
+<tr><td>Payments and cards</td><td></td><td>Main</td><td></td><td>Secondary</td><td>Main</td></tr>
+<tr><td>Branch banking</td><td>Main</td><td></td><td>Main</td><td></td><td></td></tr>
+</table></div>
+
+</div></details><details class="more app"><summary><span>Appendix C. Assumptions</span><i class="chev"></i></summary><div class="more-body">
+<div class="tw"><table>
+<tr><th>ID</th><th>Assumption</th><th class="r">Low</th><th class="r">Base</th><th class="r">High</th><th>Basis</th></tr>
+<tr><td>A1</td><td>Term-deposit cost minus CASA cost</td><td class="r">3.5 pp</td><td class="r">4.0 pp</td><td class="r">4.5 pp</td><td>Cost of funds 4.4% (D); blended CASA cost ~2% (estimate)</td></tr>
+<tr><td>A2</td><td>CASA ratio points added by AI by FY31</td><td class="r">0.40</td><td class="r">0.75</td><td class="r">1.20</td><td>Share of the ~6 pp gap to ~38%; no AI-attributed deposit evidence exists</td></tr>
+<tr><td>A3</td><td>Agent-handled contacts a year</td><td class="r">8 cr</td><td class="r">10 cr</td><td class="r">12 cr</td><td>Of ~23 crore virtual-channel interactions (D)</td></tr>
+<tr><td>A4</td><td>Fully loaded agent cost a minute</td><td class="r">₹8</td><td class="r">₹10</td><td class="r">₹12</td><td>Salary, seat, tech, supervision, QA</td></tr>
+<tr><td>A5</td><td>Human handle time</td><td class="r">5 min</td><td class="r">5 min</td><td class="r">5 min</td><td></td></tr>
+<tr><td>A6</td><td>Agent-handled contacts the voice agent fully resolves</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>Bajaj ~65% AI resolution; DBS 90% digital</td></tr>
+<tr><td>A7</td><td>Agent-assist cut in handle time</td><td class="r">10%</td><td class="r">15%</td><td class="r">20%</td><td>NatWest, Kotak</td></tr>
+<tr><td>A8</td><td>Retail share of slippages</td><td class="r">60%</td><td class="r">60%</td><td class="r">60%</td><td>Slippages ~₹24,800 cr a year (D: Q4 FY26 × 4)</td></tr>
+<tr><td>A9</td><td>Fewer retail slippages from full early-bucket coverage</td><td class="r">2%</td><td class="r">4%</td><td class="r">6%</td><td>IDFC parity; Tata Capital 30% of EMIs collected by AI</td></tr>
+<tr><td>A10</td><td>Loss on an avoided slippage</td><td class="r">55%</td><td class="r">65%</td><td class="r">75%</td><td>Unsecured-heavy mix</td></tr>
+<tr><td>A11</td><td>Early-bucket calling spend a year</td><td class="r">₹300 cr</td><td class="r">₹400 cr</td><td class="r">₹500 cr</td><td>Not disclosed</td></tr>
+<tr><td>A12</td><td>Saving on that spend</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>BCG: 30–40%</td></tr>
+<tr><td>A13</td><td>Extra retail disbursement</td><td class="r">1%</td><td class="r">2%</td><td class="r">3%</td><td>Of ~₹3.6 lakh cr a year (D: Q2 × 4)</td></tr>
+<tr><td>A14</td><td>Years of extra disbursement on book at FY31</td><td class="r">2.5</td><td class="r">2.5</td><td class="r">2.5</td><td>Amortisation</td></tr>
+<tr><td>A15</td><td>Net margin after credit cost</td><td class="r">2.0%</td><td class="r">2.5%</td><td class="r">3.0%</td><td></td></tr>
+<tr><td>A16</td><td>Retail loan files a year</td><td class="r">0.8 cr</td><td class="r">1.0 cr</td><td class="r">1.2 cr</td><td>Implied average ticket ~₹3.6 lakh</td></tr>
+<tr><td>A17</td><td>Manual document cost per file</td><td class="r">₹300</td><td class="r">₹400</td><td class="r">₹500</td><td>~60 min of operations time</td></tr>
+<tr><td>A18</td><td>Document cost saved</td><td class="r">25%</td><td class="r">35%</td><td class="r">45%</td><td>Extraction plus first-time-right</td></tr>
+<tr><td>A19</td><td>Extra new cards active by day 90</td><td class="r">3 pp</td><td class="r">6 pp</td><td class="r">9 pp</td><td>Vendor claims higher and unverified</td></tr>
+<tr><td>A20</td><td>Net revenue per active card a year</td><td class="r">₹3,000</td><td class="r">₹4,000</td><td class="r">₹5,000</td><td>Interchange, fees, revolve</td></tr>
+<tr><td>A21</td><td>Activated cohorts on book at FY31</td><td class="r">2.5</td><td class="r">2.5</td><td class="r">2.5</td><td>~5.6 mn new cards a year (D)</td></tr>
+<tr><td>A22</td><td>Outbound AI minutes a year</td><td class="r">15 cr</td><td class="r">25 cr</td><td class="r">35 cr</td><td>At ₹3.25 + ₹0.40 telephony</td></tr>
+<tr><td>A23</td><td>Minutes transcribed for checking</td><td class="r">40 cr</td><td class="r">50 cr</td><td class="r">60 cr</td><td>At ₹0.59 + 20% for scoring</td></tr>
+<tr><td>A24</td><td>Document pages a year</td><td class="r">8 cr</td><td class="r">10 cr</td><td class="r">12 cr</td><td>At ₹1.75 a page</td></tr>
+<tr><td>A25</td><td>Fixed platform cost a year</td><td class="r">₹60 cr</td><td class="r">₹80 cr</td><td class="r">₹100 cr</td><td>GPUs, Neev integration, evaluation and model-risk staff</td></tr>
+<tr><td>A26</td><td>Volume growth FY26–31 (productivity-gap framing only)</td><td class="r"></td><td class="r">15%</td><td class="r"></td><td>Below the ~18–19% of the past five years (D)</td></tr>
+</table></div>
+
+</div></details><details class="more app"><summary><span>Appendix D. HDFC figures used (all disclosed)</span><i class="chev"></i></summary><div class="more-body">
+<div class="tw"><table>
+<tr><th>Item</th><th>Value</th><th>Source</th></tr>
+<tr><td>Deposits</td><td>₹33,274 bn (+18.8% YoY, ~4 pts from FCNR swap window), Sep 2026</td><td>Q2 FY27 presentation and call</td></tr>
+<tr><td>CASA</td><td>₹10,519 bn; 32% (38% Sep 2023)</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Loans</td><td>Gross advances ₹32,195 bn; AUM mix retail 53%, small and mid-market 21%, wholesale 26%</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Profitability</td><td>NIM 3.32%; core cost-to-income 39.1%; ROA 1.78%; credit cost 44 bps; GNPA 1.11%</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>FY26</td><td>Net revenue ₹1,91,219 cr; PAT ₹74,671 cr; opex ₹72,660 cr</td><td>FY26 annual report</td></tr>
+<tr><td>Scale</td><td>9,706 branches (50% semi-urban and rural); 103.6 mn customers; 2,10,109 staff; total assets ₹45,778 bn</td><td>Q2 FY27 presentation</td></tr>
+<tr><td>Cards</td><td>26.3 mn cards (Mar 2026); 1.4 mn new in Q2 FY27; issuance share 21–22%</td><td>FY26 Form 20-F; Q4 FY26 and Q2 FY27 calls</td></tr>
+<tr><td>Complaints FY26</td><td>6,27,805 net reportable (+37%); cards 1,43,894; mobile/internet 1,71,092; loans 87,341; account opening 30,519</td><td>FY26 annual report, Annexure 6</td></tr>
+<tr><td>Virtual channels</td><td>~23 crore interactions FY26; IVR in 12 languages; WhatsApp banking over 1 crore monthly users</td><td>FY26 annual report</td></tr>
+<tr><td>AI</td><td>Neev in-house platform; 5 use cases in production, 14 in development (Apr 2026); collections bot Q2 FY27</td><td>Q4 FY26 and Q2 FY27 calls; annual report</td></tr>
+<tr><td>Home-loan cross-sell</td><td>Inherited customers with liabilities 36% → ~50%; balances 2–2.25×; CASA from them ₹50,000 → ₹86,000 cr</td><td>Q4 FY26 call</td></tr>
+</table></div>
+<p><b>Known gaps:</b> HDFC does not publish contact-centre volumes, cost per contact, containment, collection roll rates, card activation or revolve rates, or cost per loan file. The new CEO's strategy had not been published by 13 Dec 2026. Q3 FY27 results are due in January 2027.</p>
+
+</div></details><details class="more app"><summary><span>Appendix E. Rules that shape the design</span><i class="chev"></i></summary><div class="more-body">
+<div class="tw"><table>
+<tr><th>Rule</th><th>Date</th><th>What it requires of an AI deployment</th></tr>
+<tr><td>RBI recovery-conduct amendment</td><td>1 Jan 2027</td><td>Calls 8 am–7 pm; record both sides, keep six months; tell the borrower; no harassment</td></tr>
+<tr><td>RBI sales-practices amendment</td><td>1 Jan 2027</td><td>Explicit consent per product (default "No"); calls 9 am–7 pm (10 am–7 pm for cards); suitability; DND</td></tr>
+<tr><td>TRAI commercial-communications amendment</td><td>Sep 2026</td><td>AI voice calls are automated calls; pre-declare numbers; 1600-series for service, 140-series for promotions</td></tr>
+<tr><td>RBI guidance on responsible AI</td><td>10 Dec 2026</td><td>Disclose AI; human fallback; kill switch; AI inventory; AI recommends credit outcomes, people decide (voluntary)</td></tr>
+<tr><td>RBI model-risk guidance</td><td>3 Dec 2026</td><td>Inventory and tiering; independent validation including vendor models; retest after updates</td></tr>
+<tr><td>DPDP Rules</td><td>13 May 2027</td><td>Notice and purpose limits for recordings; 72-hour breach reporting; penalties up to ₹250 Cr</td></tr>
+<tr><td>Expected-credit-loss provisioning</td><td>1 Apr 2027</td><td>Stage-2 floor of 5% for unsecured loans</td></tr>
+</table></div>
+
+</div></details><details class="more app"><summary><span>Appendix F. Sources</span><i class="chev"></i></summary><div class="more-body">
+<ol style="font-size:8.2pt">
+<li>HDFC Bank Q2 FY27 investor presentation: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2026-2027/quarter-2/q2fy27-earnings-presentation.pdf</li>
+<li>HDFC Bank Q2 FY27 earnings call, 17 Oct 2026: https://nsearchives.nseindia.com/corporate/HDFCBANK_23102026224657_SEintimationTranscriptofearningscall17oct2026.pdf</li>
+<li>HDFC Bank Q1 FY27 earnings call, 18 Jul 2026: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/about-us/financial-results/2026-2027/quarter-1/hdfc-bank-earnings-jul18-2026.pdf</li>
+<li>HDFC Bank Q4 FY26 earnings call, 18 Apr 2026: https://nsearchives.nseindia.com/corporate/HDFCBANK_24042026154113_SEintimationTranscriptofearningscall18April2026.pdf</li>
+<li>HDFC Bank Integrated Annual Report 2025-26: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2025-26/reports/HDFC_Bank_IR26.pdf</li>
+<li>HDFC Bank Form 20-F FY2026: https://www.sec.gov/Archives/edgar/data/0001144967/000119312526322004/d88195d20f.htm</li>
+<li>Sarvam API pricing: https://www.sarvam.ai/api-pricing ; docs changelog: https://docs.sarvam.ai/changelog/2026/8/18.md ; Voice Agents: https://www.sarvam.ai/products/voice-agents ; collections: https://www.sarvam.ai/solutions/collections ; Mahindra Finance story: https://www.sarvam.ai/stories/mahindra-finance-voice-agents ; Series B: https://www.sarvam.ai/announcing-series-b</li>
+<li>RBI Guidance on Responsible Adoption of AI, 10 Dec 2026: https://rbi.org.in/scripts/NotificationUser.aspx?Id=13782&amp;Mode=0</li>
+<li>RBI recovery-conduct amendment: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63305 ; sales-practices amendment: https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13485&amp;Mode=0 ; outsourcing directions: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13139 ; FREE-AI report: https://rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1306</li>
+<li>IDFC FIRST Integrated Annual Report 2025-26: https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/annual-report/Integrated-Annual-Report-FY-2025-2026.pdf</li>
+<li>Axis Bank Annual Report 2025-26: https://www.axis.bank.in/docs/default-source/annual-reports/for-axis-bank/annual-report-for-the-year-2025-2026.pdf</li>
+<li>Bajaj Finance and Tata Capital (analyst summary): https://indiafintech.substack.com/p/sell-before-they-build-it-ais-short</li>
+<li>DBS newsroom, 28 Jul 2026: https://www.dbs.com/newsroom/DBS_Gen_AI_enabled_virtual_assistants_reach_10_million_customers_and_go_agentic</li>
+<li>JPMorgan Chase 2025 Investor Day: https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/events/2025/jpmc-2025-investor-day/ccb.pdf</li>
+<li>BCG, Branches to bots: https://www.bcg.com/publications/2025/branches-to-bots-will-ai-transform-retail-banking ; Evident, Inside the 2026 AI Index: https://evidentinsights.com/bankingbrief/inside-the-2026-ai-index</li>
+<li>Commonwealth Bank reverses AI job cuts (ABC): https://www.abc.net.au/news/2025-08-21/cba-backtracks-on-ai-job-cuts-as-chatbot-lifts-call-volumes/105679492</li>
+<li>NPCI and HDFC FiMI model: https://www.retailbankerinternational.com/news/india-npci-hdfc-sovereign-ai-retail-banking-model/</li>
+</ol>
+<p class="meta">Research method: four research threads (HDFC priorities and baseline; business-vertical KPIs and AI fit; AI evidence at banks; Sarvam stack and regulation) using public sources, each claim tagged by source type. Sarvam proof points are Sarvam's own claims unless a bank confirmed them. Some third-party figures came from search summaries and should be re-checked before external use.</p>
+
+</div></details>
+</section>
+<footer><span>As of 13 Dec 2026.</span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script>
+const SCORES=[{"name": "Virtual Care", "total": 4.65, "chosen": true, "outcome": "Selected", "q": [4, 5, 5, 4, 5]}, {"name": "Collections", "total": 4.45, "chosen": true, "outcome": "Selected", "q": [5, 4, 5, 2, 5]}, {"name": "Retail assets and mortgages", "total": 4.4, "chosen": true, "outcome": "Selected (loan operations folded in)", "q": [5, 4, 4, 3, 5]}, {"name": "Payments and cards", "total": 4.3, "chosen": true, "outcome": "Selected", "q": [5, 4, 5, 3, 4]}, {"name": "Operations as a whole", "total": 4.15, "chosen": false, "outcome": "Enabler: its targets belong to lending and deposit verticals", "q": [4, 5, 4, 3, 4]}, {"name": "Branch banking", "total": 4.0, "chosen": true, "outcome": "Selected: owns goal 1 (CASA)", "q": [5, 3, 4, 4, 4]}, {"name": "Commercial and rural banking", "total": 4.0, "chosen": false, "outcome": "Sixth vertical, added later", "q": [5, 3, 3, 3, 5]}, {"name": "Risk, fraud and compliance", "total": 3.3, "chosen": false, "outcome": "Control layer", "q": [4, 4, 4, 2, 2]}, {"name": "IT and HR", "total": 2.85, "chosen": false, "outcome": "Internal enabler", "q": [2, 4, 3, 4, 2]}, {"name": "Wholesale banking", "total": 2.5, "chosen": false, "outcome": "Few customers, English, judgement-heavy", "q": [4, 2, 3, 3, 1]}, {"name": "Private banking and wealth", "total": 2.4, "chosen": false, "outcome": "Low volume, suitability risk", "q": [3, 2, 3, 2, 2]}, {"name": "Treasury", "total": 2.4, "chosen": false, "outcome": "No customer or language work", "q": [3, 2, 4, 3, 1]}];
+const QT=["Value at stake", "AI share", "Data", "Customer risk", "Language fit"];
+const QW=[25, 25, 15, 10, 25];
+// download menu
+const dlb = document.getElementById('dlbtn'), dlm = document.getElementById('dlmenu');
+dlb.addEventListener('click', e => { e.stopPropagation(); const o = dlm.classList.toggle('open'); dlb.setAttribute('aria-expanded', o); });
+document.addEventListener('click', e => { if (!dlm.contains(e.target)) { dlm.classList.remove('open'); dlb.setAttribute('aria-expanded', false); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dlm.classList.remove('open'); });
+
+// use-case tabs and vertical filters
+let curTab = 't0', curV = 'all';
+function applyFilter() {
+  const panel = document.getElementById(curTab);
+  panel.querySelectorAll('.uc').forEach(c => c.classList.toggle('hide', curV !== 'all' && !c.classList.contains(curV)));
+  // only show filter chips that have cards in this tab
+  document.querySelectorAll('.fchip').forEach(f => {
+    const v = f.dataset.v;
+    f.style.display = (v === 'all' || panel.querySelector('.uc.' + v)) ? '' : 'none';
+  });
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
+  curTab = b.dataset.tab;
+  if (!document.getElementById(curTab).querySelector('.uc.' + curV)) curV = 'all';
+  document.querySelectorAll('.fchip').forEach(x => x.classList.toggle('on', x.dataset.v === curV));
+  applyFilter();
+}));
+document.querySelectorAll('.fchip').forEach(b => b.addEventListener('click', () => {
+  curV = b.dataset.v;
+  document.querySelectorAll('.fchip').forEach(x => x.classList.toggle('on', x === b));
+  applyFilter();
+}));
+applyFilter();
+
+if (document.getElementById('vbars')) {
+// value chart with Low / Base / High switch
+const fmt = n => (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') + ' Cr';
+const vb = document.getElementById('vbars');
+const rowsV = VALUE.slice(0, -1);
+const maxV = Math.max(...rowsV.flatMap(r => r.v.map(Math.abs)));
+vb.innerHTML = rowsV.map(r => `<div class="v-row"><div class="v-name">${r.n}<small>${r.w}</small></div><div class="v-track"><div class="v-fill${r.v[0] < 0 ? ' neg' : ''}"></div></div><div class="v-val"></div></div>`).join('');
+function setScen(s) {
+  vb.querySelectorAll('.v-row').forEach((el, i) => {
+    const v = rowsV[i].v[s];
+    el.querySelector('.v-fill').style.width = (Math.abs(v) / maxV * 100) + '%';
+    el.querySelector('.v-val').textContent = fmt(v);
+  });
+  document.getElementById('vtotal').textContent = fmt(VALUE[VALUE.length - 1].v[s]);
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.s === s));
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setScen(+b.dataset.s)));
+setScen(1);
+
+// year-by-year ramp: base bar with low-high band
+const rp = document.getElementById('ramp');
+const maxR = Math.max(...RAMP[2]);
+rp.innerHTML = RAMP[1].map((b, i) => {
+  const lo = RAMP[0][i], hi = RAMP[2][i];
+  return `<div class="r-col"><div class="r-range" style="height:${hi / maxR * 100}%;bottom:0"></div>
+    <div class="r-base" style="height:${b / maxR * 100}%"><span class="r-val">${b.toLocaleString('en-IN')}</span></div>
+    <span class="r-lab">FY${27 + i}</span></div>`;
+}).join('');
+
+}
+
+// open an appendix panel when linked to
+function openHash() { const el = document.querySelector(location.hash); if (el && el.tagName === 'DETAILS') el.open = true; }
+addEventListener('hashchange', openHash);
+
+// highlight the section in view
+const navLinks = [...document.querySelectorAll('.nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('section.sec').forEach(s => io.observe(s));
+
+// score popup on the section 3 chart: hover to peek, click to pin
+(function () {
+  const pop = document.getElementById('pop');
+  if (!pop) return;
+  const card = pop.parentElement;
+  const rows = [...card.querySelectorAll('.bar-row')];
+  let pinned = null, cur = null, hideT = null;
+  function build(i) {
+    const d = SCORES[i];
+    let sum = 0;
+    const qs = d.q.map((m, k) => {
+      const c = m * QW[k] / 100; sum += c;
+      const dots = [1, 2, 3, 4, 5].map(n => `<i class="${n <= m ? 'f' : ''}"></i>`).join('');
+      return `<div class="pq"><span class="pq-t">${QT[k]}</span><span class="pq-d">${dots}</span><span class="pq-m">${m}/5 × ${QW[k]}% = <b>${c.toFixed(2)}</b></span></div>`;
+    }).join('');
+    return `<div class="pop-h"><div><b>${d.name}</b><span class="tag ${d.chosen ? 'on' : ''}">${d.chosen ? 'Chosen' : 'Not chosen'}</span></div><span class="pop-s">${sum.toFixed(2)}<small>/5</small></span></div>
+      ${qs}
+      <div class="pq pq-total"><span class="pq-t">Total score</span><span></span><span class="pq-m"><b>${sum.toFixed(2)}</b></span></div>
+      <p class="pop-why"><b>Outcome:</b> ${d.outcome === 'Selected' ? 'Selected as one of the top five' : d.outcome}</p>
+      <p class="pop-note">Each mark runs from 1 to 5 and is a judgement, based on research into the unit's goals and how well AI fits. For Customer risk, 5 means safest. Each mark is multiplied by its weight and the results are added. With equal weights the top four stay the same.</p>`;
+  }
+  function show(i) {
+    clearTimeout(hideT);
+    cur = i;
+    pop.innerHTML = build(i);
+    const row = rows[i];
+    rows.forEach(r => r.classList.toggle('act', r === row));
+    pop.classList.add('show');
+    const ph = pop.offsetHeight;
+    const rb = row.getBoundingClientRect();
+    const below = innerHeight - rb.bottom - 16, above = rb.top - 80;
+    let top = row.offsetTop + row.offsetHeight + 8;
+    if (below < ph && above > below) top = row.offsetTop - ph - 8;
+    pop.style.top = top + 'px';
+  }
+  function hide() { pop.classList.remove('show'); rows.forEach(r => r.classList.remove('act')); cur = null; }
+  function later() { clearTimeout(hideT); if (pinned === null) hideT = setTimeout(hide, 180); }
+  rows.forEach((r, i) => {
+    r.addEventListener('mouseenter', () => { if (pinned === null) show(i); });
+    r.addEventListener('mouseleave', later);
+    r.addEventListener('focus', () => { if (pinned === null) show(i); });
+    r.addEventListener('click', e => { e.stopPropagation(); if (pinned === i) { pinned = null; hide(); } else { pinned = i; show(i); } });
+    r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.click(); } });
+  });
+  pop.addEventListener('mouseenter', () => clearTimeout(hideT));
+  pop.addEventListener('mouseleave', later);
+  pop.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => { pinned = null; hide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { pinned = null; hide(); } });
+})();
+
+</script>
+</body>
+</html>

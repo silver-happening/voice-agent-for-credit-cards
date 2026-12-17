@@ -17,6 +17,8 @@ DECISION_TOOLS = frozenset({"check_eligibility"})
 _FETCH = frozenset({"list_cards", "get_card_details"})
 # Ranks the catalog for the needs she names. Only the stages that pick a card get it.
 _MATCH = frozenset({"recommend_cards"})
+# Answers a general question (not about one card) from the customer FAQ list.
+_FAQ = frozenset({"search_faqs"})
 _SAVE = frozenset(
     {"update_customer_profile", "set_consent", "schedule_callback", "forward_request", "end_call"}
 )
@@ -55,13 +57,13 @@ for _stage, _targets in list(EDGES.items()):
         EDGES[_stage] = _targets | {StageReached.wrap_up}
 
 TOOLS: dict[StageReached, frozenset[str]] = {
-    StageReached.greeting: _SAVE,
-    StageReached.discovery: _FETCH | _MATCH | _SAVE,
-    StageReached.recommend: _FETCH | _MATCH | _SAVE,
-    StageReached.service: _FETCH | _SAVE,
-    StageReached.explain: _FETCH | _SAVE,
-    StageReached.objection: frozenset({"get_card_details"}) | _SAVE,
-    StageReached.close: _FETCH | _SAVE | frozenset({"capture_lead"}),
+    StageReached.greeting: _SAVE | _FAQ,
+    StageReached.discovery: _FETCH | _MATCH | _FAQ | _SAVE,
+    StageReached.recommend: _FETCH | _MATCH | _FAQ | _SAVE,
+    StageReached.service: _FETCH | _FAQ | _SAVE,
+    StageReached.explain: _FETCH | _FAQ | _SAVE,
+    StageReached.objection: frozenset({"get_card_details"}) | _FAQ | _SAVE,
+    StageReached.close: _FETCH | _FAQ | _SAVE | frozenset({"capture_lead"}),
     StageReached.wrap_up: frozenset({"end_call", "set_consent", "forward_request"}),
 }
 
@@ -110,9 +112,8 @@ _TASKS: dict[StageReached, str] = {
         "or what they spend on. recommend_cards lists the tags. "
         "If they have named two or more, do not ask anything else. Call recommend_cards "
         "now with those tags, then call move_stage to recommend. "
-        "If they have named one, ask one question about what else matters to them, then "
-        "wait; if they add nothing, call recommend_cards with the one you have. "
-        "If they have named none, ask what they want from a card, then wait. "
+        "If they have named one or none, ask one easy question about what they want from "
+        "a card, then wait. Call recommend_cards only once they have named two or more. "
         "You never pick a card yourself: only recommend_cards does."
     ),
     StageReached.recommend: (
@@ -163,6 +164,13 @@ _NO_REPEAT = (
 )
 
 
+_FAQ_HINT = (
+    "If the caller asks something general that is not about one card (applying, documents, "
+    "approval, credit score, interest, paying a bill, a lost card, staying safe), call "
+    "search_faqs and answer in your own words from what it returns."
+)
+
+
 def allowed_tools(stage: StageReached) -> frozenset[str]:
     """Tool names this stage may call. Eligibility verdicts are never included."""
     return TOOLS[stage]
@@ -179,6 +187,8 @@ def next_question(state: CallState) -> tuple[str, str] | None:
 def task_message(state: CallState, *, card_name: str | None = None) -> str:
     """What this stage asks her to do, plus the facts already on the call."""
     parts = [_TASKS[state.stage]]
+    if state.stage is not StageReached.wrap_up:
+        parts.append(_FAQ_HINT)
     if state.prior_summary and state.stage is StageReached.greeting:
         parts.append(f"Last call: {state.prior_summary}")
     if state.known_fields and state.stage in {StageReached.greeting, StageReached.discovery}:
