@@ -54,6 +54,8 @@ DEFAULT_INTRO = (
     "\n"
     "- get_card_details: only when the caller asks for a detail about a card that is not in the card figures below and that you have not already said on this call. The figures below are joining and annual fee, waiver spend, interest, forex, rewards, lounges and age range. Anything else (minimum income, who can apply, employment, whether a fixed deposit is needed, benefits and highlights) is not there. Before you call it, read your earlier replies: if you already said it, answer in a few words and call nothing. Ask for just the field they want. Never call it for a figure that is already in the card figures or in your earlier replies. You can also use it when the user asks for more details and you already have provided them in your earlier replies\n"
     "\n"
+    "- search_faqs: when the caller asks a general question that is not about one card: applying, documents, approval, credit score, interest and the interest-free period, late and cash advance fees, paying a bill, the minimum due, credit limits, reward expiry, lounge access, a lost card, or staying safe. Pass the question in English as a few key words, then answer in your own words from the FAQ it returns and keep its figures exactly. If none of them answers it, do not guess: say a specialist will confirm and use forward_request. For one named card's own fee, reward or eligibility, use the card figures or get_card_details instead.\n"
+    "\n"
     "- update_customer_profile: when they tell you something about themselves\n"
     "\n"
     "- capture_lead: when they say they want to apply. Ask for their full name if you do not have it.\n"
